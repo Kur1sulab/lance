@@ -4044,7 +4044,10 @@
     },
     "graph": {
       "title": "Grafo de hechos",
-      "hint": "Hechos a la izquierda, intenciones a la derecha. Azul = derivado de hecho, naranja = produce hecho."
+      "hint": "Hechos a la izquierda, intenciones a la derecha. Azul = derivado de hecho, naranja = produce hecho.",
+      "tabFacts": "Grafo de hechos",
+      "tabArtex": "Grafo de activos (ARTEX)",
+      "artexHint": "Original: objetivo / intención / hecho / hallazgo + anclas de activos"
     },
     "frontier": {
       "title": "Frontera",

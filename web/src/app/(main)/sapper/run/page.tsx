@@ -38,6 +38,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type Tone, toneClasses } from "@/lib/status";
 import { api } from "@/lib/api";
@@ -48,6 +49,12 @@ import { ProposalDialog } from "../_components/proposal-dialog";
 
 // react-flow 必须只在客户端跑（静态导出下 SSR 会碰到 window）。
 const FactGraph = dynamic(() => import("../_components/fact-graph").then((m) => m.FactGraph), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[520px] w-full" />,
+});
+
+// ARTEX 原生的探索图（资产/目标/意图/事实/发现），与事实图并列成一个 Tab。
+const ArtexGraph = dynamic(() => import("../_components/artex-graph").then((m) => m.ArtexGraph), {
   ssr: false,
   loading: () => <Skeleton className="h-[520px] w-full" />,
 });
@@ -322,11 +329,31 @@ export default function SapperPage() {
                 <CardDescription className="text-[11px]">{t("graph.hint")}</CardDescription>
               </CardHeader>
               <CardContent className="px-0">
-                {state ? (
-                  <FactGraph nodes={state.graph.nodes} edges={state.graph.edges} />
-                ) : (
-                  <Skeleton className="h-[520px] w-full" />
-                )}
+                <Tabs defaultValue="facts" className="gap-0">
+                  <div className="flex items-center justify-between px-3 pb-2">
+                    <TabsList className="h-7">
+                      <TabsTrigger value="facts" className="text-xs">
+                        {t("graph.tabFacts")}
+                      </TabsTrigger>
+                      <TabsTrigger value="artex" className="text-xs">
+                        {t("graph.tabArtex")}
+                      </TabsTrigger>
+                    </TabsList>
+                    <span className="text-[11px] text-muted-foreground">
+                      {t("graph.artexHint")}
+                    </span>
+                  </div>
+                  <TabsContent value="facts">
+                    {state ? (
+                      <FactGraph nodes={state.graph.nodes} edges={state.graph.edges} />
+                    ) : (
+                      <Skeleton className="h-[520px] w-full" />
+                    )}
+                  </TabsContent>
+                  <TabsContent value="artex">
+                    {taskID ? <ArtexGraph taskId={taskID} /> : <Skeleton className="h-[520px] w-full" />}
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
 
