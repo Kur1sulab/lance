@@ -100,7 +100,7 @@ func (e *Engine) runPi(ctx context.Context, t *Task, prompt string) (string, err
 	args = append(args, prompt)
 	cmd := exec.CommandContext(runCtx, piBinary(), args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "NO_COLOR=1")
+	cmd.Env = sanitizedEnv()
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -230,4 +230,47 @@ func num(v any) float64 {
 		}
 	}
 	return 0
+}
+
+// sanitizedEnv 只给执行者留最小环境。
+// 踩过的坑：早先直接 os.Environ() 透传，执行者用 `env` 就拿到了平台的
+// LANCE_ADMIN_PASSWORD 等口令，并把「口令投放方式」写成了事实——
+// 那是平台自己的机密，不是目标的战果。执行者只能看见它打目标所需的东西。
+func sanitizedEnv() []string {
+	keep := []string{"PATH", "HOME", "LANG", "LC_ALL", "TZ", "TERM", "TMPDIR", "USER", "SHELL",
+		// 出网所需的代理（内网目标通常不需要，但这些不含机密）
+		"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+		// pi 自己读凭据用的路径，不给就起不来；只给路径不给内容
+		"PI_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"}
+	secretish := []string{"PASSWORD", "PASSWD", "SECRET", "TOKEN", "API_KEY", "APIKEY",
+		"CREDENTIAL", "PRIVATE_KEY", "SESSION", "COOKIE", "DSN", "CONN", "DSN_"}
+	out := make([]string, 0, len(keep)+2)
+	for _, kv := range os.Environ() {
+		name, _, ok := strings.Cut(kv, "=")
+		if !ok {
+			continue
+		}
+		allowed := false
+		for _, k := range keep {
+			if name == k {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			continue
+		}
+		up := strings.ToUpper(name)
+		for _, s := range secretish {
+			if strings.Contains(up, s) {
+				allowed = false
+				break
+			}
+		}
+		if allowed {
+			out = append(out, kv)
+		}
+	}
+	out = append(out, "NO_COLOR=1")
+	return out
 }
