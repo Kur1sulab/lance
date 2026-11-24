@@ -1091,7 +1091,7 @@ func (t *ToolSet) sapperAdmission(it intentItem, parents []int64, priority int) 
 		}
 		prop.Facts = append(prop.Facts, sapper.Fact{
 			ID: "f" + strconv.FormatInt(n.ID, 10), Kind: kind, Title: pl.Summary,
-			Evidence: pl.Evidence, Verified: n.State == "confirmed", By: "artex-node",
+			Evidence: pl.Evidence, Verified: n.State == "confirmed", By: "graph-node",
 			Data: map[string]string{
 				"key":     "node:" + strconv.FormatInt(n.ID, 10),
 				"node":    strconv.FormatInt(n.ID, 10),

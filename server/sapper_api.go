@@ -166,7 +166,7 @@ func projectTask(t *Task) *sapper.State {
 			ID: id, Kind: kind, Title: pl.Summary, Evidence: pl.Evidence,
 			// confirmed 是 原生平台 里「事实/发现已落定」的标记；findings 天然算已确认。
 			Verified: n.State == "confirmed" || n.Kind == db.KindFinding,
-			By:       "artex",
+			By:       "graph",
 			TS:       n.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),
 			Data: map[string]string{
 				"key": "node:" + strconv.FormatInt(n.ID, 10), "node": strconv.FormatInt(n.ID, 10),

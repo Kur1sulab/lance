@@ -335,12 +335,12 @@ export default function SapperPage() {
                       <TabsTrigger value="facts" className="text-xs">
                         {t("graph.tabFacts")}
                       </TabsTrigger>
-                      <TabsTrigger value="artex" className="text-xs">
-                        {t("graph.tabArtex")}
+                      <TabsTrigger value="native" className="text-xs">
+                        {t("graph.tabNative")}
                       </TabsTrigger>
                     </TabsList>
                     <span className="text-[11px] text-muted-foreground">
-                      {t("graph.artexHint")}
+                      {t("graph.nativeHint")}
                     </span>
                   </div>
                   <TabsContent value="facts">
@@ -350,7 +350,7 @@ export default function SapperPage() {
                       <Skeleton className="h-[520px] w-full" />
                     )}
                   </TabsContent>
-                  <TabsContent value="artex">
+                  <TabsContent value="native">
                     {taskID ? <NativeGraph taskId={taskID} /> : <Skeleton className="h-[520px] w-full" />}
                   </TabsContent>
                 </Tabs>

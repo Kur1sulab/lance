@@ -4046,8 +4046,8 @@
       "title": "Fact graph",
       "hint": "Facts on the left, intents on the right. Blue = derived from fact, orange = yields fact. Drag to rearrange.",
       "tabFacts": "Fact graph (control plane)",
-      "tabArtex": "Asset graph (native)",
-      "artexHint": "Native: goal / intent / fact / finding + asset anchors"
+      "tabNative": "Asset graph (native)",
+      "nativeHint": "Native: goal / intent / fact / finding + asset anchors"
     },
     "frontier": {
       "title": "Frontier",

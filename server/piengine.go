@@ -6,7 +6,7 @@ package server
 //	pi 模式           pi 提案 → sapper 闸门 → pi 执行（带自己的 read/bash/edit 工具）→ 事实落图
 //
 // 交付形态是「装进进程里」而不是外挂一个脚本：Engine.Run 在 pi 模式下不启
-// plannerLoop / workerLoop，改起 piLoop；事实、意图、三振、重启全部走进程内的
+// 原平台的双循环（已删除），改起 piLegion；事实、意图、三振、重启全部走进程内的
 // sapper 包与同一套 PG 图，UI 不需要知道执行器是谁。
 //
 // 开关：LANCE_ENGINE=pi（默认 native）。可选 LANCE_PI_MODEL / LANCE_PI_BIN / LANCE_PI_TIMEOUT。
