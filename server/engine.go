@@ -781,25 +781,8 @@ func (e *Engine) ReadyFor(t *Task) bool {
 // but no-op until an LLM is configured (so a task created while idle picks up
 // automatically once LLM is set from the UI).
 func (e *Engine) Run(ctx context.Context, t *Task) {
-	// pi 模式：不启原生 planner/worker，改由 piLoop 驾驶（提案→闸门→执行→落图）。
-	if piEngineEnabled() {
-		e.deleteMu.RLock()
-		if e.IsDeleting(t.ID) {
-			e.deleteMu.RUnlock()
-			return
-		}
-		if _, loaded := e.started.LoadOrStore(t.ID, true); loaded {
-			e.deleteMu.RUnlock()
-			return
-		}
-		rt := e.registerTaskRoutines(ctx, t.ID, 1)
-		e.deleteMu.RUnlock()
-		e.touch(t.ID)
-		runTaskRoutine(rt, func(loopCtx context.Context) { e.piSupervise(loopCtx, t) })
-		e.startDeadlineCoordinator(ctx, t)
-		return
-	}
-	workers := e.m.Workers()
+	// 军团模式：没有 planner/worker 角色，招募者只扩员，同侪自己看板决定提案还是执行。
+	// 旧的 plannerLoop/workerLoop 已下场（代码留在文件里仅供回溯，不再被调用）。
 	e.deleteMu.RLock()
 	if e.IsDeleting(t.ID) {
 		e.deleteMu.RUnlock()
@@ -807,26 +790,13 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 	}
 	if _, loaded := e.started.LoadOrStore(t.ID, true); loaded {
 		e.deleteMu.RUnlock()
-		t.Notify() // already running — just nudge a planning round
 		return
 	}
-	rt := e.registerTaskRoutines(ctx, t.ID, 1+workers)
+	rt := e.registerTaskRoutines(ctx, t.ID, 1)
 	e.deleteMu.RUnlock()
 	e.touch(t.ID)
-	runTaskRoutine(rt, func(loopCtx context.Context) { e.plannerLoop(loopCtx, t) })
-	for i := 0; i < workers; i++ {
-		name := fmt.Sprintf("work#%d", i+1)
-		runTaskRoutine(rt, func(loopCtx context.Context) { e.workerLoop(loopCtx, t, name) })
-	}
-	e.startDeadlineCoordinator(ctx, t) // 任务级超时定时器(仅 timeout>0;去重)
-	// 仅在「完全没有活动意图(open+running)」时才 kick 首轮规划。带种子意图的任务:种子已
-	// 是 open,或已被上面刚起的 worker 抢先 claim 成 running——两种都算「有活干」,一律跳过
-	// 首轮 planner,worker 直接领种子意图开跑,跑完由 NotifyDone/心跳唤醒 planner。
-	// ⚠️ 不能用 Frontier(只数 open):worker 领取(open→running)与本检查存在竞态,会误 kick。
-	// 重启自动恢复时也可能只剩 running 意图,同样应跳过。
-	if has, _ := t.Store.HasActiveIntent(); !has {
-		t.Notify() // kick the first planning round (acted on once LLM is ready)
-	}
+	runTaskRoutine(rt, func(loopCtx context.Context) { e.piLegion(loopCtx, t) })
+	e.startDeadlineCoordinator(ctx, t)
 }
 
 // plannerHeartbeatInterval 解析任务的 planner 心跳间隔。db.CreateTask 已归一

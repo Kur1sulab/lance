@@ -1,19 +1,20 @@
 package server
 
-// sapper 的「造娃」：按需要生成 worker，而不是固定人数。
+// sapper-v2 的「军团」模型：没有固定角色。
 //
-//	调度者（piSupervise，一任务一个）
-//	   ├─ 看前沿：ready 有几条 → 缺几个就 spawn 几个（上限 LANCE_ENGINE_WORKERS，默认 3）
-//	   ├─ 前沿空且没有 worker 在跑 → 自己当一次规划者（pi 提案 → 闸门 → 落盘）
-//	   └─ 连续 3 轮既没活干也提不出方向 → 收工（不空转烧 token）
-//	worker（piWorker，按需生成、没活就自己退）
-//	   ├─ claim 一条意图（加锁：读状态→标 running→落盘）
-//	   ├─ 跑 pi（不持锁，多个 worker 并行）
-//	   └─ 加锁回写：事实落图 + 记账（novel/三振）+ 主张四关
+// 旧结构（已删）：planner 负责想、worker 负责干——角色写死，人少了就堵、人多了就抢。
+// 新结构：每个 peer 都是同一种「人」，自己看板子决定这一步是提案还是干活：
 //
-// 「调用引擎」这件事在这里体现：worker 执行时走的是平台自己的引擎路径
-// （LANCE_ENGINE=pi 走 pi 子进程；改成 native 就是进程内 agent.Worker），
-// sapper 只管派活与记账，不关心谁在干。
+//	同侪（pi#1、pi#2…）
+//	   ├─ 板子上有可就绪意图 → claim 一条，执行，写事实
+//	   ├─ 没有就绪意图     → 试着提一批新方向（同侪间用 TryLock，一次只一个人提）
+//	   └─ 既没活也提不出   → 自己退场（不留空转的进程）
+//	招募者（piLegion，只扩员不干活）
+//	   ├─ 就绪意图 > 在场同侪 → 按缺口腔数补人（LANCE_ENGINE_WORKERS 定上限，默认 3）
+//	   └─ 全场无人且连续 3 轮无产出 → 收工
+//
+// 「语言」也按 sapper-v2 的来：同侪之间不直接对话，共享事实图就是共享语言——
+// 提案、事实、拒绝理由全部落在同一张图上，后来者读图即读前人的话。
 
 import (
 	"context"
@@ -28,17 +29,30 @@ import (
 	"github.com/Kur1sulab/lance/sapper"
 )
 
-// piStateMu 串行化同一张图的「读-改-写」。pi 子进程本身不持锁，可以并行。
-var piStateMu sync.Map // taskID -> *sync.Mutex
+var (
+	// piStateMu 串行化同一张图的「读-改-写」；pi 子进程本身不持锁，可以并行。
+	piStateMu sync.Map // taskID -> *sync.Mutex
+	// piProposalMu 保证同一时刻只有一个同侪在提案（否则三个人同时提案，闸门会互相去重掉）。
+	piProposalMu sync.Map // taskID -> *sync.Mutex
+)
 
-func piLock(taskID string) func() {
-	v, _ := piStateMu.LoadOrStore(taskID, &sync.Mutex{})
+func piLock(m *sync.Map, taskID string) func() {
+	v, _ := m.LoadOrStore(taskID, &sync.Mutex{})
 	mu := v.(*sync.Mutex)
 	mu.Lock()
 	return mu.Unlock
 }
 
-// piWorkerCap 是同时在跑的 worker 上限。0/缺省 = 3；负数 = 不设上限（按前沿长度全开）。
+func piTryLock(m *sync.Map, taskID string) (func(), bool) {
+	v, _ := m.LoadOrStore(taskID, &sync.Mutex{})
+	mu := v.(*sync.Mutex)
+	if !mu.TryLock() {
+		return func() {}, false
+	}
+	return mu.Unlock, true
+}
+
+// piWorkerCap 是同时在场的同侪上限。0/auto/缺省 = 3；负数 = 按板子深度全开（封顶 64）。
 func piWorkerCap() int {
 	v := strings.TrimSpace(os.Getenv("LANCE_ENGINE_WORKERS"))
 	if v == "" || strings.EqualFold(v, "auto") {
@@ -46,7 +60,7 @@ func piWorkerCap() int {
 	}
 	if n, err := strconv.Atoi(v); err == nil {
 		if n < 0 {
-			return 64 // 「不指定」也不能真的无限，给个物理上限
+			return 64
 		}
 		if n == 0 {
 			return 3
@@ -56,11 +70,11 @@ func piWorkerCap() int {
 	return 3
 }
 
-// piSupervise 是任务的调度者（Engine.Run 在 pi 模式下起的唯一协程）。
-func (e *Engine) piSupervise(ctx context.Context, t *Task) {
-	logPi(t.ID, "引擎接管（native planner/worker 已停用，worker 按需生成）")
-	e.emitActivity(t, db.Activity{Worker: "pi", Kind: "round",
-		Summary: "SAPPER 调度接管：提案→闸门→按需生成 worker→事实落图"})
+// piLegion 是招募者：只负责「该有几个同侪」，不提案、不执行。
+func (e *Engine) piLegion(ctx context.Context, t *Task) {
+	logPi(t.ID, "军团接管：无固定角色，同侪自组织（提案与执行由同一个人按板子决定）")
+	e.emitActivity(t, db.Activity{Worker: "legion", Kind: "round",
+		Summary: "SAPPER 军团接管：同侪自组织（看板→提案/执行→落图），角色不写死"})
 
 	var (
 		wg     sync.WaitGroup
@@ -78,12 +92,12 @@ func (e *Engine) piSupervise(ctx context.Context, t *Task) {
 		go func() {
 			defer wg.Done()
 			defer func() { mu.Lock(); active--; mu.Unlock() }()
-			e.piWorker(ctx, t, fmt.Sprintf("pi#%d", id))
+			e.piPeer(ctx, t, fmt.Sprintf("pi#%d", id))
 		}()
 	}
-	activeCount := func() int { mu.Lock(); defer mu.Unlock(); return active }
+	activeNow := func() int { mu.Lock(); defer mu.Unlock(); return active }
 
-	idle := 0
+	dry := 0
 	for {
 		if ctx.Err() != nil || e.IsDeleting(t.ID) {
 			break
@@ -94,40 +108,32 @@ func (e *Engine) piSupervise(ctx context.Context, t *Task) {
 			}
 			continue
 		}
-
 		ready := e.piReadyCount(t)
 		capN := piWorkerCap()
-		// 按需生成：缺几个补几个（不指定人数，跟随前沿）。
-		for ready-activeCount() > 0 && activeCount() < capN {
+		// 扩员：板子上有活就补人；没活但一个人都没有时，也要留一个人去看看能不能提案。
+		if (ready > activeNow() || (ready == 0 && activeNow() == 0)) && activeNow() < capN {
 			spawn()
+			dry = 0
 		}
-
-		if ready == 0 && activeCount() == 0 {
-			acted, err := e.piPlanOnce(ctx, t)
-			if err != nil {
-				logPi(t.ID, "规划失败: %v", err)
-			}
-			if acted {
-				idle = 0
-			} else {
-				idle++
-				if idle >= 3 {
-					logPi(t.ID, "连续 3 轮无前沿且提不出新方向，调度收工")
-					break
-				}
+		// 收工判定：板子空 + 无人在场 + 连续 3 轮 —— 说明这批人也想不出新方向了。
+		if ready == 0 && activeNow() == 0 {
+			dry++
+			if dry >= 3 {
+				logPi(t.ID, "连续 3 轮无人有产出，军团收工")
+				break
 			}
 		} else {
-			idle = 0
+			dry = 0
 		}
-		if sleepOrDone(ctx, 4*time.Second) {
+		if sleepOrDone(ctx, 3*time.Second) {
 			break
 		}
 	}
 	wg.Wait()
-	logPi(t.ID, "调度退出（worker 已全部回收）")
+	logPi(t.ID, "军团退出（同侪已全部回收）")
 }
 
-// piReadyCount 只数「前置齐全」的意图，不触发任何写操作。
+// piReadyCount 只数「前置齐全」的意图，不写任何状态。
 func (e *Engine) piReadyCount(t *Task) int {
 	st, _, err := mergedState(t, t.ID)
 	if err != nil {
@@ -137,20 +143,8 @@ func (e *Engine) piReadyCount(t *Task) int {
 	return len(st.Frontier(200).Ready)
 }
 
-// piPlanOnce 让 pi 提一批方向并过闸门。返回是否放行了至少一条。
-func (e *Engine) piPlanOnce(ctx context.Context, t *Task) (bool, error) {
-	unlock := piLock(t.ID)
-	defer unlock()
-	st, _, err := mergedState(t, t.ID)
-	if err != nil {
-		return false, err
-	}
-	ensureScope(st, t)
-	return e.piPlan(ctx, t, st)
-}
-
-// piWorker 是一个「人」：有活就干，没活就退（自动减员）。
-func (e *Engine) piWorker(ctx context.Context, t *Task, name string) {
+// piPeer 是一个「人」：先看有没有活，有就干；没有就试着提案；两样都不成就退场。
+func (e *Engine) piPeer(ctx context.Context, t *Task, name string) {
 	for {
 		if ctx.Err() != nil || e.IsPaused(t.ID) || e.IsDeleting(t.ID) {
 			return
@@ -160,16 +154,49 @@ func (e *Engine) piWorker(ctx context.Context, t *Task, name string) {
 			logPi(t.ID, "%s claim 失败: %v", name, err)
 			return
 		}
-		if it == nil {
-			return // 没有可执行意图 → 这个 worker 退休
+		if it != nil {
+			e.piRunIntent(ctx, t, st, it, name)
+			continue
 		}
-		e.piRunIntent(ctx, t, st, it, name)
+		// 没有可执行的意图 → 换帽子：自己提案（同侪间互斥）
+		admitted, perr := e.piPropose(ctx, t, name)
+		if perr != nil {
+			logPi(t.ID, "%s 提案失败: %v", name, perr)
+		}
+		if !admitted {
+			return // 提不出新方向 → 这个人退场
+		}
 	}
 }
 
-// piClaim 原子取一条意图并标 running（加锁段内完成，别两个 worker 抢同一条）。
+// piPropose 是一次「提案」动作。TryLock 保证同一时刻只有一个同侪在提。
+func (e *Engine) piPropose(ctx context.Context, t *Task, name string) (bool, error) {
+	unlockP, ok := piTryLock(&piProposalMu, t.ID)
+	if !ok {
+		return false, nil // 别人正在提，我这次不抢
+	}
+	defer unlockP()
+
+	unlock := piLock(&piStateMu, t.ID)
+	st, _, err := mergedState(t, t.ID)
+	if err != nil {
+		unlock()
+		return false, err
+	}
+	ensureScope(st, t)
+	// 别人可能刚刚放行了意图，那就别重复提
+	if len(st.Frontier(50).Ready) > 0 {
+		unlock()
+		return true, nil
+	}
+	unlock()
+
+	return e.piPlan(ctx, t, st, name)
+}
+
+// piClaim 原子取一条意图并标 running。
 func (e *Engine) piClaim(t *Task) (*sapper.State, *sapper.Intent, error) {
-	unlock := piLock(t.ID)
+	unlock := piLock(&piStateMu, t.ID)
 	defer unlock()
 	st, _, err := mergedState(t, t.ID)
 	if err != nil {
@@ -188,7 +215,7 @@ func (e *Engine) piClaim(t *Task) (*sapper.State, *sapper.Intent, error) {
 	return st, it, nil
 }
 
-// piRunIntent 执行一条已 claim 的意图：跑 pi（不持锁）→ 加锁回写。
+// piRunIntent 执行一条已 claim 的意图：跑引擎（不持锁）→ 加锁回写。
 func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.State, it *sapper.Intent, worker string) {
 	var pre []string
 	for _, fid := range it.Pre {
@@ -206,8 +233,7 @@ func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.Stat
 	start := time.Now()
 	out, err := e.runPi(ctx, t, prompt)
 
-	// ---- 回写：加锁，重新读一遍状态（别覆盖别的 worker 的账）----
-	unlock := piLock(t.ID)
+	unlock := piLock(&piStateMu, t.ID)
 	st, _, lerr := mergedState(t, t.ID)
 	if lerr != nil || st == nil {
 		unlock()
@@ -263,7 +289,6 @@ func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.Stat
 	_ = e.saveSapper(t, st)
 	unlock()
 
-	// 事实写进探索图（DB 自带并发安全，放锁外面，不挡别的 worker 记账）
 	intentNode, _ := strconv.ParseInt(strings.TrimPrefix(it.ID, "i"), 10, 64)
 	for _, f := range facts {
 		summary := str(f["summary"])
@@ -291,21 +316,12 @@ func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.Stat
 	e.touch(t.ID)
 }
 
-func sleepOrDone(ctx context.Context, d time.Duration) bool {
-	select {
-	case <-ctx.Done():
-		return true
-	case <-time.After(d):
-		return false
-	}
-}
-
-// piPlan 让 pi 依据「已确认事实 + 授权范围」提一批方向，逐条过闸门。
-// 只有调度者在「前沿空且没有 worker 在跑」时调用它，所以不会和 worker 抢锁。
-func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State) (bool, error) {
+// piPlan 由「当前这个同侪」发起一次提案：pi 提一批 → 逐条过闸门 → 落盘。
+func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State, worker string) (bool, error) {
 	prompt := fmt.Sprintf("%s\n\n目标：%s\n授权范围：%s\n\n已确认事实（pre 只能引用这些 id）：\n%s\n\n现在提 1-3 条下一步方向。",
 		pentestPlanSystem, firstNonEmpty(t.Goal, t.Description), scopeLine(st), piFactsDigest(st))
-	e.emitActivity(t, db.Activity{Worker: "pi", Kind: "tool", Tool: "plan", Summary: "规划：让 pi 提案"})
+	e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "plan",
+		Summary: "提案：看板后决定新方向"})
 
 	out, err := e.runPi(ctx, t, prompt)
 	if err != nil {
@@ -313,7 +329,7 @@ func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State) (bool, e
 	}
 	plan, err := extractJSONObject(out)
 	if err != nil {
-		return false, fmt.Errorf("pi 规划输出不是 JSON: %w", err)
+		return false, fmt.Errorf("提案输出不是 JSON: %w", err)
 	}
 	admitted := 0
 	for _, m := range mapList(plan["intents"]) {
@@ -325,20 +341,35 @@ func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State) (bool, e
 			Expected:   str(m["expected"]),
 			AbandonIf:  str(m["abandon_if"]),
 			Gain:       num(m["gain"]),
-			Origin:     "pi",
+			Origin:     worker,
 		}
-		v, _ := st.Admit(p)
+		// 每次放行都在锁内重读最新状态：pi 提案要跑几十秒，st 可能已经过期，
+		// 直接写回会把别的同侪刚记的账覆盖掉。
+		unlock := piLock(&piStateMu, t.ID)
+		var v sapper.Verdict
+		if fresh, _, ferr := mergedState(t, t.ID); ferr == nil && fresh != nil {
+			ensureScope(fresh, t)
+			v, _ = fresh.Admit(p)
+			_ = e.saveSapper(t, fresh)
+		}
+		unlock()
 		if v.Allow {
 			admitted++
-			e.emitActivity(t, db.Activity{Worker: "pi", Kind: "tool", Tool: "admit",
+			e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "admit",
 				Summary: fmt.Sprintf("放行 %s · %s", v.IntentID, trunc(p.Desc, 80))})
 		} else {
-			e.emitActivity(t, db.Activity{Worker: "pi", Kind: "tool", Tool: "deny", IsError: true,
+			e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "deny", IsError: true,
 				Summary: fmt.Sprintf("拒绝[%s] %s", v.Code, trunc(v.Reason, 90))})
 		}
 	}
-	if err := e.saveSapper(t, st); err != nil {
-		return admitted > 0, err
-	}
 	return admitted > 0, nil
+}
+
+func sleepOrDone(ctx context.Context, d time.Duration) bool {
+	select {
+	case <-ctx.Done():
+		return true
+	case <-time.After(d):
+		return false
+	}
 }

@@ -294,8 +294,15 @@ func (s *State) AddFact(f Fact) (*Fact, bool) {
 		}
 	}
 	if f.ID == "" {
-		f.ID = fmt.Sprintf("f%03d", s.NextFact)
-		s.NextFact++
+		// 投影来的事实是 f<节点号>（f12），自增的是 f001；两种命名共存，
+		// 所以必须挡一下撞号——撞了就继续往后找，别覆盖已有事实。
+		for {
+			f.ID = fmt.Sprintf("f%03d", s.NextFact)
+			s.NextFact++
+			if _, taken := s.Facts[f.ID]; !taken {
+				break
+			}
+		}
 	}
 	if f.TS == "" {
 		f.TS = now()
@@ -314,8 +321,15 @@ func (s *State) AddIntent(i Intent) *Intent {
 		s.Intents = map[string]*Intent{}
 	}
 	if i.ID == "" {
-		i.ID = fmt.Sprintf("i%03d", s.NextInte)
-		s.NextInte++
+		// 同上：投影意图是 i<节点号>，自增的是 i001；撞号会让「一次放行三条」
+		// 变成「三条都叫 i001、互相覆盖」，直接表现出来就是同侪只看到一条活。
+		for {
+			i.ID = fmt.Sprintf("i%03d", s.NextInte)
+			s.NextInte++
+			if _, taken := s.Intents[i.ID]; !taken {
+				break
+			}
+		}
 	}
 	if i.State == "" {
 		i.State = StateProposed
