@@ -26,7 +26,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { SAPPER_ONLY } from "@/navigation/landing";
+import { SAPPER_ONLY, SHOW_SAPPER_CONSOLE } from "@/navigation/landing";
 
 export type NavBadge = "new" | "soon";
 
@@ -151,3 +151,13 @@ export const sidebarItems: NavGroup[] = SAPPER_ONLY
       .map((g) => ({ ...g, items: g.items.filter((i) => i.id === "sapper") }))
       .filter((g) => g.items.length > 0)
   : allSidebarItems;
+
+// 侧栏可见项：去掉被隐藏的入口（循环控制台）。SAPPER_ONLY 那条老开关仍保留，
+// 用于「只留控制台」的演示模式。
+function filterHidden(groups: NavGroup[]): NavGroup[] {
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => SHOW_SAPPER_CONSOLE || i.id !== "sapper") }))
+    .filter((g) => g.items.length > 0);
+}
+
+export const visibleSidebarItems: NavGroup[] = filterHidden(sidebarItems);
