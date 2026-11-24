@@ -924,7 +924,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/tokens/conversations", s.conversationTokens)
 	mux.HandleFunc("GET /api/tokens/usage", s.pgUsageStats) // 全局 llm_usage 聚合（仪表盘新版视图）
 
-	// 事实图控制面（sapper 造人逻辑 × ARTEX）。读是投影 ARTEX 真图，写落在
+	// 事实图控制面（sapper 造人逻辑 × 原生平台）。读是投影 原生平台 真图，写落在
 	// data/sapper/<task>.json 的 sidecar（三振/族禁用/覆盖/流水）。
 	mux.HandleFunc("GET /api/sapper/targets", s.sapperTargets)
 	mux.HandleFunc("GET /api/sapper/state", s.sapperState)
@@ -935,6 +935,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/sapper/verify", s.sapperVerify)
 	mux.HandleFunc("POST /api/sapper/restart", s.sapperRestart)
 	mux.HandleFunc("POST /api/sapper/policy", s.sapperPolicy)
+	mux.HandleFunc("POST /api/sapper/ingest", s.sapperIngest)
 	mux.HandleFunc("GET /api/sapper/export", s.sapperExport)
 	mux.HandleFunc("GET /api/sapper/mode", s.sapperMode)
 	mux.HandleFunc("POST /api/sapper/mode", s.sapperMode)

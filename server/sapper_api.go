@@ -108,9 +108,9 @@ type sapperGuardDTO struct {
 	StallStreak int             `json:"stall_streak"`
 }
 
-// projectTask 把 ARTEX 探索图投影成 sapper 事实图。
+// projectTask 把 原生平台 探索图投影成 sapper 事实图。
 //
-// 这是「融合」的读方向：ARTEX 的 node/edge 语义（intent 由 fact 派生、intent yields fact）
+// 这是「融合」的读方向：原生平台 的 node/edge 语义（intent 由 fact 派生、intent yields fact）
 // 与 sapper 的 pre/produces 是一回事，只是存法不同。投影不写库，纯读。
 func projectTask(t *Task) *sapper.State {
 	scope := "default"
@@ -164,7 +164,7 @@ func projectTask(t *Task) *sapper.State {
 		id := "f" + strconv.FormatInt(n.ID, 10)
 		s.AddFact(sapper.Fact{
 			ID: id, Kind: kind, Title: pl.Summary, Evidence: pl.Evidence,
-			// confirmed 是 ARTEX 里「事实/发现已落定」的标记；findings 天然算已确认。
+			// confirmed 是 原生平台 里「事实/发现已落定」的标记；findings 天然算已确认。
 			Verified: n.State == "confirmed" || n.Kind == db.KindFinding,
 			By:       "artex",
 			TS:       n.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),
@@ -226,7 +226,7 @@ func firstNonEmpty(vals ...string) string {
 	return ""
 }
 
-// mapNodeState 把 ARTEX 的意图状态映射成控制面的意图状态。
+// mapNodeState 把 原生平台 的意图状态映射成控制面的意图状态。
 func mapNodeState(state string) string {
 	switch state {
 	case "open":
@@ -296,7 +296,7 @@ func kindOfFact(summary string) string {
 	}
 }
 
-// mergedState 是「投影 + 控制面记账」的合并视图：事实/意图来自 ARTEX 真图，
+// mergedState 是「投影 + 控制面记账」的合并视图：事实/意图来自 原生平台 真图，
 // 三振/族禁用/指标/流水来自 sapper 的 sidecar。两边同 ID 时以 sidecar 的判决为准。
 func mergedState(t *Task, taskParam string) (*sapper.State, string, error) {
 	scope := sapperScope(taskParam)
@@ -321,7 +321,7 @@ func mergedState(t *Task, taskParam string) (*sapper.State, string, error) {
 			if strings.TrimSpace(sc.AbandonIf) != "" {
 				it.AbandonIf = sc.AbandonIf
 			}
-			// 控制面的终局判决优先于 ARTEX 节点状态：ARTEX 里 intent 还是 open，
+			// 控制面的终局判决优先于 原生平台 节点状态：原生平台 里 intent 还是 open，
 			// 但控制面已经判了 done/abandoned，UI 必须显示后者。
 			switch sc.State {
 			case sapper.StateDone, sapper.StateAbandoned, sapper.StateBlocked:
@@ -551,7 +551,7 @@ func (s *Server) sapperTargets(w http.ResponseWriter, r *http.Request) {
 }
 
 // sapperPolicy POST /api/sapper/policy —— 调控制面策略（预算/停滞阈值/覆盖 N/最大振数）。
-// 只改 sidecar，不碰 ARTEX 的 PG；缺省字段保持原值。
+// 只改 sidecar，不碰 原生平台 的 PG；缺省字段保持原值。
 func (s *Server) sapperPolicy(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Task            string   `json:"task"`
@@ -675,6 +675,12 @@ func (s *Server) sapperIntent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	scope := sapperScope(req.Task)
+	// 先把 原生平台 图投影进 sidecar：planner/pi 拿到的事实 id 是 f<节点号>，
+	// 不同步的话闸门会以为「前置事实不存在」，把合法提案全拒掉。
+	if _, err := syncProjection(s.m.ResolveTask(req.Task), scope); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
 	v, st, err := sapper.Admit("", scope, sapper.Proposal{
 		Desc: req.Desc, Pre: req.Pre, Produces: req.Produces, Family: req.Family,
 		Gain: req.Gain, Cost: req.Cost, Hypothesis: req.Hypothesis, Expected: req.Expected,
@@ -689,7 +695,7 @@ func (s *Server) sapperIntent(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, code, map[string]any{"verdict": v, "metrics": st.Metrics()})
 }
 
-// syncProjection 把 ARTEX 真图合并进 sidecar：缺失的事实与意图补进去，已有的保留
+// syncProjection 把 原生平台 真图合并进 sidecar：缺失的事实与意图补进去，已有的保留
 // 原判（三振/族禁用不能被投影覆盖）。观察、验证、导出前都先跑一次，保证控制面
 // 记账作用在真意图上，而不是只看得到 CLI 自建的那几条。
 func syncProjection(t *Task, scope string) (*sapper.State, error) {

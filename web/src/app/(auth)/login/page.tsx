@@ -94,7 +94,7 @@ export default function LoginPage() {
       {/* Left panel */}
       <div className="relative hidden flex-col items-center justify-center bg-neutral-950 p-12 text-center lg:flex lg:w-1/3">
         <div className="absolute inset-x-0 top-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
-          <span>LANCE // SYSTEM</span><span>UNIT-01</span>
+          <span>LANCE // 系统</span><span>单元 01</span>
         </div>
         <div className="relative flex items-center justify-center">
           <div className="absolute size-80 rounded-full border border-white/10" />
@@ -104,7 +104,7 @@ export default function LoginPage() {
           <img src="/logo.png" alt="Lance" width={160} height={160} className="relative brightness-0 invert" />
         </div>
         <div className="absolute inset-x-0 bottom-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
-          <span>AUTONOMOUS PENTEST CONSOLE</span><span>v2.0.0</span>
+          <span>自主渗透测试控制台</span><span>v2.0.0</span>
         </div>
       </div>
 

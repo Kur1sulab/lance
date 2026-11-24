@@ -18,6 +18,43 @@ import { SearchDialog } from "./sidebar/search-dialog";
 import { ThemeSwitcher } from "./sidebar/theme-switcher";
 
 // 任务详情页保持原样：它自带头部/Tabs 与内边距，这里不再叠加全局头部和 padding。
+// 顶栏面包屑的中文名。原来直接打印 pathname 大写（▸ /DASHBOARD），
+// 中文界面里那是最扎眼的一处英文；未收录的路径回退到原 pathname。
+const ROUTE_LABELS: Record<string, string> = {
+  "/dashboard": "仪表盘",
+  "/function/tasks": "任务",
+  "/function/findings": "发现",
+  "/function/assets": "资产",
+  "/function/sync": "资产同步",
+  "/function/workspace": "工作空间",
+  "/function/arsenal": "武器库",
+  "/function/traffic": "流量",
+  "/function/commands": "工具调用记录",
+  "/function/llm-records": "LLM 录制",
+  "/chat": "对话",
+  "/sapper": "循环控制台",
+  "/sapper/run": "循环控制台 · 运行",
+  "/system/agents": "Agent",
+  "/system/skills": "Skill",
+  "/system/tools": "工具",
+  "/system/mcp": "MCP",
+  "/system/llm": "LLM",
+  "/system/armor": "破甲引擎",
+  "/system/intercept": "拦截规则",
+  "/system/intercept/assets": "资产拦截",
+  "/system/intercept/approvals": "审批记录",
+  "/system/notify": "通知推送",
+  "/system/logs": "日志",
+  "/system/settings": "系统配置",
+};
+
+function routeLabel(pathname: string) {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  if (ROUTE_LABELS[clean]) return ROUTE_LABELS[clean];
+  const hit = Object.keys(ROUTE_LABELS).find((k) => clean.startsWith(k + "/"));
+  return hit ? ROUTE_LABELS[hit] : clean;
+}
+
 function isFullBleed(pathname: string) {
   const p = (() => {
     try {
@@ -95,17 +132,17 @@ export function MainContent({ children }: { children: ReactNode }) {
             />
             <SearchDialog />
             <span className="ml-1 hidden font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground md:inline">
-              ▸ {pathname.replace(/\/+$/, "") || "/"}
+              ▸ {routeLabel(pathname)}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground md:flex">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block size-1.5 bg-foreground/70" />
-                ONLINE
+                在线
               </span>
               <span className="tabular-nums">
-                RUN {inflight === null ? "—" : String(inflight).padStart(2, "0")}
+                运行 {inflight === null ? "—" : String(inflight).padStart(2, "0")}
               </span>
               <span className="tabular-nums">{clock}</span>
             </span>

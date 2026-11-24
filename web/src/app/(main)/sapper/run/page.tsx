@@ -2,7 +2,7 @@
 
 // 事实图控制面 · 循环控制台
 //
-// 这一页看的是「谁在做决策」而不是「做了什么」：ARTEX 的 planner 仍然负责想方向，
+// 这一页看的是「谁在做决策」而不是「做了什么」：原生平台 的 planner 仍然负责想方向，
 // 但它只是提案方——前置事实齐全、承诺三件套完整的提案才进前沿（sapper gate）。
 // 页面上每个数字都能在后端 sidecar（data/sapper/<task>.json）里逐条核对。
 import * as React from "react";
@@ -53,8 +53,8 @@ const FactGraph = dynamic(() => import("../_components/fact-graph").then((m) => 
   loading: () => <Skeleton className="h-[520px] w-full" />,
 });
 
-// ARTEX 原生的探索图（资产/目标/意图/事实/发现），与事实图并列成一个 Tab。
-const ArtexGraph = dynamic(() => import("../_components/artex-graph").then((m) => m.ArtexGraph), {
+// 原生平台 原生的探索图（资产/目标/意图/事实/发现），与事实图并列成一个 Tab。
+const NativeGraph = dynamic(() => import("../_components/native-graph").then((m) => m.NativeGraph), {
   ssr: false,
   loading: () => <Skeleton className="h-[520px] w-full" />,
 });
@@ -351,7 +351,7 @@ export default function SapperPage() {
                     )}
                   </TabsContent>
                   <TabsContent value="artex">
-                    {taskID ? <ArtexGraph taskId={taskID} /> : <Skeleton className="h-[520px] w-full" />}
+                    {taskID ? <NativeGraph taskId={taskID} /> : <Skeleton className="h-[520px] w-full" />}
                   </TabsContent>
                 </Tabs>
               </CardContent>

@@ -282,7 +282,7 @@ export const api = {
     }),
 
   // ---- sapper 事实图控制面 ----
-  // 读：投影 ARTEX 真图 + 合并控制面 sidecar；写：落 sidecar，不改 ARTEX 的探索图。
+  // 读：投影 原生平台 真图 + 合并控制面 sidecar；写：落 sidecar，不改 原生平台 的探索图。
   sapperTargets: (limit?: number) =>
     get<SapperTarget[]>(`/sapper/targets${limit ? `?limit=${limit}` : ""}`).then((r) => arr(r)),
   sapperState: (task?: string) => get<SapperState>(`/sapper/state${tq(task)}`),

@@ -17,7 +17,7 @@ import (
 )
 
 func sapperUsage() {
-	fmt.Print(`lance sapper —— 事实图控制面（sapper 造人逻辑 × ARTEX）
+	fmt.Print(`lance sapper —— 事实图控制面（sapper 造人逻辑 × 原生平台）
 
 用法：
   lance sapper init      --scope <id> [--goal "..."] [--hosts a,b] [--root dir]

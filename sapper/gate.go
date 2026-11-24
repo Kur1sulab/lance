@@ -7,11 +7,11 @@ import (
 )
 
 // Proposal 是「提案」——planner / 人 / 上层 agent 想做的事。它跟 Intent 的区别是
-// 提案没有授权：只有通过 Admit 才变成可执行的 frontier 项。这是把 ARTEX 原有的
+// 提案没有授权：只有通过 Admit 才变成可执行的 frontier 项。这是把 原生平台 原有的
 // 自由规划降级成提案方的那一刀。
 type Proposal struct {
 	Desc       string   `json:"desc"`
-	Summary    string   `json:"summary,omitempty"` // 兼容 ARTEX 的叫法，优先级低于 Desc
+	Summary    string   `json:"summary,omitempty"` // 兼容 原生平台 的叫法，优先级低于 Desc
 	Pre        []string `json:"pre,omitempty"`
 	Produces   []string `json:"produces,omitempty"`
 	Family     string   `json:"family,omitempty"`
@@ -21,9 +21,9 @@ type Proposal struct {
 	Expected   string   `json:"expected,omitempty"`
 	AbandonIf  string   `json:"abandon_if,omitempty"`
 	Origin     string   `json:"origin,omitempty"`
-	Priority   int      `json:"priority,omitempty"` // 兼容 ARTEX 的 0-10 优先级，映射进 gain
+	Priority   int      `json:"priority,omitempty"` // 兼容 原生平台 的 0-10 优先级，映射进 gain
 	// Facts 允许提案时顺手声明「这条提案已经掌握的事实」，用于跨系统接入
-	// （ARTEX 的 parent_ids 只给 id，没有内容；sapper 要求 pre 是已存在事实）。
+	// （原生平台 的 parent_ids 只给 id，没有内容；sapper 要求 pre 是已存在事实）。
 	Facts []Fact `json:"facts,omitempty"`
 }
 

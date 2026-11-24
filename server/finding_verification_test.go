@@ -151,7 +151,7 @@ func TestVerificationAPIRejectsLLMSelfReport(t *testing.T) {
 	cases := []map[string]string{
 		{"status": "verified", "method": "llm_reasoning", "actor": "agent:main", "ground_truth": "模型分析认为该参数存在 SQL 注入"},
 		{"status": "verified", "method": "agent_self_report", "actor": "agent:main", "ground_truth": "子代理回报已验证"},
-		{"status": "verified", "method": "replay", "actor": "operator:test", "ground_truth": ""},          // 缺环境事实
+		{"status": "verified", "method": "replay", "actor": "operator:test", "ground_truth": ""},      // 缺环境事实
 		{"status": "unverified", "method": "replay", "actor": "operator:test", "ground_truth": "想反悔"}, // 不允许直接退回
 		{"status": "totally_made_up", "method": "replay", "actor": "op", "ground_truth": "x"},
 	}

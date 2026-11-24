@@ -1,8 +1,8 @@
-// Package sapper 是被移植进 Lance/ARTEX 的「造人逻辑」控制面。
+// Package sapper 是被移植进 Lance 原生平台 的「造人逻辑」控制面。
 //
 // 它来自腾讯黑客松（3rd Tencent Cloud Intelligent Attack-Defense Challenge）
 // 的自主渗透 agent sapper：把一次交战记成一张事实图（fact graph），意图只能是
-// 从已确认事实出发的边，执行者写回新事实，指挥官只看前沿。ARTEX 原本的
+// 从已确认事实出发的边，执行者写回新事实，指挥官只看前沿。原生平台 原本的
 // planner 是自由生成 intent 的，本包把那条路径降级成「提案」——提案必须过
 // 这里的 gate 才能进 frontier。
 //
@@ -36,7 +36,7 @@ import (
 )
 
 // 事实种类。沿用 sapper 的 typed facts——它们是可计数的：凭据可复用、CVE 可关联、
-// flag 可去重。ARTEX 的 finding 作为一等事实参与同样的门禁。
+// flag 可去重。原生平台 的 finding 作为一等事实参与同样的门禁。
 const (
 	KindHost    = "host"
 	KindService = "service"

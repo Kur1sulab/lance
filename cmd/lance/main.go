@@ -59,7 +59,7 @@ func run() int {
 		return 0
 	}
 
-	// sapper 子命令：事实图控制面（sapper 造人逻辑 × ARTEX）。与 HTTP 层
+	// sapper 子命令：事实图控制面（sapper 造人逻辑 × 原生平台）。与 HTTP 层
 	// /api/sapper/* 共用同一批 JSON 图，方便「CLI 建图、UI 复核」。
 	if len(os.Args) > 1 && os.Args[1] == "sapper" {
 		cmdSapper(os.Args[2:])

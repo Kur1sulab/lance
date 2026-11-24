@@ -5,10 +5,10 @@
 
 ## v2.4.0 — 2026-11-24
 
-### 新增 · 事实图控制面（sapper 造人逻辑 × ARTEX）
+### 新增 · 事实图控制面（sapper 造人逻辑 × 原生平台）
 
 把腾讯黑客松自主渗透 agent sapper 的「造人逻辑」接进平台：**事实是唯一授权来源，
-意图只能从已确认事实出发，执行者只写事实，指挥官只看前沿。** ARTEX 原有 planner
+意图只能从已确认事实出发，执行者只写事实，指挥官只看前沿。** 原生平台 原有 planner
 降级为提案方，独立编排层 `orchestrator` 下场（保留复验能力，不再常驻）。
 
 - `sapper/`：fact-intent DAG、闸门（前置事实/承诺三件套/去重/族禁用/预算）、守卫
@@ -19,7 +19,7 @@
 - `agent/`：`add_intent` 接入准入钩子；工具 schema 新增 family/pre/hypothesis/expected/abandon_if；
   planner 提示词补「事实图纪律」与承诺三件套要求
 - `server/`：`/api/sapper/{state,metrics,fact,intent,observe,verify,restart,export,mode}`；
-  读方向把 ARTEX 探索图投影成事实图（纯读不写库），写方向落 `data/sapper/<scope>.json`
+  读方向把 原生平台 探索图投影成事实图（纯读不写库），写方向落 `data/sapper/<scope>.json`
 - CLI：`lance sapper init|fact|intent|status|frontier|observe|verify|metrics|restart|converge|export|demo`
 - UI：`/sapper` 循环控制台（KPI、事实图、守卫、前沿、拒绝流水、收敛判定、提案对话框），四语 i18n
 - 文档：`docs/SAPPER-FUSION.md`

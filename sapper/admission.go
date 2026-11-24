@@ -8,7 +8,7 @@ import (
 
 // 三档模式。artex 原有逻辑的「下场」就是靠这个开关分级的：
 //
-//	off    —— 完全走 ARTEX 原生 planner 路径（旧行为，用于紧急回退）
+//	off    —— 完全走 原生平台 原生 planner 路径（旧行为，用于紧急回退）
 //	shadow —— planner 照旧执行，但每次提案都会被记一次准入判决（只记账不拦）
 //	gate   —— 提案必须过 gate 才能进 frontier；被拒的提案返回到 planner 的错误里
 const (

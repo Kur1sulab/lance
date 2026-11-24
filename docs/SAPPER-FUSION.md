@@ -1,4 +1,4 @@
-# SAPPER × ARTEX 融合设计（事实图控制面）
+# SAPPER × 原生平台 融合设计（事实图控制面）
 
 > 版本：v1（2026-11-24）· 代码：`sapper/`、`server/sapper_api.go`、`web/src/app/(main)/sapper/`
 > 上游：腾讯黑客松自主渗透 agent sapper（`~/tools/platforms/sapper`）+ 2026-11-23 调研
@@ -6,7 +6,7 @@
 
 ## 1. 为什么要融合
 
-ARTEX 原本的循环是「planner 自由生成 intent → worker 领一条执行」。这套结构能跑，但有三
+原生平台 原本的循环是「planner 自由生成 intent → worker 领一条执行」。这套结构能跑，但有三
 个已实测的毛病：
 
 1. **意图没有前置约束**。planner 可以规划一条需要三条事实才能成立的方向，worker 领了只能
@@ -18,7 +18,7 @@ sapper 的「造人逻辑」正好是这三点的解药：**事实是唯一授�
 执行者只写事实，指挥官只看前沿**。融合后的分工：
 
 ```
-                ┌───────────────────────────── ARTEX 平台 ─────────────────────────────┐
+                ┌───────────────────────────── 原生平台 平台 ─────────────────────────────┐
   planner ──提案─▶  sapper.Gate（前置事实 / 承诺三件套 / 去重 / 族禁用 / 预算）        │
   (原逻辑)         │        │ 放行                                             拒绝 ▼    │
                    │        ▼                                          planner 收到错误  │
@@ -33,7 +33,7 @@ sapper 的「造人逻辑」正好是这三点的解药：**事实是唯一授�
 
 | 原逻辑 | 现在的地位 | 落点 |
 |---|---|---|
-| ARTEX planner 直接 `AddIntent` 进 frontier | **降级为提案方**：提案先过 `sapper.Check`，mode=gate 时被拒会变成工具错误返给 planner | `agent/tools.go:sapperAdmission` |
+| 原生平台 planner 直接 `AddIntent` 进 frontier | **降级为提案方**：提案先过 `sapper.Check`，mode=gate 时被拒会变成工具错误返给 planner | `agent/tools.go:sapperAdmission` |
 | `lance loop`（orchestrator 独立编排层，8877） | **不再作为主循环**：决策能力已并入平台控制面；旧二进制保留供复验，不再常驻 | `orchestrator/README.md` 顶部说明 |
 | finding 自证 | **改成四关阶梯**：artifact / reproduce / independent / scope，任一不过按 `false_claim` 记账（+2 振） | `sapper/verify.go` |
 
@@ -64,7 +64,7 @@ sapper 的「造人逻辑」正好是这三点的解药：**事实是唯一授�
 **写方向（提案）**：`POST /api/sapper/intent` 或 planner 的 `add_intent` →
 `Gate.Admit` → 写 `data/sapper/<scope>.json` → 返回 `verdict`。
 
-**读方向（投影）**：`GET /api/sapper/state?task=<id>` 把 ARTEX 的
+**读方向（投影）**：`GET /api/sapper/state?task=<id>` 把 原生平台 的
 `exploration_nodes/edges` 投影成事实图：
 
 - `kind=fact|finding` → `Fact`（`id=f<nodeID>`，`state=confirmed` 视为已验证）
@@ -72,7 +72,7 @@ sapper 的「造人逻辑」正好是这三点的解药：**事实是唯一授�
 - payload 里的 `family/hypothesis/expected/abandon_if` 原样带过来（planner 新写的字段）
 - 投影是**纯读**，不写库；sidecar 只存控制面记账（三振/族禁用/覆盖/流水）
 
-两边同 ID 时以 sidecar 的判决为准（三振、终局状态），事实内容以 ARTEX 为准。
+两边同 ID 时以 sidecar 的判决为准（三振、终局状态），事实内容以 原生平台 为准。
 
 ## 5. 接口
 
@@ -122,7 +122,7 @@ CLI（与服务端共用同一批 JSON 图）：
 - **KPI 行**：健康分 / 事实（新事实率）/ 前沿（就绪·被挡）/ 停滞·禁族 / 误报率 / 覆盖
 - **两张图并列成 Tab**：
   - 事实图（控制面）：左列事实、右列意图；蓝线 `derived_from`、橙线 `yields`；节点按 kind 着色
-  - 资产图（ARTEX 原图）：平台原本那张探索图（起点/目标/意图/事实/发现 + 资产锚点 + spawns/proves 等原始关系），直接吃 `/api/exploration/graph`，20s 轮询
+  - 资产图（原生平台 原图）：平台原本那张探索图（起点/目标/意图/事实/发现 + 资产锚点 + spawns/proves 等原始关系），直接吃 `/api/exploration/graph`，20s 轮询
 - **守卫**：族禁用、连续停滞、重启代数、按振数排序的停滞意图；重启/导出/提案入口
 - **前沿队列**：就绪与被挡分列，显示前置事实与承诺假设
 - **闸门拒绝流水**：planner 被拒的提案（code + 理由 + 步号）——原逻辑下场的直接证据
@@ -143,7 +143,7 @@ CLI（与服务端共用同一批 JSON 图）：
 环境：macOS + PG17@5433 + `LANCE_SAPPER_MODE=shadow`，任务 `#1`（exploration_id=1）。
 
 - `go test ./sapper/` 12 项全绿（前置事实/承诺三件套/去重/三振禁族/无推进/四关/范围/重启/收敛/落盘/端到端/报告）
-- 投影：ARTEX 6 节点 5 边 → 4 facts + 4 intents，`pre` 由 `derived_from` 正确还原
+- 投影：原生平台 6 节点 5 边 → 4 facts + 4 intents，`pre` 由 `derived_from` 正确还原
 - 三振：`i5` 连续 3 次失败 → `abandoned`，族 `auth` 禁用；随后同族提案返回 `family_banned`
 - 验证：`i7` 四关齐全 → pass，事实置 verified，覆盖轴 `misconfig` +1
 - 误报拦截：自证（verifier=producer）+ 无证据指针 → `artifact`/`independent` 两关不过

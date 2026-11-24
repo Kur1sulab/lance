@@ -1033,14 +1033,14 @@ type intentItem struct {
 	AbandonIf  string   `json:"abandon_if,omitempty"` // 什么情况下判这条路死亡
 }
 
-// sapperAdmission 把 ARTEX 的意图提案交给事实图控制面。
+// sapperAdmission 把 原生平台 的意图提案交给事实图控制面。
 //
 // 三种模式的语义（见 sapper.Mode）：
 //   - off：没有钩子，直接放行（旧行为）
 //   - shadow（默认）：无论判决如何都放行，但控制面留下准入记录（先在 UI 里观察误杀）
 //   - gate：拒绝会变成工具错误返给 planner，逼它补前置事实 / 承诺三件套
 //
-// 这一段就是「ARTEX 原 planner 降级为提案方」的落点：它仍然可以自由想方向，
+// 这一段就是「原生平台 原 planner 降级为提案方」的落点：它仍然可以自由想方向，
 // 但只有事实图授权的方向才会进 frontier。
 func (t *ToolSet) sapperAdmission(it intentItem, parents []int64, priority int) error {
 	if t.ts == nil {

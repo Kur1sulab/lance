@@ -324,9 +324,9 @@ type FindingDTO struct {
 	// VerificationStatus 是 6.2 验证闸门的第二轴：unverified | verified | refuted | unreproducible。
 	// 只有 verified 能进报告导出——前端用它显示「未验证」提示与导出拦截原因。
 	VerificationStatus string `json:"verification_status"`
-	Summary   string `json:"summary"`
-	Evidence  string `json:"evidence"`
-	Report    string `json:"report,omitempty"` // 详细报告(Markdown);仅详情接口返回,列表为空
+	Summary            string `json:"summary"`
+	Evidence           string `json:"evidence"`
+	Report             string `json:"report,omitempty"` // 详细报告(Markdown);仅详情接口返回,列表为空
 
 	IntentID        string            `json:"intent_id,omitempty"`
 	ParamID         string            `json:"param_id,omitempty"`
@@ -461,15 +461,15 @@ func findingFromDB(f *db.DBFinding, assets map[int64]*db.Asset) FindingDTO {
 		FindingID:    i64s(f.ID),
 		TrafficCount: f.TrafficCount, EvidenceVersion: f.EvidenceVersion, ReportEvidenceVersion: f.ReportEvidenceVersion,
 		ReportStale: f.Report != "" && f.EvidenceVersion != f.ReportEvidenceVersion, TrafficBindings: f.TrafficBindings,
-		VulnClass: f.VulnClass,
-		Name:      f.Name,
-		Severity:  f.Severity,
-		Status:    status,
+		VulnClass:          f.VulnClass,
+		Name:               f.Name,
+		Severity:           f.Severity,
+		Status:             status,
 		VerificationStatus: verification,
-		Summary:   f.Summary,
-		Evidence:  f.Evidence,
-		Report:    f.Report,
-		TS:        rfc3339(f.CreatedAt),
+		Summary:            f.Summary,
+		Evidence:           f.Evidence,
+		Report:             f.Report,
+		TS:                 rfc3339(f.CreatedAt),
 	}
 	d.Assets = findingAssetDTOs(f.AssetIDs, assets)
 	if f.TaskID != nil {

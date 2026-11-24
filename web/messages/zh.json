@@ -3015,7 +3015,7 @@
     },
     "role": {
       "mainagent": "主 Agent",
-      "planner": "规划 Planner",
+      "planner": "规划器",
       "worker": "执行 Worker",
       "system": "系统审计",
       "chat": "对话",
@@ -3023,7 +3023,7 @@
     },
     "title": {
       "main": "主 Agent · 会话 #{n}",
-      "planner": "规划 Planner · 态势研判",
+      "planner": "规划器 · 态势研判",
       "system": "系统事件 · LLM 故障转移"
     },
     "resolution": {
@@ -4046,8 +4046,8 @@
       "title": "事实图",
       "hint": "左列事实、右列意图；蓝色实线=由事实派生，橙色=意图产出事实。拖拽可整理视图。",
       "tabFacts": "事实图（控制面）",
-      "tabArtex": "资产图（ARTEX 原图）",
-      "artexHint": "原图：目标/意图/事实/发现 + 资产锚点"
+      "tabArtex": "资产图（原生）",
+      "artexHint": "原生图：目标/意图/事实/发现 + 资产锚点"
     },
     "frontier": {
       "title": "前沿队列",

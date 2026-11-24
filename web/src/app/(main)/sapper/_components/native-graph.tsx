@@ -1,6 +1,6 @@
 "use client";
 
-// ARTEX 原生的探索图（资产/目标/意图/事实/发现 五类节点 + 血缘边）。
+// 原生平台 原生的探索图（资产/目标/意图/事实/发现 五类节点 + 血缘边）。
 //
 // 为什么不复用我们自己的 FactGraph：那是我按控制面语义重画的投影视图（事实→意图），
 // 而这一张是平台原本那张图，节点带资产锚点、边带 spawns/proves 等原始关系。
@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import type { Edge, TaskNode } from "@/lib/types";
 
-export function ArtexGraph({ taskId, className = "h-[520px]" }: { taskId: string; className?: string }) {
+export function NativeGraph({ taskId, className = "h-[520px]" }: { taskId: string; className?: string }) {
   const [nodes, setNodes] = React.useState<TaskNode[] | null>(null);
   const [edges, setEdges] = React.useState<Edge[]>([]);
   // 上一次图数据的签名：轮询拿到相同数据时跳过 setState，避免拖动时被 20s 轮询打断。

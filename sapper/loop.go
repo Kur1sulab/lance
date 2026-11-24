@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// Executor 是执行层的接口。控制面永远不知道执行者是 ARTEX 的 worker、litmus2、
+// Executor 是执行层的接口。控制面永远不知道执行者是 原生平台 的 worker、litmus2、
 // 还是人手敲的 nmap —— 它只吃 Observation。这条边界与 sapper 的
 // commander/executor/verifier 三权分立一致。
 type Executor interface {

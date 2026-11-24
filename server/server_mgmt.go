@@ -120,9 +120,9 @@ const (
 	// LLM 连接测试·模型列表查询 (pgListModels)
 	errMgmtNoAPIKey      = "未提供 API Key"
 	errMgmtBuildReqFail  = "无法创建请求: "       // 后面 err.Error()
-	errMgmtReqFail       = "请求失败: "          // 后面 err.Error()
+	errMgmtReqFail       = "请求失败: "         // 后面 err.Error()
 	errMgmtAPIReturned   = "API 返回了 %d: %s" // fmt.Sprintf
-	errMgmtParseRespFail = "无法解析响应: "      // 后面 err.Error()
+	errMgmtParseRespFail = "无法解析响应: "       // 后面 err.Error()
 	errMgmtNoModelList   = "无法获取模型列表"
 
 	// 提示词模板编辑器（validateTemplate）
