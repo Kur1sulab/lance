@@ -795,7 +795,7 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 		rt := e.registerTaskRoutines(ctx, t.ID, 1)
 		e.deleteMu.RUnlock()
 		e.touch(t.ID)
-		runTaskRoutine(rt, func(loopCtx context.Context) { e.piLoop(loopCtx, t) })
+		runTaskRoutine(rt, func(loopCtx context.Context) { e.piSupervise(loopCtx, t) })
 		e.startDeadlineCoordinator(ctx, t)
 		return
 	}
