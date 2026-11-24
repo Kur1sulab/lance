@@ -20,6 +20,11 @@ export LANCE_LLM_BASE_URL=http://127.0.0.1:3425/v1
 export LANCE_LLM_MODEL=auto/deepseek-v4.1-flash
 export OPENAI_API_KEY=magpie
 
+# 引擎：pi 内核（提案→闸门→执行→落图）。改成 native 可回到原 planner/worker。
+export LANCE_ENGINE="${LANCE_ENGINE:-pi}"
+export LANCE_PI_MODEL="${LANCE_PI_MODEL:-}"
+export LANCE_PI_TIMEOUT="${LANCE_PI_TIMEOUT:-300}"
+
 ADDR="${LANCE_ADDR:-127.0.0.1:8790}"
 # 端口被占时先说是谁占的，别让用户对着一句 bind: address already in use 猜
 if lsof -nP -iTCP:"${ADDR##*:}" -sTCP:LISTEN >/dev/null 2>&1; then

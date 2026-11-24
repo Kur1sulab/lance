@@ -781,6 +781,24 @@ func (e *Engine) ReadyFor(t *Task) bool {
 // but no-op until an LLM is configured (so a task created while idle picks up
 // automatically once LLM is set from the UI).
 func (e *Engine) Run(ctx context.Context, t *Task) {
+	// pi 模式：不启原生 planner/worker，改由 piLoop 驾驶（提案→闸门→执行→落图）。
+	if piEngineEnabled() {
+		e.deleteMu.RLock()
+		if e.IsDeleting(t.ID) {
+			e.deleteMu.RUnlock()
+			return
+		}
+		if _, loaded := e.started.LoadOrStore(t.ID, true); loaded {
+			e.deleteMu.RUnlock()
+			return
+		}
+		rt := e.registerTaskRoutines(ctx, t.ID, 1)
+		e.deleteMu.RUnlock()
+		e.touch(t.ID)
+		runTaskRoutine(rt, func(loopCtx context.Context) { e.piLoop(loopCtx, t) })
+		e.startDeadlineCoordinator(ctx, t)
+		return
+	}
 	workers := e.m.Workers()
 	e.deleteMu.RLock()
 	if e.IsDeleting(t.ID) {
