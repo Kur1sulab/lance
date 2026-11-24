@@ -135,6 +135,7 @@ func (e *Engine) piStep(ctx context.Context, t *Task) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	ensureScope(st, t)
 	rep := st.Frontier(5)
 	if len(rep.Ready) == 0 {
 		return e.piPlan(ctx, t, st)
@@ -143,8 +144,8 @@ func (e *Engine) piStep(ctx context.Context, t *Task) (bool, error) {
 }
 
 func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State) (bool, error) {
-	prompt := fmt.Sprintf("%s\n\n目标：%s\n\n已确认事实（pre 只能引用这些 id）：\n%s\n\n现在提 1-3 条下一步方向。",
-		piPlanSystem, firstNonEmpty(t.Goal, t.Description), piFactsDigest(st))
+	prompt := fmt.Sprintf("%s\n\n目标：%s\n授权范围：%s\n\n已确认事实（pre 只能引用这些 id）：\n%s\n\n现在提 1-3 条下一步方向。",
+		pentestPlanSystem, firstNonEmpty(t.Goal, t.Description), scopeLine(st), piFactsDigest(st))
 	e.emitActivity(t, db.Activity{Worker: "pi", Kind: "tool", Tool: "plan", Summary: "规划：让 pi 提案"})
 	out, err := e.runPi(ctx, t, prompt)
 	if err != nil {
@@ -197,8 +198,8 @@ func (e *Engine) piExec(ctx context.Context, t *Task, st *sapper.State, it *sapp
 			pre = append(pre, fmt.Sprintf("- %s [%s] %s\n  证据: %s", f.ID, f.Kind, f.Title, firstNonEmpty(f.Evidence, "—")))
 		}
 	}
-	prompt := fmt.Sprintf("%s\n\n目标：%s\n\n本次意图 [%s] family=%s：%s\n假设：%s\n期望观察：%s\n放弃条件：%s\n\n依赖事实：\n%s",
-		piExecSystem, firstNonEmpty(t.Goal, t.Description), it.ID, it.Family, it.Desc,
+	prompt := fmt.Sprintf("%s\n\n目标：%s\n授权范围：%s\n本次意图 [%s] family=%s：%s\n假设：%s\n期望观察：%s\n放弃条件：%s\n\n依赖事实：\n%s",
+		pentestAgentSystem, firstNonEmpty(t.Goal, t.Description), scopeLine(st), it.ID, it.Family, it.Desc,
 		firstNonEmpty(it.Hypothesis, "—"), firstNonEmpty(it.Expected, "—"), firstNonEmpty(it.AbandonIf, "—"),
 		firstNonEmpty(strings.Join(pre, "\n"), "（无）"))
 	e.emitActivity(t, db.Activity{Worker: "pi", Kind: "tool", Tool: "exec",
@@ -287,14 +288,18 @@ func (e *Engine) runPi(ctx context.Context, t *Task, prompt string) (string, err
 	}
 	runCtx, cancel := context.WithTimeout(ctx, piTimeout())
 	defer cancel()
-	cmd := exec.CommandContext(runCtx, piBinary(), "-p", "--no-session", prompt)
+	args := []string{"-p", "--no-session"}
+	// 专用渗透身份：覆盖 pi 默认的「AI coding assistant」系统提示。
+	if sp := e.writePentestSystemPrompt(); sp != "" {
+		args = append(args, "--system-prompt", sp)
+	}
+	if m := strings.TrimSpace(os.Getenv("LANCE_PI_MODEL")); m != "" {
+		args = append(args, "--model", m)
+	}
+	args = append(args, prompt)
+	cmd := exec.CommandContext(runCtx, piBinary(), args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "NO_COLOR=1")
-	if m := strings.TrimSpace(os.Getenv("LANCE_PI_MODEL")); m != "" {
-		cmd = exec.CommandContext(runCtx, piBinary(), "-p", "--no-session", "--model", m, prompt)
-		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "NO_COLOR=1")
-	}
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
