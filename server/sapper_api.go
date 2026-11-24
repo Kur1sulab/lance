@@ -78,6 +78,7 @@ type SapperEdge struct {
 type SapperStateDTO struct {
 	Scope       string                `json:"scope"`
 	Mode        string                `json:"mode"`
+	Paused      bool                  `json:"paused"`
 	TaskID      string                `json:"task_id,omitempty"`
 	TaskName    string                `json:"task_name,omitempty"`
 	Goal        string                `json:"goal,omitempty"`
@@ -368,6 +369,7 @@ func buildDTO(t *Task, taskParam string) SapperStateDTO {
 		dto.TaskID = t.ID
 		dto.TaskName = firstNonEmpty(t.Name, t.Description)
 		dto.Goal = t.Goal
+		dto.Paused = t.Paused
 	}
 	if err != nil {
 		dto.Graph = sapperGraphDTO{Facts: []*sapper.Fact{}, Intents: []*sapper.Intent{}}
@@ -492,6 +494,113 @@ func tailTrace(tr []sapper.Trace, n int) []sapper.Trace {
 }
 
 // ---- handlers ----
+
+// SapperTarget 是「指定目标」页要的一张卡片：一个任务就是一次交战。
+type SapperTarget struct {
+	ID        string  `json:"id"`
+	Name      string  `json:"name"`
+	Goal      string  `json:"goal"`
+	Status    string  `json:"status"`
+	Paused    bool    `json:"paused"`
+	CreatedAt int64   `json:"created_at"`
+	Facts     int     `json:"facts"`
+	Intents   int     `json:"intents"`
+	Ready     int     `json:"ready"`
+	Blocked   int     `json:"blocked"`
+	Banned    int     `json:"banned"`
+	Health    float64 `json:"health"`
+	Epoch     int     `json:"epoch"`
+	Converged bool    `json:"converged"`
+}
+
+// sapperTargets GET /api/sapper/targets?limit=
+//
+// 目标页一次拿全：任务列表 + 每条交战的规模与健康度。逐个任务投影一次，
+// 默认只取最近 20 个（投影要读 nodes/edges，任务多了会拖慢首屏）。
+func (s *Server) sapperTargets(w http.ResponseWriter, r *http.Request) {
+	if s.m == nil {
+		writeJSON(w, 200, []SapperTarget{})
+		return
+	}
+	limit := atoiDefault(r.URL.Query().Get("limit"), 20)
+	if limit <= 0 || limit > 100 {
+		limit = 20
+	}
+	tasks := s.m.List()
+	out := make([]SapperTarget, 0, limit)
+	for i, t := range tasks {
+		if i >= limit {
+			break
+		}
+		st, _, err := mergedState(t, t.ID)
+		if err != nil || st == nil {
+			continue
+		}
+		m := st.Metrics()
+		fr := st.Frontier(500)
+		conv := st.Converge(st.CoverageClasses())
+		out = append(out, SapperTarget{
+			ID: t.ID, Name: firstNonEmpty(t.Name, t.Description), Goal: t.Goal,
+			Status: t.Status, Paused: t.Paused, CreatedAt: t.CreatedAt,
+			Facts: m.Facts, Intents: m.Intents,
+			Ready: len(fr.Ready), Blocked: len(fr.Blocked), Banned: len(fr.BannedFamilies),
+			Health: m.Health, Epoch: st.Epoch, Converged: conv.Converged,
+		})
+	}
+	writeJSON(w, 200, out)
+}
+
+// sapperPolicy POST /api/sapper/policy —— 调控制面策略（预算/停滞阈值/覆盖 N/最大振数）。
+// 只改 sidecar，不碰 ARTEX 的 PG；缺省字段保持原值。
+func (s *Server) sapperPolicy(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Task            string   `json:"task"`
+		BudgetSteps     *int     `json:"budget_steps"`
+		BudgetCost      *float64 `json:"budget_cost"`
+		MaxStrikes      *int     `json:"max_strikes"`
+		StallThreshold  *int     `json:"stall_threshold"`
+		CoverageN       *int     `json:"coverage_n"`
+		FamilyBanRounds *int     `json:"family_ban_rounds"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeErr(w, 400, "bad json")
+		return
+	}
+	scope := sapperScope(req.Task)
+	st, err := sapper.Open("", scope)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	g, err := st.LoadOrInit("")
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	if req.BudgetSteps != nil && *req.BudgetSteps > 0 {
+		g.Policy.BudgetSteps = *req.BudgetSteps
+	}
+	if req.BudgetCost != nil && *req.BudgetCost >= 0 {
+		g.Policy.BudgetCost = *req.BudgetCost
+	}
+	if req.MaxStrikes != nil && *req.MaxStrikes > 0 {
+		g.Policy.MaxStrikes = *req.MaxStrikes
+	}
+	if req.StallThreshold != nil && *req.StallThreshold > 0 {
+		g.Policy.StallThreshold = *req.StallThreshold
+	}
+	if req.CoverageN != nil && *req.CoverageN > 0 {
+		g.Policy.CoverageN = *req.CoverageN
+	}
+	if req.FamilyBanRounds != nil && *req.FamilyBanRounds >= 0 {
+		g.Policy.FamilyBanRounds = *req.FamilyBanRounds
+	}
+	if err := st.Save(g); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"policy": g.Policy})
+}
 
 // sapperState GET /api/sapper/state?task=
 func (s *Server) sapperState(w http.ResponseWriter, r *http.Request) {

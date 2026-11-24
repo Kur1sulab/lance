@@ -1808,9 +1808,28 @@ export interface SapperPolicy {
   require_scope_check: boolean;
 }
 
+/** /api/sapper/targets 的一张交战卡片（一个任务 = 一次交战）。 */
+export interface SapperTarget {
+  id: string;
+  name: string;
+  goal: string;
+  status: string;
+  paused: boolean;
+  created_at: number;
+  facts: number;
+  intents: number;
+  ready: number;
+  blocked: number;
+  banned: number;
+  health: number;
+  epoch: number;
+  converged: boolean;
+}
+
 export interface SapperState {
   scope: string;
   mode: "off" | "shadow" | "gate";
+  paused: boolean;
   task_id?: string;
   task_name?: string;
   goal?: string;

@@ -926,6 +926,7 @@ func (s *Server) Handler() http.Handler {
 
 	// 事实图控制面（sapper 造人逻辑 × ARTEX）。读是投影 ARTEX 真图，写落在
 	// data/sapper/<task>.json 的 sidecar（三振/族禁用/覆盖/流水）。
+	mux.HandleFunc("GET /api/sapper/targets", s.sapperTargets)
 	mux.HandleFunc("GET /api/sapper/state", s.sapperState)
 	mux.HandleFunc("GET /api/sapper/metrics", s.sapperMetrics)
 	mux.HandleFunc("POST /api/sapper/fact", s.sapperFact)
@@ -933,6 +934,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/sapper/observe", s.sapperObserve)
 	mux.HandleFunc("POST /api/sapper/verify", s.sapperVerify)
 	mux.HandleFunc("POST /api/sapper/restart", s.sapperRestart)
+	mux.HandleFunc("POST /api/sapper/policy", s.sapperPolicy)
 	mux.HandleFunc("GET /api/sapper/export", s.sapperExport)
 	mux.HandleFunc("GET /api/sapper/mode", s.sapperMode)
 	mux.HandleFunc("POST /api/sapper/mode", s.sapperMode)

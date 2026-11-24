@@ -4109,6 +4109,50 @@
     },
     "empty": {
       "families": "还没有分族意图"
+    },
+    "target": {
+      "title": "指定目标",
+      "desc": "先定目标，再开打。目标一提交，后端开始跑，事实图才在运行页里长出来。",
+      "new": "新建目标",
+      "newHint": "一条目标 = 一次交战。预算步数到了就停，不写「没测=不存在」。",
+      "target": "目标",
+      "targetPlaceholder": "例如 https://10.10.20.15:8080 · 10.10.20.0/24 · app.demo.local",
+      "name": "名称（可选）",
+      "namePlaceholder": "留空则用目标本身作名字",
+      "kind": "目标类型",
+      "budget": "预算步数",
+      "note": "补充要求（可选）",
+      "notePlaceholder": "例如：只读验证，不做破坏性操作；重点看认证与上传",
+      "start": "开始渗透",
+      "started": "已开跑，正在进入运行视图",
+      "consent": "提交即视为该目标已获授权；平台只记录探测事实与证据，不做破坏性动作。",
+      "needTarget": "先填目标",
+      "list": "交战列表",
+      "empty": "还没有交战记录——左边填个目标就能开第一场",
+      "open": "打开事实图",
+      "intents": "意图",
+      "stateRunning": "进行中",
+      "statePaused": "已暂停",
+      "stateConverged": "已收敛",
+      "kindOption": {
+        "web": "Web 应用",
+        "intranet": "内网网段",
+        "host": "单主机",
+        "other": "其他"
+      },
+      "flow1": "指定目标",
+      "flow1d": "填目标与预算，建任务；后端开始跑，控制面按事实图放行意图。",
+      "flow2": "事实图（运行中）",
+      "flow2d": "运行页看事实/意图怎么长、哪些提案被闸门拒、守卫是否禁族或重启。",
+      "flow3": "收敛与报告",
+      "flow3d": "前沿抽干且覆盖达标才算收敛；未测项单独列出，导出 Markdown 报告。"
+    },
+    "run": {
+      "back": "目标列表",
+      "pause": "暂停",
+      "resume": "继续",
+      "pausedToast": "已暂停该任务",
+      "resumed": "已继续该任务"
     }
   }
 }

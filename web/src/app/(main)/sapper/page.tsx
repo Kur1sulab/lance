@@ -1,594 +1,324 @@
 "use client";
 
-// 事实图控制面 · 循环控制台
+// 循环控制台 · 第一步：指定目标
 //
-// 这一页看的是「谁在做决策」而不是「做了什么」：ARTEX 的 planner 仍然负责想方向，
-// 但它只是提案方——前置事实齐全、承诺三件套完整的提案才进前沿（sapper gate）。
-// 页面上每个数字都能在后端 sidecar（data/sapper/<task>.json）里逐条核对。
+// 事实图是「交战中的东西」，没有目标就没有事实图。所以这一页只做三件事：
+// 定目标 → 建任务（后端开始跑）→ 进运行页看事实图怎么长出来。
 import * as React from "react";
 
-import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
   ActivityIcon,
-  AlertTriangleIcon,
-  BanIcon,
-  DownloadIcon,
-  FileWarningIcon,
-  GitBranchIcon,
-  HeartPulseIcon,
+  ArrowRightIcon,
+  CrosshairIcon,
+  GlobeIcon,
+  Loader2Icon,
+  NetworkIcon,
   PlusIcon,
   RefreshCwIcon,
-  RotateCcwIcon,
+  ServerIcon,
   ShieldCheckIcon,
-  TargetIcon,
+  TimerIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { PageShell } from "@/components/shell/page-shell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { type Tone, toneClasses } from "@/lib/status";
+import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import type { SapperIntent, SapperState, Task } from "@/lib/types";
+import type { SapperTarget } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-import { ProposalDialog } from "./_components/proposal-dialog";
+const KINDS = ["web", "intranet", "host", "other"] as const;
+type Kind = (typeof KINDS)[number];
 
-// react-flow 必须只在客户端跑（静态导出下 SSR 会碰到 window）。
-const FactGraph = dynamic(() => import("./_components/fact-graph").then((m) => m.FactGraph), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[520px] w-full" />,
-});
-
-const FAMILY_TONE: Record<string, Tone> = {
-  recon: "slate",
-  auth: "blue",
-  web: "violet",
-  inject: "rose",
-  post: "amber",
-  cred: "green",
-  pivot: "amber",
+const KIND_ICON: Record<Kind, React.ReactNode> = {
+  web: <GlobeIcon className="size-3.5" />,
+  intranet: <NetworkIcon className="size-3.5" />,
+  host: <ServerIcon className="size-3.5" />,
+  other: <CrosshairIcon className="size-3.5" />,
 };
 
-const STATE_TONE: Record<string, Tone> = {
-  frontier: "blue",
-  running: "amber",
-  done: "green",
-  blocked: "slate",
-  abandoned: "red",
-  proposed: "neutral",
-  verified: "green",
-  observed: "slate",
-};
-
-function Chip({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap",
-        toneClasses[tone],
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
+function goalTemplate(kind: Kind, target: string, note: string) {
+  const base =
+    kind === "web"
+      ? `对 ${target} 做授权渗透测试：先测绘攻击面，再按 Web 应用面验证（认证/注入/上传/越权），产出可复现的发现。`
+      : kind === "intranet"
+        ? `对 ${target} 网段做授权内网渗透：先存活与端口，再服务枚举与凭据，最后横向与提权。`
+        : kind === "host"
+          ? `对主机 ${target} 做授权渗透测试：端口/服务→漏洞→提权→凭据收集。`
+          : `对 ${target} 做授权安全测试。`;
+  return note.trim() ? `${base}\n补充要求：${note.trim()}` : base;
 }
 
-function Kpi({
-  icon,
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: React.ReactNode;
-  hint?: string;
-  tone?: Tone;
-}) {
-  return (
-    <Card className="gap-1 py-3">
-      <CardContent className="px-3">
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          {icon}
-          <span className="truncate">{label}</span>
-        </div>
-        <div className={cn("mt-1 text-xl leading-6 font-semibold tabular-nums", tone && toneClasses[tone].split(" ").find((c) => c.startsWith("text-")))}>
-          {value}
-        </div>
-        {hint && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{hint}</div>}
-      </CardContent>
-    </Card>
-  );
-}
-
-function pct(v: number) {
-  return `${Math.round((Number.isFinite(v) ? v : 0) * 100)}%`;
-}
-
-export default function SapperPage() {
+export default function SapperTargetsPage() {
   const t = useTranslations("sapper");
-  const [state, setState] = React.useState<SapperState | null>(null);
-  const [tasks, setTasks] = React.useState<Task[]>([]);
-  const [taskID, setTaskID] = React.useState<string>("");
+  const router = useRouter();
+
+  const [list, setList] = React.useState<SapperTarget[] | null>(null);
   const [loading, setLoading] = React.useState(true);
-  const [err, setErr] = React.useState<string | null>(null);
-  const [proposalOpen, setProposalOpen] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
+  const [target, setTarget] = React.useState("");
+  const [name, setName] = React.useState("");
+  const [kind, setKind] = React.useState<Kind>("web");
+  const [budget, setBudget] = React.useState("80");
+  const [note, setNote] = React.useState("");
+  const [creating, setCreating] = React.useState(false);
 
-  const load = React.useCallback(
-    async (id: string, quiet = false) => {
-      if (!quiet) setLoading(true);
-      try {
-        const s = await api.sapperState(id || undefined);
-        setState(s);
-        setErr(null);
-      } catch (e) {
-        setErr(e instanceof Error ? e.message : String(e));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [],
-  );
-
-  React.useEffect(() => {
-    let alive = true;
-    api
-      .tasks()
-      .then((r) => {
-        if (!alive) return;
-        setTasks(r.tasks);
-        setTaskID((cur) => cur || r.active || r.tasks[0]?.id || "");
-      })
-      .catch(() => {
-        /* 任务列表失败不影响控制面本身 */
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  React.useEffect(() => {
-    void load(taskID);
-    // 8 秒轮询：控制面状态由 worker/planner 在后台推进，页面要能自己跟上。
-    const timer = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      void load(taskID, true);
-    }, 8000);
-    return () => clearInterval(timer);
-  }, [taskID, load]);
-
-  const m = state?.metrics;
-  const conv = state?.convergence;
-  const coveredCount = conv?.covered?.length ?? 0;
-  const totalClasses = coveredCount + (conv?.untested?.length ?? 0);
-
-  async function onRestart() {
-    setBusy(true);
+  const load = React.useCallback(async () => {
+    setLoading(true);
     try {
-      const r = await api.sapperRestart(taskID || undefined, t("restartReason"));
-      toast.success(t("toast.restarted", { epoch: r.restart.epoch }));
-      await load(taskID, true);
+      const rows = await api.sapperTargets();
+      setList(rows);
+    } catch (e) {
+      toast.error(t("toast.failed", { msg: e instanceof Error ? e.message : String(e) }));
+      setList([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  React.useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function start() {
+    const tgt = target.trim();
+    if (!tgt) {
+      toast.error(t("target.needTarget"));
+      return;
+    }
+    setCreating(true);
+    try {
+      const task = await api.createTask({
+        name: name.trim() || tgt,
+        description: tgt,
+        goal: goalTemplate(kind, tgt, note),
+      });
+      // 预算落在控制面 sidecar 上（默认 80 步，这里按用户填的覆盖）。
+      const steps = Number(budget);
+      if (Number.isFinite(steps) && steps > 0) {
+        try {
+          await api.sapperPolicy(task.id, { budget_steps: Math.round(steps) });
+        } catch {
+          /* 预算没写进去不阻塞开跑：默认策略仍是 80 步 */
+        }
+      }
+      toast.success(t("target.started"));
+      router.push(`/sapper/run?id=${task.id}`);
     } catch (e) {
       toast.error(t("toast.failed", { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onExport() {
-    try {
-      const r = await api.sapperExport(taskID || undefined);
-      const blob = new Blob([r.markdown], { type: "text/markdown;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `sapper-${r.scope}.md`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success(t("toast.exported"));
-    } catch (e) {
-      toast.error(t("toast.failed", { msg: e instanceof Error ? e.message : String(e) }));
-    }
-  }
-
-  async function onMode(mode: string) {
-    try {
-      await api.sapperMode(mode);
-      toast.success(t("toast.modeChanged", { mode: t(`mode.${mode}`) }));
-      await load(taskID, true);
-    } catch (e) {
-      toast.error(t("toast.failed", { msg: e instanceof Error ? e.message : String(e) }));
+      setCreating(false);
     }
   }
 
   return (
     <PageShell
-      title={t("title")}
-      description={t("desc")}
+      title={t("target.title")}
+      description={t("target.desc")}
       actions={
-        <div className="flex items-center gap-2">
-          <Select value={taskID || "none"} onValueChange={(v) => setTaskID(v === "none" ? "" : v)}>
-            <SelectTrigger className="h-8 w-[190px] text-xs">
-              <SelectValue placeholder={t("allTasks")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">{t("allTasks")}</SelectItem>
-              {tasks.map((task) => (
-                <SelectItem key={task.id} value={task.id}>
-                  {task.name || task.description || task.id}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={state?.mode ?? "shadow"} onValueChange={onMode}>
-            <SelectTrigger className="h-8 w-[132px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="off">{t("mode.off")}</SelectItem>
-              <SelectItem value="shadow">{t("mode.shadow")}</SelectItem>
-              <SelectItem value="gate">{t("mode.gate")}</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" size="sm" onClick={() => void load(taskID)} disabled={loading}>
-            <RefreshCwIcon className={cn("size-3.5", loading && "animate-spin")} />
-            {t("refresh")}
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+          <RefreshCwIcon className={cn("size-3.5", loading && "animate-spin")} />
+          {t("refresh")}
+        </Button>
       }
     >
       <div className="h-full min-h-0 overflow-auto">
-        <div className="flex flex-col gap-3 p-3 pb-6">
-          {err && (
-            <Card className="border-destructive/40">
-              <CardContent className="flex items-center gap-2 py-3 text-sm text-destructive">
-                <AlertTriangleIcon className="size-4" />
-                {err}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* KPI 行：健康分是唯一综合指标，其余都可逐条回源 */}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <Kpi
-              icon={<HeartPulseIcon className="size-3.5" />}
-              label={t("kpi.health")}
-              value={m ? `${Math.round(m.health)}` : "—"}
-              hint={m ? `${t("kpi.steps")} ${m.steps}/${state?.policy.budget_steps ?? 0}` : undefined}
-              tone={m ? (m.health >= 70 ? "green" : m.health >= 45 ? "amber" : "red") : "neutral"}
-            />
-            <Kpi
-              icon={<GitBranchIcon className="size-3.5" />}
-              label={t("kpi.facts")}
-              value={m?.facts ?? "—"}
-              hint={m ? `${t("kpi.novelty")} ${pct(m.novelty_rate)}` : undefined}
-            />
-            <Kpi
-              icon={<TargetIcon className="size-3.5" />}
-              label={t("kpi.frontier")}
-              value={m ? `${m.frontier_ready} / ${m.frontier_blocked}` : "—"}
-              hint={t("kpi.frontierHint")}
-            />
-            <Kpi
-              icon={<BanIcon className="size-3.5" />}
-              label={t("kpi.strikes")}
-              value={m ? `${state?.guard.stalled.length ?? 0} / ${state?.guard.banned_list.length ?? 0}` : "—"}
-              hint={m ? `${t("kpi.restarts")} ${m.restarts}` : undefined}
-              tone={m && m.family_bans > 0 ? "red" : "neutral"}
-            />
-            <Kpi
-              icon={<FileWarningIcon className="size-3.5" />}
-              label={t("kpi.falseClaim")}
-              value={m ? pct(m.false_claim_rate) : "—"}
-              hint={m ? `${m.false_claims}/${m.verify_calls} ${t("kpi.verifies")}` : undefined}
-              tone={m && m.false_claim_rate > 0.3 ? "red" : "neutral"}
-            />
-            <Kpi
-              icon={<ShieldCheckIcon className="size-3.5" />}
-              label={t("kpi.coverage")}
-              value={m ? `${coveredCount}/${totalClasses || 0}` : "—"}
-              hint={m ? `${t("kpi.commitment")} ${pct(m.commitment_rate)}` : undefined}
-              tone={conv?.converged ? "green" : "neutral"}
-            />
-          </div>
-
-          <div className="grid min-h-0 gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <Card className="gap-2 py-3">
-              <CardHeader className="px-3">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <GitBranchIcon className="size-4" />
-                  {t("graph.title")}
-                  <span className="text-[11px] font-normal text-muted-foreground">
-                    {state?.graph.facts.length ?? 0} facts · {state?.graph.intents.length ?? 0} intents
-                  </span>
-                </CardTitle>
-                <CardDescription className="text-[11px]">{t("graph.hint")}</CardDescription>
-              </CardHeader>
-              <CardContent className="px-0">
-                {state ? (
-                  <FactGraph nodes={state.graph.nodes} edges={state.graph.edges} />
-                ) : (
-                  <Skeleton className="h-[520px] w-full" />
-                )}
-              </CardContent>
-            </Card>
-
-            <div className="flex min-h-0 flex-col gap-3">
-              <Card className="gap-2 py-3">
-                <CardHeader className="px-3">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <ShieldCheckIcon className="size-4" />
-                    {t("guard.title")}
-                  </CardTitle>
-                  <CardDescription className="text-[11px]">{t("guard.hint")}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 px-3">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground">{t("guard.bans")}</span>
-                    {state?.guard.banned_list.length ? (
-                      state.guard.banned_list.map((fam) => (
-                        <Chip key={fam} tone="red">
-                          <BanIcon className="mr-1 size-3" />
-                          {fam}
-                        </Chip>
-                      ))
-                    ) : (
-                      <span className="text-[11px] text-muted-foreground">{t("guard.noBans")}</span>
-                    )}
-                  </div>
-                  <Separator />
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
-                    <div>
-                      {t("guard.stallStreak")}
-                      <span className="ml-1.5 font-semibold text-foreground tabular-nums">
-                        {state?.guard.stall_streak ?? 0}/{state?.policy.stall_threshold ?? 0}
-                      </span>
-                    </div>
-                    <div>
-                      {t("guard.restarts")}
-                      <span className="ml-1 font-semibold text-foreground tabular-nums">{state?.guard.restarts ?? 0}</span>
-                    </div>
-                  </div>
-                  <Separator />
-                  <div className="space-y-1">
-                    {state?.guard.stalled.length ? (
-                      state.guard.stalled.slice(0, 5).map((it) => (
-                        <div key={it.id} className="flex items-center gap-2 text-[11px]">
-                          <Chip tone={it.strikes >= (state?.policy.max_strikes ?? 3) ? "red" : "amber"}>
-                            {it.strikes} {t("frontier.strikes")}
-                          </Chip>
-                          <span className="truncate text-muted-foreground">{it.desc}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-[11px] text-muted-foreground">{t("guard.empty")}</div>
-                    )}
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => void onRestart()} disabled={busy}>
-                      <RotateCcwIcon className="size-3.5" />
-                      {t("restart")}
-                    </Button>
-                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => void onExport()}>
-                      <DownloadIcon className="size-3.5" />
-                      {t("export")}
-                    </Button>
-                    <Button size="sm" className="h-7 text-xs" onClick={() => setProposalOpen(true)}>
-                      <PlusIcon className="size-3.5" />
-                      {t("propose")}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="min-h-0 flex-1 gap-2 py-3">
-                <CardHeader className="px-3">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <ActivityIcon className="size-4" />
-                    {t("families.title")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="px-3">
-                  <div className="space-y-1">
-                    {(state?.families ?? []).map((f) => (
-                      <div key={f.family} className="flex items-center gap-2 text-[11px]">
-                        <Chip tone={FAMILY_TONE[f.family] ?? "slate"}>{f.family}</Chip>
-                        <span className="text-muted-foreground tabular-nums">
-                          {f.intents} · ✓{f.done} · ✗{f.abandoned} · {f.strikes}振
-                        </span>
-                        <span className="ml-auto">
-                          {f.banned ? (
-                            <Chip tone="red">{t("families.banned")}</Chip>
-                          ) : (
-                            <Chip tone="green">{t("families.active")}</Chip>
-                          )}
-                        </span>
-                      </div>
-                    ))}
-                    {(state?.families ?? []).length === 0 && (
-                      <div className="text-[11px] text-muted-foreground">{t("empty.families")}</div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          <div className="grid gap-3 xl:grid-cols-2">
-            <Card className="gap-2 py-3">
-              <CardHeader className="px-3">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <TargetIcon className="size-4" />
-                  {t("frontier.title")}
-                  <span className="text-[11px] font-normal text-muted-foreground">
-                    {t("frontier.ready")} {state?.frontier.ready.length ?? 0} · {t("frontier.blocked")}{" "}
-                    {state?.frontier.blocked.length ?? 0}
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-0">
-                <ScrollArea className="h-[240px] px-3">
-                  <div className="space-y-1.5">
-                    {(state?.frontier.ready ?? []).map((it) => (
-                      <IntentRow key={it.id} it={it} maxStrikes={state?.policy.max_strikes ?? 3} />
-                    ))}
-                    {(state?.frontier.blocked ?? []).map((b) => (
-                      <div key={b.intent.id} className="rounded-md border border-dashed px-2 py-1.5">
-                        <div className="flex items-center gap-2">
-                          <Chip tone="slate">{t("frontier.blocked")}</Chip>
-                          <span className="truncate text-xs">{b.intent.desc}</span>
-                        </div>
-                        <div className="mt-1 text-[11px] text-muted-foreground">
-                          {t("frontier.pre")}: {b.missing?.join(", ") || b.reason}
-                        </div>
-                      </div>
-                    ))}
-                    {!state?.frontier.ready.length && !state?.frontier.blocked.length && (
-                      <div className="py-6 text-center text-xs text-muted-foreground">{t("frontier.empty")}</div>
-                    )}
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-
-            <Card className="gap-2 py-3">
-              <CardHeader className="px-3">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <BanIcon className="size-4" />
-                  {t("denied.title")}
-                </CardTitle>
-                <CardDescription className="text-[11px]">{t("denied.hint")}</CardDescription>
-              </CardHeader>
-              <CardContent className="px-0">
-                <ScrollArea className="h-[240px] px-3">
-                  <div className="space-y-1">
-                    {(state?.denied ?? [])
-                      .slice()
-                      .reverse()
-                      .map((d, i) => (
-                        <div key={`${d.ts}-${i}`} className="flex items-start gap-2 text-[11px]">
-                          <Chip tone={d.code === "commitment_missing" ? "amber" : "red"}>{d.code || "deny"}</Chip>
-                          <span className="min-w-0 flex-1 text-muted-foreground">{d.detail}</span>
-                          <span className="shrink-0 text-muted-foreground/60 tabular-nums">#{d.step}</span>
-                        </div>
-                      ))}
-                    {!state?.denied.length && (
-                      <div className="py-6 text-center text-xs text-muted-foreground">{t("denied.empty")}</div>
-                    )}
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="gap-2 py-3">
-            <CardHeader className="px-3">
+        <div className="grid gap-3 p-3 pb-8 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]">
+          {/* 新建目标 */}
+          <Card className="h-fit gap-3 py-3">
+            <CardHeader className="px-4">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <ShieldCheckIcon className="size-4" />
-                {t("converge.title")}
-                <Badge variant={conv?.converged ? "default" : "secondary"} className="ml-1">
-                  {conv?.converged ? t("converge.done") : t("converge.running")}
-                </Badge>
+                <PlusIcon className="size-4" />
+                {t("target.new")}
               </CardTitle>
-              <CardDescription className="text-[11px]">{conv?.reason}</CardDescription>
+              <CardDescription className="text-[11px]">{t("target.newHint")}</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 px-3 md:grid-cols-3">
+            <CardContent className="space-y-3 px-4">
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span>{t("converge.budget")}</span>
-                  <span className="tabular-nums">
-                    {conv?.budget_spent ?? 0}/{conv?.budget_total ?? 0}
-                  </span>
-                </div>
-                <Progress
-                  value={
-                    conv && conv.budget_total > 0
-                      ? Math.min(100, Math.round((conv.budget_spent / conv.budget_total) * 100))
-                      : 0
-                  }
+                <Label className="text-xs">{t("target.target")}</Label>
+                <Textarea
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                  rows={2}
+                  className="text-xs"
+                  placeholder={t("target.targetPlaceholder")}
                 />
               </div>
+
               <div className="space-y-1">
-                <div className="text-[11px] text-muted-foreground">{t("converge.covered")}</div>
-                <div className="flex flex-wrap gap-1">
-                  {(conv?.covered ?? []).map((c) => (
-                    <Chip key={c} tone="green">
-                      {c}
-                    </Chip>
-                  ))}
-                  {!(conv?.covered ?? []).length && <span className="text-[11px] text-muted-foreground">—</span>}
+                <Label className="text-xs">{t("target.name")}</Label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="h-8 text-xs"
+                  placeholder={t("target.namePlaceholder")}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">{t("target.kind")}</Label>
+                  <Select value={kind} onValueChange={(v) => setKind(v as Kind)}>
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {KINDS.map((k) => (
+                        <SelectItem key={k} value={k}>
+                          <span className="flex items-center gap-1.5">
+                            {KIND_ICON[k]}
+                            {t(`target.kindOption.${k}`)}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="flex items-center gap-1 text-xs">
+                    <TimerIcon className="size-3" />
+                    {t("target.budget")}
+                  </Label>
+                  <Input
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    className="h-8 text-xs"
+                    inputMode="numeric"
+                  />
                 </div>
               </div>
+
               <div className="space-y-1">
-                <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <AlertTriangleIcon className="size-3 text-amber-500" />
-                  {t("converge.untested")}
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {(conv?.untested ?? []).map((u) => (
-                    <Chip key={u} tone="amber">
-                      {u}
-                    </Chip>
-                  ))}
-                  {!(conv?.untested ?? []).length && <span className="text-[11px] text-muted-foreground">—</span>}
-                </div>
+                <Label className="text-xs">{t("target.note")}</Label>
+                <Textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={2}
+                  className="text-xs"
+                  placeholder={t("target.notePlaceholder")}
+                />
               </div>
+
+              <Button className="w-full" size="sm" onClick={() => void start()} disabled={creating}>
+                {creating ? <Loader2Icon className="size-3.5 animate-spin" /> : <CrosshairIcon className="size-3.5" />}
+                {t("target.start")}
+              </Button>
+              <p className="text-[11px] leading-4 text-muted-foreground">{t("target.consent")}</p>
             </CardContent>
           </Card>
+
+          {/* 交战列表 */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+              <ActivityIcon className="size-3.5" />
+              {t("target.list")}
+              <span className="tabular-nums">({list?.length ?? 0})</span>
+            </div>
+            {loading && !list ? (
+              <div className="grid gap-3 md:grid-cols-2">
+                <Skeleton className="h-32" />
+                <Skeleton className="h-32" />
+              </div>
+            ) : (list?.length ?? 0) === 0 ? (
+              <Card>
+                <CardContent className="py-10 text-center text-xs text-muted-foreground">
+                  {t("target.empty")}
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {(list ?? []).map((row) => (
+                  <TargetCard key={row.id} row={row} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 流程说明：目标 → 事实图 → 收敛/报告，三段式，避免把控制台摊成一页 */}
+          <div className="grid gap-3 md:grid-cols-3 xl:col-span-2">
+            {[
+              { n: "01", k: "target.flow1", d: "target.flow1d", icon: <CrosshairIcon className="size-3.5" /> },
+              { n: "02", k: "target.flow2", d: "target.flow2d", icon: <ActivityIcon className="size-3.5" /> },
+              { n: "03", k: "target.flow3", d: "target.flow3d", icon: <ShieldCheckIcon className="size-3.5" /> },
+            ].map((step) => (
+              <Card key={step.n} className="gap-1 py-3">
+                <CardContent className="px-3">
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <span className="font-mono">{step.n}</span>
+                    {step.icon}
+                    <span className="font-medium text-foreground">{t(step.k)}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{t(step.d)}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
-
-      <ProposalDialog
-        open={proposalOpen}
-        onOpenChange={setProposalOpen}
-        taskID={taskID}
-        facts={state?.graph.facts ?? []}
-        onDone={() => void load(taskID, true)}
-      />
     </PageShell>
   );
 }
 
-function IntentRow({ it, maxStrikes }: { it: SapperIntent; maxStrikes: number }) {
+function TargetCard({ row }: { row: SapperTarget }) {
   const t = useTranslations("sapper");
+  const running = !row.paused && row.status !== "done" && row.status !== "failed" && row.status !== "timeout";
   return (
-    <div className="rounded-md border px-2 py-1.5">
-      <div className="flex items-center gap-2">
-        <Chip tone={FAMILY_TONE[it.family] ?? "slate"}>{it.family}</Chip>
-        <span className="truncate text-xs">{it.desc}</span>
-        <span className="ml-auto shrink-0 text-[11px] text-muted-foreground tabular-nums">{it.id}</span>
-      </div>
-      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span>
-          {t("frontier.gain")} {it.gain.toFixed(1)}/{it.cost.toFixed(1)}
-        </span>
-        <span>·</span>
-        <span>
-          {t("frontier.pre")}: {it.pre?.length ? it.pre.join(", ") : t("frontier.noPre")}
-        </span>
-        {it.strikes > 0 && (
-          <Chip tone={it.strikes >= maxStrikes ? "red" : "amber"}>
-            {it.strikes} {t("frontier.strikes")}
-          </Chip>
-        )}
-        {it.hypothesis && (
-          <span className="truncate" title={it.hypothesis}>
-            · {t("frontier.hypothesis")}: {it.hypothesis}
+    <Card className="gap-2 py-3 transition-colors hover:border-foreground/20">
+      <CardContent className="space-y-2 px-3">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-medium">{row.name || row.id}</div>
+            <div className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{row.goal}</div>
+          </div>
+          <span
+            className={cn(
+              "shrink-0 rounded-md border px-1.5 py-0.5 text-[11px]",
+              row.converged
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+                : running
+                  ? "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300"
+                  : "border-border bg-muted text-muted-foreground",
+            )}
+          >
+            {row.converged ? t("target.stateConverged") : running ? t("target.stateRunning") : t("target.statePaused")}
           </span>
-        )}
-      </div>
-    </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
+          <span>
+            {t("kpi.facts")} {row.facts}
+          </span>
+          <span>
+            {t("target.intents")} {row.intents}
+          </span>
+          <span>
+            {t("frontier.ready")} {row.ready}
+          </span>
+          {row.banned > 0 && <span className="text-red-500">禁族 {row.banned}</span>}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Progress value={Math.max(0, Math.min(100, row.health))} className="h-1.5 flex-1" />
+          <span className="w-8 text-right text-[11px] text-muted-foreground tabular-nums">{Math.round(row.health)}</span>
+        </div>
+
+        <Button asChild size="sm" variant="outline" className="h-7 w-full text-xs">
+          <Link href={`/sapper/run?id=${row.id}`}>
+            {t("target.open")}
+            <ArrowRightIcon className="size-3.5" />
+          </Link>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

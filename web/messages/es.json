@@ -4109,6 +4109,50 @@
     },
     "empty": {
       "families": "Sin intenciones todavía"
+    },
+    "target": {
+      "title": "Elegir objetivo",
+      "desc": "Primero el objetivo; al enviarlo el backend empieza a trabajar y el grafo de hechos solo aparece en la vista de ejecución.",
+      "new": "Nuevo objetivo",
+      "newHint": "Un objetivo = una operación. Al agotar el presupuesto de pasos paramos: nunca se informa lo no probado como inexistente.",
+      "target": "Objetivo",
+      "targetPlaceholder": "p. ej. https://10.10.20.15:8080 · 10.10.20.0/24 · app.demo.local",
+      "name": "Nombre (opcional)",
+      "namePlaceholder": "Por defecto, el propio objetivo",
+      "kind": "Tipo",
+      "budget": "Presupuesto de pasos",
+      "note": "Requisitos extra (opcional)",
+      "notePlaceholder": "p. ej. verificación de solo lectura, sin acciones destructivas",
+      "start": "Iniciar",
+      "started": "Iniciado — abriendo la vista de ejecución",
+      "consent": "Enviar implica que el objetivo está autorizado; la plataforma solo registra hechos y evidencias.",
+      "needTarget": "Introduce un objetivo",
+      "list": "Operaciones",
+      "empty": "Aún no hay operaciones — rellena un objetivo a la izquierda",
+      "open": "Abrir grafo",
+      "intents": "intenciones",
+      "stateRunning": "En curso",
+      "statePaused": "En pausa",
+      "stateConverged": "Convergido",
+      "kindOption": {
+        "web": "Aplicación web",
+        "intranet": "Rango interno",
+        "host": "Host único",
+        "other": "Otro"
+      },
+      "flow1": "Elegir objetivo",
+      "flow1d": "Define objetivo y presupuesto, crea la tarea; el backend arranca y el plano de control admite intenciones contra el grafo.",
+      "flow2": "Grafo de hechos (en curso)",
+      "flow2d": "Observa cómo crecen hechos e intenciones, qué propuestas rechaza la puerta y si el guardián bloquea o reinicia.",
+      "flow3": "Convergencia e informe",
+      "flow3d": "Solo converge con la frontera vacía y cobertura cumplida; lo no probado se lista aparte y se exporta en Markdown."
+    },
+    "run": {
+      "back": "Objetivos",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "pausedToast": "Tarea pausada",
+      "resumed": "Tarea reanudada"
     }
   }
 }

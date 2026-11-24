@@ -4109,6 +4109,50 @@
     },
     "empty": {
       "families": "No intents yet"
+    },
+    "target": {
+      "title": "Pick a target",
+      "desc": "Set the target first; once submitted the backend starts running and the fact graph only appears on the run page.",
+      "new": "New target",
+      "newHint": "One target = one engagement. When the step budget runs out we stop — never report untested as absent.",
+      "target": "Target",
+      "targetPlaceholder": "e.g. https://10.10.20.15:8080 · 10.10.20.0/24 · app.demo.local",
+      "name": "Name (optional)",
+      "namePlaceholder": "Defaults to the target itself",
+      "kind": "Type",
+      "budget": "Step budget",
+      "note": "Extra requirements (optional)",
+      "notePlaceholder": "e.g. read-only verification, no destructive actions; focus on auth and upload",
+      "start": "Start",
+      "started": "Started — opening the run view",
+      "consent": "Submitting means the target is authorized; the platform records facts and evidence only, no destructive actions.",
+      "needTarget": "Enter a target first",
+      "list": "Engagements",
+      "empty": "No engagements yet — fill in a target on the left to start the first one",
+      "open": "Open fact graph",
+      "intents": "intents",
+      "stateRunning": "Running",
+      "statePaused": "Paused",
+      "stateConverged": "Converged",
+      "kindOption": {
+        "web": "Web app",
+        "intranet": "Intranet range",
+        "host": "Single host",
+        "other": "Other"
+      },
+      "flow1": "Pick a target",
+      "flow1d": "Set target and budget, create the task; the backend starts and the control plane admits intents against the fact graph.",
+      "flow2": "Fact graph (running)",
+      "flow2d": "Watch facts and intents grow, which proposals the gate rejects, and whether the guard bans a family or restarts.",
+      "flow3": "Convergence & report",
+      "flow3d": "Converged only when the frontier drains and coverage is met; untested items are listed separately, export Markdown."
+    },
+    "run": {
+      "back": "Targets",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pausedToast": "Task paused",
+      "resumed": "Task resumed"
     }
   }
 }
