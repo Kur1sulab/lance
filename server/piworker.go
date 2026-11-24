@@ -23,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Kur1sulab/lance/db"
@@ -98,6 +99,7 @@ func (e *Engine) piLegion(ctx context.Context, t *Task) {
 	activeNow := func() int { mu.Lock(); defer mu.Unlock(); return active }
 
 	dry := 0
+	failStreak := 0
 	for {
 		if ctx.Err() != nil || e.IsDeleting(t.ID) {
 			break
@@ -115,6 +117,25 @@ func (e *Engine) piLegion(ctx context.Context, t *Task) {
 			spawn()
 			dry = 0
 		}
+		// 失败退避：模型侧 429/网络错时，同侪会秒退。不退避的话招募者会以 3 秒一轮
+		// 无限造人（实测 45 个 pi#N 全在 429 上打转）。
+		if fails := int(e.piFailCount(t.ID)); fails > failStreak {
+			failStreak = fails
+			if failStreak >= 5 {
+				logPi(t.ID, "连续 %d 次同侪失败（多为模型额度/网络），军团收工", failStreak)
+				break
+			}
+			backoff := time.Duration(1<<uint(failStreak)) * 5 * time.Second
+			if backoff > 2*time.Minute {
+				backoff = 2 * time.Minute
+			}
+			logPi(t.ID, "同侪失败 %d 次，退避 %s 后再招人", failStreak, backoff)
+			if sleepOrDone(ctx, backoff) {
+				break
+			}
+			continue
+		}
+
 		// 收工判定：板子空 + 无人在场 + 连续 3 轮 —— 说明这批人也想不出新方向了。
 		if ready == 0 && activeNow() == 0 {
 			dry++
@@ -227,12 +248,20 @@ func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.Stat
 		pentestAgentSystem, firstNonEmpty(t.Goal, t.Description), scopeLine(snapshot), it.ID, it.Family, it.Desc,
 		firstNonEmpty(it.Hypothesis, "—"), firstNonEmpty(it.Expected, "—"), firstNonEmpty(it.AbandonIf, "—"),
 		firstNonEmpty(strings.Join(pre, "\n"), "（无）"))
+	intentNodeID, _ := strconv.ParseInt(strings.TrimPrefix(it.ID, "i"), 10, 64)
+	if intentNodeID > 0 {
+		_, _ = t.Store.ClaimIntent(intentNodeID, worker)
+	}
 	e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "exec",
-		Summary: fmt.Sprintf("执行 %s · %s", it.ID, trunc(it.Desc, 80))})
+		Summary: fmt.Sprintf("执行 %s · %s", it.ID, trunc(it.Desc, 80)),
+		NodeID:  nodeIDPtr(intentNodeID)})
 
 	start := time.Now()
 	out, err := e.runPi(ctx, t, prompt)
 
+	if err != nil {
+		piFailBump(t.ID)
+	}
 	unlock := piLock(&piStateMu, t.ID)
 	st, _, lerr := mergedState(t, t.ID)
 	if lerr != nil || st == nil {
@@ -306,9 +335,17 @@ func (e *Engine) piRunIntent(ctx context.Context, t *Task, snapshot *sapper.Stat
 			_ = t.Store.Link(intentNode, db.RelYields, nodeID)
 		}
 	}
+	if intentNodeID > 0 {
+		final := "done"
+		if d.Abandoned {
+			final = "exhausted"
+		}
+		_ = t.Store.SetIntentState(intentNodeID, final)
+	}
 	e.emitActivity(t, db.Activity{Worker: worker, Kind: "result", Tool: "exec",
 		Summary: fmt.Sprintf("%s %s · 新事实 %d · %s（%s）", it.ID, d.Outcome, d.NovelFacts,
-			trunc(str(res["detail"]), 80), time.Since(start).Round(time.Second))})
+			trunc(str(res["detail"]), 80), time.Since(start).Round(time.Second)),
+		NodeID: nodeIDPtr(intentNodeID)})
 	if d.Abandoned {
 		e.emitActivity(t, db.Activity{Worker: worker, Kind: "round", IsError: true,
 			Summary: fmt.Sprintf("三振出局 %s，族 %s 本轮禁用", it.ID, it.Family)})
@@ -355,14 +392,61 @@ func (e *Engine) piPlan(ctx context.Context, t *Task, st *sapper.State, worker s
 		unlock()
 		if v.Allow {
 			admitted++
+			// 在平台图里也落一个 intent 节点：任务详情的「会话」就是按 intent 节点列的，
+			// 只在 sidecar 里放行的话，界面上什么都看不到。
+			nodeID, aerr := t.Store.AddNode(db.KindIntent, map[string]any{
+				"summary": p.Desc, "family": p.Family, "hypothesis": p.Hypothesis,
+				"expected": p.Expected, "abandon_if": p.AbandonIf,
+			}, int(p.Gain), "open", worker, nil)
+			label := v.IntentID
+			if aerr == nil && nodeID > 0 {
+				// 前置事实 → 意图：平台图靠这条边表达「由谁派生」
+				for _, pre := range p.Pre {
+					if nid, perr := strconv.ParseInt(strings.TrimPrefix(pre, "f"), 10, 64); perr == nil && nid > 0 {
+						_ = t.Store.Link(nid, db.RelDerivedFrom, nodeID)
+					}
+				}
+				// 同一个人两个号：UI 用 i<nodeID>，控制面随之改号
+				unlockR := piLock(&piStateMu, t.ID)
+				if fresh, _, ferr := mergedState(t, t.ID); ferr == nil && fresh != nil {
+					fresh.RenameIntent(v.IntentID, fmt.Sprintf("i%d", nodeID))
+					_ = e.saveSapper(t, fresh)
+				}
+				unlockR()
+				label = fmt.Sprintf("i%d", nodeID)
+			}
 			e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "admit",
-				Summary: fmt.Sprintf("放行 %s · %s", v.IntentID, trunc(p.Desc, 80))})
+				Summary: fmt.Sprintf("放行 %s · %s", label, trunc(p.Desc, 80)),
+				NodeID:  &nodeID})
 		} else {
 			e.emitActivity(t, db.Activity{Worker: worker, Kind: "tool", Tool: "deny", IsError: true,
 				Summary: fmt.Sprintf("拒绝[%s] %s", v.Code, trunc(v.Reason, 90))})
 		}
 	}
 	return admitted > 0, nil
+}
+
+var piFailMu sync.Map // taskID -> *int64 连续失败计数
+
+func piFailBump(taskID string) {
+	v, _ := piFailMu.LoadOrStore(taskID, new(int64))
+	atomic.AddInt64(v.(*int64), 1)
+}
+
+func (e *Engine) piFailCount(taskID string) int64 {
+	v, ok := piFailMu.Load(taskID)
+	if !ok {
+		return 0
+	}
+	return atomic.LoadInt64(v.(*int64))
+}
+
+// nodeIDPtr 把 0 值转成 nil，避免 activity 挂到不存在的节点上。
+func nodeIDPtr(id int64) *int64 {
+	if id <= 0 {
+		return nil
+	}
+	return &id
 }
 
 func sleepOrDone(ctx context.Context, d time.Duration) bool {

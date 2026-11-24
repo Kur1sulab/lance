@@ -545,3 +545,22 @@ func (s *State) Snapshot() *State {
 	cp.normalizeLoaded()
 	return &cp
 }
+
+// RenameIntent 把意图改号（旧号 → 新的），用于「控制面意图」与「平台节点」对齐：
+// 平台 UI 用节点 id 认会话，所以放行后要把 i001 改成 i<nodeID>，两边才是同一个人。
+func (s *State) RenameIntent(oldID, newID string) *Intent {
+	it := s.IntentByID(oldID)
+	if it == nil || oldID == newID {
+		return it
+	}
+	delete(s.Intents, oldID)
+	it.ID = newID
+	s.Intents[newID] = it
+	for i, id := range s.Order {
+		if id == oldID {
+			s.Order[i] = newID
+			break
+		}
+	}
+	return it
+}
