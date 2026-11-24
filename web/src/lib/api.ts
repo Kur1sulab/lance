@@ -80,6 +80,22 @@ import type {
   SkillItem,
   SSProject,
   SSTask,
+  SapperBlocked,
+  SapperConvergence,
+  SapperDecision,
+  SapperEdge,
+  SapperFact,
+  SapperFamily,
+  SapperFrontier,
+  SapperIntent,
+  SapperMetrics,
+  SapperNode,
+  SapperProposal,
+  SapperRestart,
+  SapperState,
+  SapperTrace,
+  SapperVerdict,
+  SapperVerifyResult,
   Stats,
   Task,
   TaskArchive,
@@ -262,6 +278,28 @@ export const api = {
       old_password: oldPassword,
       new_password: newPassword,
     }),
+
+  // ---- sapper 事实图控制面 ----
+  // 读：投影 ARTEX 真图 + 合并控制面 sidecar；写：落 sidecar，不改 ARTEX 的探索图。
+  sapperState: (task?: string) => get<SapperState>(`/sapper/state${tq(task)}`),
+  sapperIntent: (body: SapperProposal) =>
+    post<{ verdict: SapperVerdict; metrics: SapperMetrics }>("/sapper/intent", body),
+  sapperObserve: (body: { task?: string; intent_id: string; outcome: string; detail?: string }) =>
+    post<{ decision: SapperDecision; metrics: SapperMetrics }>("/sapper/observe", body),
+  sapperVerify: (body: {
+    task?: string;
+    intent_id: string;
+    fact_id?: string;
+    kind: string;
+    target: string;
+    artifact: string;
+    reproduce: string;
+    verifier: string;
+  }) => post<{ result: SapperVerifyResult; metrics: SapperMetrics }>("/sapper/verify", body),
+  sapperRestart: (task?: string, reason?: string) =>
+    post<{ restart: SapperRestart; metrics: SapperMetrics }>("/sapper/restart", { task, reason }),
+  sapperExport: (task?: string) => get<{ markdown: string; scope: string }>(`/sapper/export${tq(task)}`),
+  sapperMode: (mode?: string) => (mode ? post<{ mode: string }>("/sapper/mode", { mode }) : get<{ mode: string }>("/sapper/mode")),
 
   // ---- tasks ----
   tasks: () =>

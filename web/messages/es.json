@@ -192,7 +192,8 @@
       "traffic": "Tráfico",
       "workspace": "Espacio de trabajo",
       "arsenal": "Arsenal",
-      "armor": "Armadura"
+      "armor": "Armadura",
+      "sapper": "Consola de bucle"
     }
   },
   "notFound": {
@@ -4011,6 +4012,103 @@
       "newChat": "Nueva conversación",
       "newTask": "Nueva tarea",
       "syncNow": "Sincronizar ahora"
+    }
+  },
+  "sapper": {
+    "title": "Consola de bucle",
+    "desc": "Plano de control del grafo de hechos: el planner solo propone; solo las direcciones con precondiciones entran en la frontera. Tres fallos bloquean la familia; el estancamiento reinicia.",
+    "allTasks": "Todas las tareas",
+    "mode": {
+      "off": "Apagado",
+      "shadow": "Sombra (solo registro)",
+      "gate": "Puerta (bloqueo)"
+    },
+    "refresh": "Actualizar",
+    "restart": "Reiniciar generación",
+    "restartReason": "Reinicio manual desde la UI",
+    "export": "Exportar informe",
+    "propose": "Proponer",
+    "kpi": {
+      "health": "Salud",
+      "steps": "Pasos",
+      "novelty": "Novedad",
+      "facts": "Hechos",
+      "frontier": "Frontera (listos/bloqueados)",
+      "frontierHint": "Solo entran con precondiciones",
+      "strikes": "Estancados/Bloqueados",
+      "restarts": "Reinicios",
+      "falseClaim": "Falsos positivos",
+      "verifies": "verificaciones",
+      "coverage": "Cobertura",
+      "commitment": "Compromiso"
+    },
+    "graph": {
+      "title": "Grafo de hechos",
+      "hint": "Hechos a la izquierda, intenciones a la derecha. Azul = derivado de hecho, naranja = produce hecho."
+    },
+    "frontier": {
+      "title": "Frontera",
+      "ready": "listos",
+      "blocked": "bloqueados",
+      "empty": "La frontera está vacía — ninguna dirección cumple sus precondiciones",
+      "pre": "pre",
+      "gain": "ganancia/coste",
+      "noPre": "ninguna",
+      "strikes": "fallos",
+      "hypothesis": "hipótesis"
+    },
+    "guard": {
+      "title": "Guardián",
+      "hint": "Tres fallos bloquean la familia; el estancamiento provoca un reinicio.",
+      "bans": "Familias bloqueadas",
+      "noBans": "ninguna",
+      "stalled": "Intenciones estancadas",
+      "restarts": "Generaciones",
+      "stallStreak": "Racha de estancamiento",
+      "empty": "Sin intenciones estancadas"
+    },
+    "families": {
+      "title": "Resultado por familia",
+      "banned": "bloqueada",
+      "active": "activa"
+    },
+    "denied": {
+      "title": "Rechazos de la puerta",
+      "hint": "Cada propuesta rechazada por el plano de control — la prueba más clara de que la lógica antigua quedó subordinada.",
+      "empty": "Aún no hay propuestas rechazadas"
+    },
+    "converge": {
+      "title": "Convergencia",
+      "done": "Convergido",
+      "running": "En curso",
+      "budget": "Presupuesto",
+      "covered": "Clases cubiertas",
+      "untested": "Sin probar (nunca reportar como ausente)"
+    },
+    "proposal": {
+      "title": "Enviar una propuesta",
+      "desc": "Una propuesta es solo una propuesta — sin precondiciones o sin el triple compromiso la puerta la rechaza.",
+      "description": "Descripción",
+      "descPlaceholder": "p. ej. bypass de JWT alg en /api/v1/login",
+      "family": "Familia",
+      "pre": "Precondiciones (selecciona o separa con comas)",
+      "gain": "Ganancia",
+      "hypothesis": "Hipótesis",
+      "expected": "Observación esperada",
+      "abandon": "Abandonar si",
+      "submit": "Enviar",
+      "cancel": "Cancelar",
+      "needDesc": "Describe qué debe hacer la propuesta",
+      "accepted": "Admitida {id}"
+    },
+    "toast": {
+      "restarted": "Reiniciado a la generación {epoch}",
+      "exported": "Informe descargado",
+      "modeChanged": "Modo cambiado a {mode}",
+      "failed": "Error: {msg}"
+    },
+    "empty": {
+      "families": "Sin intenciones todavía"
     }
   }
 }

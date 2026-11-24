@@ -192,7 +192,8 @@
       "traffic": "流量",
       "workspace": "工作空间",
       "arsenal": "武器库",
-      "armor": "破甲引擎"
+      "armor": "破甲引擎",
+      "sapper": "循环控制台"
     }
   },
   "notFound": {
@@ -4011,6 +4012,103 @@
       "newChat": "新建对话",
       "newTask": "新建任务",
       "syncNow": "立即同步"
+    }
+  },
+  "sapper": {
+    "title": "循环控制台",
+    "desc": "事实图控制面：planner 只提案，前置事实齐全的方向才进前沿；三振即禁族，停滞即重启。",
+    "allTasks": "全部任务",
+    "mode": {
+      "off": "关闭",
+      "shadow": "影子（只记账）",
+      "gate": "闸门（拒收）"
+    },
+    "refresh": "刷新",
+    "restart": "重启一代",
+    "restartReason": "UI 手动重启",
+    "export": "导出报告",
+    "propose": "提交提案",
+    "kpi": {
+      "health": "健康分",
+      "steps": "步数",
+      "novelty": "新事实率",
+      "facts": "事实",
+      "frontier": "前沿（就绪/被挡）",
+      "frontierHint": "前置事实齐全才进队",
+      "strikes": "停滞/禁族",
+      "restarts": "重启",
+      "falseClaim": "误报率",
+      "verifies": "次验证",
+      "coverage": "覆盖达标",
+      "commitment": "承诺完整率"
+    },
+    "graph": {
+      "title": "事实图",
+      "hint": "左列事实、右列意图；蓝色实线=由事实派生，橙色=意图产出事实。拖拽可整理视图。"
+    },
+    "frontier": {
+      "title": "前沿队列",
+      "ready": "就绪",
+      "blocked": "被挡",
+      "empty": "前沿为空——没有前置事实齐全的方向",
+      "pre": "前置",
+      "gain": "增益/成本",
+      "noPre": "无前置",
+      "strikes": "振",
+      "hypothesis": "假设"
+    },
+    "guard": {
+      "title": "守卫",
+      "hint": "三振出局 + 族禁用；连续无新事实触发重启。",
+      "bans": "族禁用",
+      "noBans": "无族禁用",
+      "stalled": "停滞意图",
+      "restarts": "重启代数",
+      "stallStreak": "连续停滞",
+      "empty": "暂无停滞"
+    },
+    "families": {
+      "title": "族级战果",
+      "banned": "已禁用",
+      "active": "可继续"
+    },
+    "denied": {
+      "title": "闸门拒绝流水",
+      "hint": "planner 被控制面拒收的提案都在这里——这是「原有逻辑下场」最直接的证据。",
+      "empty": "还没有被拒的提案"
+    },
+    "converge": {
+      "title": "收敛判定",
+      "done": "已收敛",
+      "running": "进行中",
+      "budget": "预算",
+      "covered": "达标类别",
+      "untested": "未测（不得写成不存在）"
+    },
+    "proposal": {
+      "title": "提交一条提案",
+      "desc": "提案只是提案——前置事实不齐、攻击类缺承诺三件套都会被闸门拒收。",
+      "description": "描述",
+      "descPlaceholder": "如：对 /api/v1/login 做 JWT alg 混淆绕过",
+      "family": "战术族",
+      "pre": "前置事实（点选或逗号分隔）",
+      "gain": "信息增益",
+      "hypothesis": "假设",
+      "expected": "期望观察",
+      "abandon": "放弃条件",
+      "submit": "提交",
+      "cancel": "取消",
+      "needDesc": "先写清这条提案要做什么",
+      "accepted": "已放行 {id}"
+    },
+    "toast": {
+      "restarted": "已重启到第 {epoch} 代",
+      "exported": "报告已下载",
+      "modeChanged": "模式已切换为 {mode}",
+      "failed": "操作失败：{msg}"
+    },
+    "empty": {
+      "families": "还没有分族意图"
     }
   }
 }

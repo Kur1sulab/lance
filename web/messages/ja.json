@@ -192,7 +192,8 @@
       "traffic": "トラフィック",
       "workspace": "ワークスペース",
       "arsenal": "武器庫",
-      "armor": "破甲エンジン"
+      "armor": "破甲エンジン",
+      "sapper": "ループコンソール"
     }
   },
   "notFound": {
@@ -4011,6 +4012,103 @@
       "newChat": "新規会話",
       "newTask": "新規タスク",
       "syncNow": "今すぐ同期"
+    }
+  },
+  "sapper": {
+    "title": "ループコンソール",
+    "desc": "ファクトグラフ制御面：planner は提案のみ。前提事実が揃った方向だけがフロンティアに入る。三振でファミリ禁、停滞で再起動。",
+    "allTasks": "すべてのタスク",
+    "mode": {
+      "off": "オフ",
+      "shadow": "シャドウ（記録のみ）",
+      "gate": "ゲート（拒否）"
+    },
+    "refresh": "更新",
+    "restart": "世代を再起動",
+    "restartReason": "UI からの手動再起動",
+    "export": "レポート出力",
+    "propose": "提案する",
+    "kpi": {
+      "health": "健全度",
+      "steps": "ステップ",
+      "novelty": "新規率",
+      "facts": "事実",
+      "frontier": "フロンティア（準備/遮断）",
+      "frontierHint": "前提事実が揃ったものだけ入る",
+      "strikes": "停滞/禁止",
+      "restarts": "再起動",
+      "falseClaim": "誤報率",
+      "verifies": "回の検証",
+      "coverage": "カバレッジ",
+      "commitment": "コミット率"
+    },
+    "graph": {
+      "title": "ファクトグラフ",
+      "hint": "左が事実、右が意図。青＝事実から派生、橙＝事実を産出。ドラッグで整理できます。"
+    },
+    "frontier": {
+      "title": "フロンティア",
+      "ready": "準備",
+      "blocked": "遮断",
+      "empty": "フロンティアは空 — 前提が揃った方向がありません",
+      "pre": "前提",
+      "gain": "利得/コスト",
+      "noPre": "なし",
+      "strikes": "振",
+      "hypothesis": "仮説"
+    },
+    "guard": {
+      "title": "ガード",
+      "hint": "三振でファミリ禁止、連続停滞で再起動。",
+      "bans": "禁止ファミリ",
+      "noBans": "なし",
+      "stalled": "停滞した意図",
+      "restarts": "世代",
+      "stallStreak": "連続停滞",
+      "empty": "停滞なし"
+    },
+    "families": {
+      "title": "ファミリ別の戦果",
+      "banned": "禁止",
+      "active": "継続可"
+    },
+    "denied": {
+      "title": "ゲート拒否ログ",
+      "hint": "制御面が拒否した提案の一覧 — 旧ロジックが降格した最も直接的な証拠。",
+      "empty": "拒否された提案はまだありません"
+    },
+    "converge": {
+      "title": "収束判定",
+      "done": "収束",
+      "running": "進行中",
+      "budget": "予算",
+      "covered": "達成クラス",
+      "untested": "未検証（存在しないと書かない）"
+    },
+    "proposal": {
+      "title": "提案を送信",
+      "desc": "提案はあくまで提案 — 前提不足やコミット三種欠如はゲートが拒否します。",
+      "description": "説明",
+      "descPlaceholder": "例：/api/v1/login の JWT alg 混同",
+      "family": "ファミリ",
+      "pre": "前提事実（選択またはカンマ区切り）",
+      "gain": "情報利得",
+      "hypothesis": "仮説",
+      "expected": "期待する観察",
+      "abandon": "断念条件",
+      "submit": "送信",
+      "cancel": "キャンセル",
+      "needDesc": "この提案が何をするか書いてください",
+      "accepted": "通過 {id}"
+    },
+    "toast": {
+      "restarted": "第 {epoch} 世代に再起動しました",
+      "exported": "レポートをダウンロードしました",
+      "modeChanged": "モードを {mode} に変更しました",
+      "failed": "失敗：{msg}"
+    },
+    "empty": {
+      "families": "まだ意図がありません"
     }
   }
 }

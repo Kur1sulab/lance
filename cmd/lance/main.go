@@ -18,6 +18,7 @@ import (
 
 	"github.com/Kur1sulab/lance/agent"
 	"github.com/Kur1sulab/lance/config"
+	"github.com/Kur1sulab/lance/sapper"
 	"github.com/Kur1sulab/lance/selfupdate"
 	"github.com/Kur1sulab/lance/server"
 )
@@ -55,6 +56,13 @@ func run() int {
 	// 放在 flag.Parse 之前，避免服务模式的 flag 抢走子命令参数。
 	if len(os.Args) > 1 && os.Args[1] == "arsenal" {
 		cmdArsenal(context.Background(), os.Args[2:])
+		return 0
+	}
+
+	// sapper 子命令：事实图控制面（sapper 造人逻辑 × ARTEX）。与 HTTP 层
+	// /api/sapper/* 共用同一批 JSON 图，方便「CLI 建图、UI 复核」。
+	if len(os.Args) > 1 && os.Args[1] == "sapper" {
+		cmdSapper(os.Args[2:])
 		return 0
 	}
 
@@ -107,6 +115,11 @@ func run() int {
 		log.Fatalf("open stores: %v", err)
 	}
 	defer mgr.Close()
+
+	// 事实图控制面接线：图落 data/sapper/，并安装 add_intent 的准入钩子。
+	// LANCE_SAPPER_MODE=off|shadow|gate（默认 shadow）控制钩子的松紧。
+	server.InstallSapper(filepath.Join(*dataDir, "sapper"))
+	log.Printf("[sapper] 控制面已装载 mode=%s dir=%s", sapper.Mode(), filepath.Join(*dataDir, "sapper"))
 
 	// Surviving this long means a freshly swapped-in build actually works, so drop
 	// the upgrade marker and stop counting attempts. Until it fires, every boot

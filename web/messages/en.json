@@ -192,7 +192,8 @@
       "traffic": "Traffic",
       "workspace": "Workspace",
       "arsenal": "Arsenal",
-      "armor": "Armor"
+      "armor": "Armor",
+      "sapper": "Loop Console"
     }
   },
   "notFound": {
@@ -4011,6 +4012,103 @@
       "newChat": "New conversation",
       "newTask": "New task",
       "syncNow": "Sync now"
+    }
+  },
+  "sapper": {
+    "title": "Loop Console",
+    "desc": "Fact-graph control plane: the planner only proposes. Only directions whose preconditions exist enter the frontier. Three strikes ban a family; stalling restarts.",
+    "allTasks": "All tasks",
+    "mode": {
+      "off": "Off",
+      "shadow": "Shadow (record only)",
+      "gate": "Gate (enforce)"
+    },
+    "refresh": "Refresh",
+    "restart": "Restart generation",
+    "restartReason": "Manual restart from UI",
+    "export": "Export report",
+    "propose": "Propose",
+    "kpi": {
+      "health": "Health",
+      "steps": "Steps",
+      "novelty": "Novelty",
+      "facts": "Facts",
+      "frontier": "Frontier (ready/blocked)",
+      "frontierHint": "Admitted only when preconditions exist",
+      "strikes": "Stalled/Banned",
+      "restarts": "Restarts",
+      "falseClaim": "False claims",
+      "verifies": "verifications",
+      "coverage": "Coverage",
+      "commitment": "Commitment"
+    },
+    "graph": {
+      "title": "Fact graph",
+      "hint": "Facts on the left, intents on the right. Blue = derived from fact, orange = yields fact. Drag to rearrange."
+    },
+    "frontier": {
+      "title": "Frontier",
+      "ready": "ready",
+      "blocked": "blocked",
+      "empty": "Frontier is empty — no direction has all preconditions met",
+      "pre": "pre",
+      "gain": "gain/cost",
+      "noPre": "none",
+      "strikes": "strikes",
+      "hypothesis": "hypothesis"
+    },
+    "guard": {
+      "title": "Guard",
+      "hint": "Three strikes ban the family; repeated stalls trigger a restart.",
+      "bans": "Banned families",
+      "noBans": "none",
+      "stalled": "Stalled intents",
+      "restarts": "Generations",
+      "stallStreak": "Stall streak",
+      "empty": "No stalled intents"
+    },
+    "families": {
+      "title": "Per-family results",
+      "banned": "banned",
+      "active": "active"
+    },
+    "denied": {
+      "title": "Gate denials",
+      "hint": "Every proposal the control plane rejected — the clearest evidence that the legacy logic was demoted.",
+      "empty": "No denied proposals yet"
+    },
+    "converge": {
+      "title": "Convergence",
+      "done": "Converged",
+      "running": "Running",
+      "budget": "Budget",
+      "covered": "Covered classes",
+      "untested": "Untested (never report as absent)"
+    },
+    "proposal": {
+      "title": "Submit a proposal",
+      "desc": "A proposal is just a proposal — missing preconditions or a missing commitment triple get rejected by the gate.",
+      "description": "Description",
+      "descPlaceholder": "e.g. JWT alg confusion bypass on /api/v1/login",
+      "family": "Family",
+      "pre": "Preconditions (pick or comma-separated)",
+      "gain": "Gain",
+      "hypothesis": "Hypothesis",
+      "expected": "Expected observation",
+      "abandon": "Abandon if",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "needDesc": "Describe what this proposal should do",
+      "accepted": "Admitted {id}"
+    },
+    "toast": {
+      "restarted": "Restarted to generation {epoch}",
+      "exported": "Report downloaded",
+      "modeChanged": "Mode switched to {mode}",
+      "failed": "Failed: {msg}"
+    },
+    "empty": {
+      "families": "No intents yet"
     }
   }
 }

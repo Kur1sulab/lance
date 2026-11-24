@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Kur1sulab/lance/db"
+	"github.com/Kur1sulab/lance/sapper"
 	acperm "github.com/Kur1sulab/norma/permission"
 	actool "github.com/Kur1sulab/norma/tool"
 )
@@ -1023,6 +1024,88 @@ type intentItem struct {
 	AssetIDs  []json.RawMessage `json:"asset_ids"`
 	ParentIDs []json.RawMessage `json:"parent_ids"`
 	Priority  int               `json:"priority"`
+	// 以下四项是 sapper 融合后新增的「承诺三件套 + 战术族」。它们不是装饰：
+	// 事实图控制面（sapper gate）在 gate 模式下会拒收缺件的攻击类意图。
+	Family     string   `json:"family,omitempty"`     // recon|auth|web|inject|post|cred|pivot
+	Pre        []string `json:"pre,omitempty"`        // 显式前置事实（f12 或 12）；空则用 parent_ids
+	Hypothesis string   `json:"hypothesis,omitempty"` // 你赌什么
+	Expected   string   `json:"expected,omitempty"`   // 跑完应看到什么（可验证）
+	AbandonIf  string   `json:"abandon_if,omitempty"` // 什么情况下判这条路死亡
+}
+
+// sapperAdmission 把 ARTEX 的意图提案交给事实图控制面。
+//
+// 三种模式的语义（见 sapper.Mode）：
+//   - off：没有钩子，直接放行（旧行为）
+//   - shadow（默认）：无论判决如何都放行，但控制面留下准入记录（先在 UI 里观察误杀）
+//   - gate：拒绝会变成工具错误返给 planner，逼它补前置事实 / 承诺三件套
+//
+// 这一段就是「ARTEX 原 planner 降级为提案方」的落点：它仍然可以自由想方向，
+// 但只有事实图授权的方向才会进 frontier。
+func (t *ToolSet) sapperAdmission(it intentItem, parents []int64, priority int) error {
+	if t.ts == nil {
+		return nil
+	}
+	prop := sapper.Proposal{
+		Desc:       strings.TrimSpace(it.Summary),
+		Family:     it.Family,
+		Hypothesis: it.Hypothesis,
+		Expected:   it.Expected,
+		AbandonIf:  it.AbandonIf,
+		Gain:       float64(priority),
+		Origin:     "planner",
+	}
+	pre := make([]string, 0, len(it.Pre)+len(parents))
+	for _, p := range it.Pre {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		if !strings.HasPrefix(p, "f") {
+			p = "f" + p
+		}
+		pre = append(pre, p)
+	}
+	if len(pre) == 0 {
+		for _, pid := range parents {
+			pre = append(pre, "f"+strconv.FormatInt(pid, 10))
+		}
+	}
+	prop.Pre = pre
+	// 锚点事实的真实内容一并带上：控制面只认「已存在且带证据」的事实，
+	// 不能只凭一个数字 id 就开门。
+	for _, pid := range parents {
+		n, err := t.ts.GetNodeWithSources(pid)
+		if err != nil || n == nil {
+			continue
+		}
+		var pl struct {
+			Summary    string `json:"summary"`
+			Evidence   string `json:"evidence"`
+			Confidence string `json:"confidence"`
+		}
+		_ = json.Unmarshal(n.Payload, &pl)
+		kind := sapper.KindNote
+		if n.Kind == db.KindFinding {
+			kind = sapper.KindFinding
+		}
+		prop.Facts = append(prop.Facts, sapper.Fact{
+			ID: "f" + strconv.FormatInt(n.ID, 10), Kind: kind, Title: pl.Summary,
+			Evidence: pl.Evidence, Verified: n.State == "confirmed", By: "artex-node",
+			Data: map[string]string{
+				"key":     "node:" + strconv.FormatInt(n.ID, 10),
+				"node":    strconv.FormatInt(n.ID, 10),
+				"summary": pl.Summary,
+			},
+		})
+	}
+	d := sapper.Check(sapper.AdmissionRequest{Scope: strconv.FormatInt(t.taskID, 10), Proposal: prop})
+	if d.Allow || d.Mode != sapper.ModeGate {
+		return nil
+	}
+	return fmt.Errorf("意图未通过事实图准入（sapper gate，code=%s）：%s\n"+
+		"修正办法：① parent_ids 只能挂本任务已确认的 fact/finding；② 攻击类意图（family=auth/web/inject/post/cred/pivot）必须带 hypothesis / expected / abandon_if 三件套；③ family 缺省按 recon 处理。",
+		d.Code, d.Reason)
 }
 
 // addOneIntent 创建一条意图节点并连上游血缘，返回 id。
@@ -1064,6 +1147,10 @@ func (t *ToolSet) addOneIntent(it intentItem) (int64, error) {
 			return 0, fmt.Errorf("%s", b.String())
 		}
 	}
+	// 事实图控制面准入（sapper gate）。放在 AddIntent 之前：被拒的提案不该留下节点。
+	if err := t.sapperAdmission(it, parents, priority); err != nil {
+		return 0, err
+	}
 	payload := map[string]any{"summary": it.Summary}
 	if len(anchors) > 0 {
 		payload["asset_ids"] = anchors
@@ -1097,6 +1184,11 @@ func (t *ToolSet) addIntent() actool.CoreTool {
 			"asset_ids":  map[string]any{"type": "array", "items": map[string]any{"type": "integer"}, "description": "本方向要测试/攻击的【目标资产 id】（**尽量传**，0/1/多个；是 list_assets 返回的资产 id，不是探索节点 id）：这条探索方向针对哪些资产（站点/接口/参数/主机等）。只要方向围绕某些具体资产就务必传上——它是「这条探索打哪些目标」的结构化标记，用于覆盖去重、把意图连入资产链路。仅当纯全局侦察、确实没有具体目标资产时才留空。"},
 			"parent_ids": map[string]any{"type": "array", "items": map[string]any{"type": "integer"}, "description": "上游锚点 id（可选，0/1/多个）：本方向由哪些【已确认的事实(fact)/发现(finding)】综合得出。**只能填已存在的 fact/finding 节点 id,不能填意图/目标/提示**——意图必须锚在已确认知识上,发现驱动而非凭空规划。多个事实共同产生一个新意图就传多个;顶层全新侦察方向请留空（会自动挂到任务起点 origin fact）。"},
 			"priority":   intp("优先级 0-10，默认5"),
+			"family":     str("战术族（可选，默认 recon）：recon 侦察 / auth 认证 / web 应用面 / inject 注入 / post 后渗透 / cred 凭据 / pivot 横向。控制面按族做三振禁用，选错族会让好方向被连带禁掉。"),
+			"hypothesis": str("假设（攻击类意图必填）：你赌的是什么——例如「q 参数拼接进 SQL」「服务端接受 alg=none 的 JWT」。"),
+			"expected":   str("期望观察（攻击类意图必填）：跑完应该看到什么可验证的现象——例如「布尔差异导致返回体长度变化」「携伪造 token 访问 /api/me 返回 200」。写不出可验证现象说明这条方向还没想清。"),
+			"abandon_if": str("放弃条件（攻击类意图必填）：什么情况下判这条路死亡——例如「三种 payload 均无差异」「同族已三振」。控制面按它做升级阶梯，不写就会被判为瞎打。"),
+			"pre":        map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "显式前置事实 id（可选，f12 或 12）：这条意图成立所必需的全部事实。留空则用 parent_ids。前置不全的意图进不了前沿。"},
 		}),
 		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
 			var a struct {

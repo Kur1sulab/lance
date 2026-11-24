@@ -3,6 +3,30 @@
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)：修 bug 走 patch，加能力走 minor，
 数据库结构或 API 契约不兼容才走 major。
 
+## v2.4.0 — 2026-11-24
+
+### 新增 · 事实图控制面（sapper 造人逻辑 × ARTEX）
+
+把腾讯黑客松自主渗透 agent sapper 的「造人逻辑」接进平台：**事实是唯一授权来源，
+意图只能从已确认事实出发，执行者只写事实，指挥官只看前沿。** ARTEX 原有 planner
+降级为提案方，独立编排层 `orchestrator` 下场（保留复验能力，不再常驻）。
+
+- `sapper/`：fact-intent DAG、闸门（前置事实/承诺三件套/去重/族禁用/预算）、守卫
+  （三振出局、族禁用、停滞检测）、验证阶梯四关（artifact/reproduce/independent/scope）、
+  指标（novelty/dup/stall/false-claim/commitment/health）、重启原语、N=4 收敛判据、
+  Markdown 报告（含「未测」小节）
+- 三档模式 `LANCE_SAPPER_MODE=off|shadow|gate`（默认 shadow：只记账不拦，先在 UI 观察误杀）
+- `agent/`：`add_intent` 接入准入钩子；工具 schema 新增 family/pre/hypothesis/expected/abandon_if；
+  planner 提示词补「事实图纪律」与承诺三件套要求
+- `server/`：`/api/sapper/{state,metrics,fact,intent,observe,verify,restart,export,mode}`；
+  读方向把 ARTEX 探索图投影成事实图（纯读不写库），写方向落 `data/sapper/<scope>.json`
+- CLI：`lance sapper init|fact|intent|status|frontier|observe|verify|metrics|restart|converge|export|demo`
+- UI：`/sapper` 循环控制台（KPI、事实图、守卫、前沿、拒绝流水、收敛判定、提案对话框），四语 i18n
+- 文档：`docs/SAPPER-FUSION.md`
+
+实测（本机 PG17@5433，任务 #1）：12 项单测全绿；投影 6 节点 5 边 → 4 facts + 4 intents；
+三振后族 `auth` 禁用、同族提案被拒 `family_banned`；四关验证通过并计入覆盖；自证被拦截。
+
 ## v2.3.0 — 2026-11-23
 
 ### 新增 · 私有冻结真实漏洞评测层（总纲 6.1）
