@@ -47,13 +47,21 @@ def api(method: str, path: str, token: str, body: dict | None = None, timeout: i
     req.add_header("Authorization", f"Bearer {token}")
     if data:
         req.add_header("Content-Type", "application/json")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:400]
-        raise RuntimeError(f"{method} {path} -> {e.code}: {detail}") from None
+    # 平台重启（改前端/换二进制）会让连接瞬间被拒；重试三次再报错，
+    # 免得「正在跑的一轮」因为一次 deploy 就整条桥退出。
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:400]
+            raise RuntimeError(f"{method} {path} -> {e.code}: {detail}") from None
+        except urllib.error.URLError as e:
+            if attempt == 2:
+                raise RuntimeError(f"{method} {path} 连不上平台：{e}") from None
+            log(f"  … 平台暂时连不上（{e.reason}），5s 后重试")
+            time.sleep(5)
 
 
 def login() -> str:
@@ -141,6 +149,18 @@ claim 只有在你确认拿到漏洞时才给，且四关证据要齐：
 {"kind":"sqli|rce|idor|upload|misconfig|auth","target":"主机/URL","artifact":"证据文件路径或md5","reproduce":"可直接重放的命令或原始报文"}"""
 
 
+def norm_pre(ids) -> list[str]:
+    """把 pi 随手写的 f012 / 12 归一成投影里的 f12。
+    两种 id 空间本就不同（sidecar 是 f001，投影是 f<节点号>），不归一会让
+    闸门误判「前置事实不存在」——闸门没错，是提案侧的 id 没对齐。"""
+    out = []
+    for raw in ids or []:
+        m = re.fullmatch(r"f?0*(\d+)", str(raw).strip(), re.I)
+        if m:
+            out.append("f" + m.group(1))
+    return out
+
+
 def facts_digest(state: dict, limit: int = 40) -> str:
     rows = []
     for f in state.get("graph", {}).get("facts", [])[:limit]:
@@ -201,7 +221,7 @@ def main() -> int:
                 try:
                     res = api("POST", "/api/sapper/intent", token, {
                         "task": args.task, "desc": p.get("desc", ""), "family": p.get("family", "recon"),
-                        "pre": p.get("pre", []), "hypothesis": p.get("hypothesis", ""),
+                        "pre": norm_pre(p.get("pre")), "hypothesis": p.get("hypothesis", ""),
                         "expected": p.get("expected", ""), "abandon_if": p.get("abandon_if", ""),
                         "gain": p.get("gain", 3), "origin": "pi",
                     })
