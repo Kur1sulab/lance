@@ -27,6 +27,7 @@ import (
 	"github.com/Kur1sulab/lance/orchestrator/internal/bench"
 	"github.com/Kur1sulab/lance/orchestrator/internal/brain"
 	"github.com/Kur1sulab/lance/orchestrator/internal/exec"
+	"github.com/Kur1sulab/lance/orchestrator/internal/fact"
 	"github.com/Kur1sulab/lance/orchestrator/internal/state"
 	"github.com/Kur1sulab/lance/orchestrator/internal/web"
 )
@@ -40,6 +41,9 @@ func usage() {
 用法：
   lance next  -f findings.json [-brain rules|llm] [-budget 8] [-out actions.json]
   lance exec  -a actions.json -litmus <litmus 路径> -findings <findings.json> [-out 目录]
+  lance facts [-state .lance] [-v]                     看事实账本（open/closed/blocked + 证据）
+  lance facts -state .lance -close <ID> -level L1|L2|L3 -evidence <ID,ID> -text <结论> [-confirm]
+  lance facts -state .lance -block <ID> -reason <原因> 明确放弃（缺账号/缺窗口）
   lance loop  -f findings.json -litmus <litmus 路径> [-brain rules|llm] [-rounds 4]
   lance prompt -f findings.json [-budget 8] [-check]   打印出站 prompt 供核查
   lance serve [-f findings.json] [-litmus <litmus 路径>] [-port 8877] [-open]
@@ -52,6 +56,8 @@ func usage() {
   · 每条动作的理由（why）都落进 lance-ledger.jsonl，可回放审计
   · 出站 prompt 过中性化词表（LANCE_LLM_SANITIZE=0 可关），本地账本保留原词
   · 没配 LANCE_LLM_BASE/MODEL 时自动回落纯规则 brain，断网也能用
+  · 结论必须过证据闸门：引用的事实得存在、证据要 sha256 可复核、等级不许高于证据
+  · 动作空间 23 条（19 新增六类 + 4 兼容），未接执行器的跑到会明确报错，不假装成功
 `, version)
 }
 
@@ -91,6 +97,8 @@ func main() {
 	switch os.Args[1] {
 	case "next":
 		cmdNext(ctx, os.Args[2:])
+	case "facts":
+		cmdFacts(os.Args[2:])
 	case "exec":
 		cmdExec(ctx, os.Args[2:])
 	case "loop":
@@ -265,6 +273,163 @@ func argBrief(a action.Action) string {
 	return brief
 }
 
+// ---------------------------------------------------------------- 事实账本
+
+// archiveEvidence 把动作的原始输出变成一条可复核证据。
+//
+// 短输出（<4KB）内联进事实本身，长输出落盘到 <state>/evidence/ 再记摘要。
+// 两种都算得出 sha256，所以「证据被改过」是可检测的，而不是靠信任。
+// 没有任何输出的动作（meta 类）返回 ok=false —— 不给它编一条空证据。
+func archiveEvidence(stateDir string, a action.Action, res exec.Result) (fact.Evidence, bool, error) {
+	raw := strings.TrimSpace(res.Raw)
+	if raw == "" {
+		return fact.Evidence{}, false, nil
+	}
+	level := fact.LevelL1 // 单次工具输出的默认强度就是「证明了某件事存在」
+	note := fmt.Sprintf("%s → %s", a.Kind, res.Verdict)
+	if res.Detail != "" {
+		note += "：" + clip(res.Detail, 120)
+	}
+	if len(raw) < 4096 {
+		return fact.Evidence{
+			Kind: "tool-output", Raw: raw, SHA256: fact.Sum([]byte(raw)),
+			Level: level, CapturedAt: time.Now(), Note: note,
+		}, true, nil
+	}
+	dir := filepath.Join(stateDir, "evidence")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fact.Evidence{}, false, err
+	}
+	name := fmt.Sprintf("%s-%s.txt",
+		strings.NewReplacer(":", "-", "/", "-").Replace(res.Signature),
+		time.Now().Format("20060102-150405.000"))
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(raw), 0o600); err != nil {
+		return fact.Evidence{}, false, err
+	}
+	sum, err := fact.SumFile(path)
+	if err != nil {
+		return fact.Evidence{}, false, err
+	}
+	return fact.Evidence{
+		Kind: "tool-output", Ref: path, SHA256: sum,
+		Level: level, CapturedAt: time.Now(), Note: note,
+	}, true, nil
+}
+
+func clip(s string, n int) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "\n", " ")
+	if r := []rune(s); len(r) > n {
+		return string(r[:n]) + "…"
+	}
+	return s
+}
+
+// recordFact 把一次执行登记成事实节点。未接入的动作记成 blocked，
+// 因为「没跑」和「跑了没结果」是两件事，混在一起会让覆盖表说谎。
+func recordFact(g *fact.Graph, stateDir string, round, idx int, a action.Action, res exec.Result) {
+	ev, ok, err := archiveEvidence(stateDir, a, res)
+	if err != nil {
+		fmt.Printf("     └ 证据落盘失败（本条不计入事实图）: %v\n", err)
+		return
+	}
+	id := fmt.Sprintf("R%d-%02d", round, idx)
+	f := fact.Fact{
+		ID: id, Target: a.Args["target"],
+		Claim:  fmt.Sprintf("%s → %s", a.Kind, clip(res.Detail, 160)),
+		Source: string(a.Kind) + ":" + res.Signature,
+	}
+	if ok {
+		f.Evidence = []fact.Evidence{ev}
+	}
+	if res.Verdict == exec.VerdictError && strings.Contains(res.Detail, "尚未接入") {
+		f.State = fact.StateBlocked
+		f.ClosedBy = "blocked: 执行器未接入"
+	} else {
+		f.State = fact.StateOpen
+	}
+	if err := g.Add(f); err != nil {
+		fmt.Printf("     └ 事实登记失败: %v\n", err)
+	}
+}
+
+func factsPath(stateDir string) string { return filepath.Join(stateDir, "facts.json") }
+
+// cmdFacts 是事实账本的命令行入口：看账本、过闸门闭合、明确放弃。
+//
+// 闭合走 Graph.Close，也就是**必须**过证据闸门 —— 命令行不提供绕过开关。
+// 这条是刻意的：只要留一个 --force，现场就一定会用它。
+func cmdFacts(argv []string) {
+	fs := flag.NewFlagSet("facts", flag.ExitOnError)
+	fState := fs.String("state", ".lance", "状态目录")
+	fV := fs.Bool("v", false, "列出每个节点的证据明细")
+	fClose := fs.String("close", "", "要闭合的事实 ID")
+	fLevel := fs.String("level", "", "结论等级 L1/L2/L3（闭合时必填）")
+	fEv := fs.String("evidence", "", "引用的事实 ID，逗号分隔")
+	fText := fs.String("text", "", "结论文本")
+	fConfirm := fs.Bool("confirm", false, "已有人工确认（L3 结论必需）")
+	fBlock := fs.String("block", "", "标记为 blocked 的事实 ID")
+	fReason := fs.String("reason", "", "blocked 的原因")
+	fs.Parse(argv)
+
+	g, err := fact.Load(factsPath(*fState))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	if *fClose != "" || *fBlock != "" {
+		switch {
+		case *fBlock != "":
+			if err := g.Block(*fBlock, *fReason); err != nil {
+				fmt.Fprintf(os.Stderr, "拒绝: %v\n", err)
+				os.Exit(1)
+			}
+			fmt.Printf("%s 已标记 blocked：%s\n", *fBlock, *fReason)
+		default:
+			ids := []string{}
+			for _, x := range strings.Split(*fEv, ",") {
+				if x = strings.TrimSpace(x); x != "" {
+					ids = append(ids, x)
+				}
+			}
+			c := fact.Conclusion{
+				Intent: *fClose, Closed: true, Level: fact.Level(*fLevel),
+				FactIDs: ids, Text: *fText, Confirmed: *fConfirm,
+			}
+			if err := g.Close(c); err != nil {
+				fmt.Fprintf(os.Stderr, "证据闸门拒绝: %v\n", err)
+				os.Exit(1)
+			}
+			fmt.Printf("%s 已闭合（%s）：%s\n", *fClose, *fLevel, *fText)
+		}
+		if err := g.Save(factsPath(*fState)); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+
+	open, closed, blocked := g.Stats()
+	fmt.Printf("事实账本 %s\n  共 %d 条：open %d / closed %d / blocked %d\n",
+		factsPath(*fState), g.Len(), open, closed, blocked)
+	for _, f := range g.Snapshot() {
+		fmt.Printf("  %-8s %-8s %-4s %s\n", f.ID, f.State, f.Level, clip(f.Claim, 90))
+		if *fV {
+			for _, e := range f.Evidence {
+				where := e.Ref
+				if where == "" {
+					where = "(内联 " + fmt.Sprint(len(e.Raw)) + "B)"
+				}
+				fmt.Printf("           · %s %s %s\n", e.Level, e.Kind, where)
+			}
+			if f.ClosedBy != "" {
+				fmt.Printf("           · 关闭依据：%s\n", clip(f.ClosedBy, 80))
+			}
+		}
+	}
+}
+
 func cmdExec(ctx context.Context, argv []string) {
 	fs := flag.NewFlagSet("exec", flag.ExitOnError)
 	fAct := fs.String("a", "", "actions.json 路径")
@@ -306,6 +471,12 @@ func cmdExec(ctx context.Context, argv []string) {
 	reg := buildRegistry(*fLitmus, *fFindings, *fOut, *fTpl, 45*time.Second)
 	reportCoverage(reg)
 
+	g, err := fact.Load(factsPath(*fState))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
 	fmt.Printf("执行 %d 个动作（脑=%s，第 %d 轮）\n\n", len(wrap.Actions), wrap.Brain, round)
 	bad := 0
 	for i, a := range wrap.Actions {
@@ -323,8 +494,16 @@ func cmdExec(ctx context.Context, argv []string) {
 			Signature: res.Signature, Why: a.Why,
 			Verdict: string(res.Verdict), Detail: res.Detail,
 		})
+		recordFact(g, *fState, round, i+1, a, res)
 	}
-	fmt.Printf("\n账本：%s\n", st.Path)
+	if err := g.Save(factsPath(*fState)); err != nil {
+		fmt.Fprintf(os.Stderr, "事实账本落盘失败: %v\n", err)
+	} else {
+		open, closed, blocked := g.Stats()
+		fmt.Printf("\n事实账本：%s（open %d / closed %d / blocked %d）\n",
+			factsPath(*fState), open, closed, blocked)
+	}
+	fmt.Printf("账本：%s\n", st.Path)
 	if bad > 0 {
 		fmt.Printf("其中 %d 个动作执行失败\n", bad)
 	}
