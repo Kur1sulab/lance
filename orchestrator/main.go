@@ -1,14 +1,16 @@
 // lance —— 安全验证的编排层。
 //
 // 它与 litmus2 的分工是硬边界：
-//   litmus2  = 确定性执行器（模板匹配、三态覆盖、证据链、replay），可交给客户
-//   lance = 决策器（下一步验证哪个），只产出 action JSON，从不直接接触目标
+//
+//	litmus2  = 确定性执行器（模板匹配、三态覆盖、证据链、replay），可交给客户
+//	lance = 决策器（下一步验证哪个），只产出 action JSON，从不直接接触目标
 //
 // 三个子命令可以单独用，也可以串成闭环：
-//   lance next  -f findings.json            只出计划，不执行
-//   lance exec  -a actions.json             只执行，不决策
-//   lance loop  -f findings.json -litmus X  决策-执行-记账，跑到收工
-//   lance prompt -f findings.json [-check]  打印出站 prompt，供人工核查
+//
+//	lance next  -f findings.json            只出计划，不执行
+//	lance exec  -a actions.json             只执行，不决策
+//	lance loop  -f findings.json -litmus X  决策-执行-记账，跑到收工
+//	lance prompt -f findings.json [-check]  打印出站 prompt，供人工核查
 package main
 
 import (
@@ -192,6 +194,44 @@ func cmdNext(ctx context.Context, argv []string) {
 	}
 }
 
+// buildRegistry 装配执行器路由表。
+//
+// 三件套：litmus（跑真实工具的 5 个动作）、meta（收工/提问/重规划）、
+// manual（只登记待人工复核）。动作表里其余条目目前没有执行器认领，
+// Registry 会明确报「未接入」，不会假装成功 —— 启动时把这份账本打出来，
+// 免得看到一条动作跑完以为是绿的。
+func buildRegistry(litmus, findings, out, templates string, timeout time.Duration) *exec.Registry {
+	rn := exec.Runner{
+		LitmusPath: litmus, Findings: findings, OutDir: out,
+		Timeout: timeout, Templates: templates,
+	}
+	reg, err := exec.NewRegistry(rn, exec.Meta{}, exec.Manual{})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "执行器注册失败: %v\n", err)
+		os.Exit(1)
+	}
+	return reg
+}
+
+// reportCoverage 打印「已接 / 未接」账本。未接的动作不是错误，
+// 是待办；但必须让人看见，不然下次还会以为它跑过了。
+func reportCoverage(reg *exec.Registry) {
+	have, total := reg.Coverage()
+	fmt.Printf("执行器：%v  已接动作 %d/%d\n", reg.Names(), have, total)
+	if un := reg.Uncovered(); len(un) > 0 {
+		names := make([]string, 0, len(un))
+		for _, k := range un {
+			names = append(names, string(k))
+		}
+		fmt.Printf("未接入（跑到会明确报错，不会假装成功）：%s\n", strings.Join(names, " "))
+	}
+}
+
+// isStop 收工判定。meta_stop 是正式名，stop 是兼容名，两个都算。
+func isStop(a action.Action) bool {
+	return a.Kind == action.KindStop || a.Kind == action.KindMetaStop
+}
+
 // argBrief 给命令行输出带一句「这个动作在打什么」。
 // 老动作有专门的展示口径，新动作统一按必填参数拼，避免每加一个动作都改一次。
 func argBrief(a action.Action) string {
@@ -263,14 +303,18 @@ func cmdExec(ctx context.Context, argv []string) {
 		os.Exit(1)
 	}
 	round := st.Round()
-	rn := exec.Runner{LitmusPath: *fLitmus, Findings: *fFindings, OutDir: *fOut, Timeout: 45 * time.Second, Templates: *fTpl}
+	reg := buildRegistry(*fLitmus, *fFindings, *fOut, *fTpl, 45*time.Second)
+	reportCoverage(reg)
 
 	fmt.Printf("执行 %d 个动作（脑=%s，第 %d 轮）\n\n", len(wrap.Actions), wrap.Brain, round)
 	bad := 0
 	for i, a := range wrap.Actions {
 		fmt.Printf("  %d) %-8s %-34s ... ", i+1, a.Kind, argBrief(a))
-		res := rn.Do(ctx, a)
+		res := reg.Do(ctx, a)
 		fmt.Printf("%s  (%.1fs)\n", res.Verdict, res.Duration.Seconds())
+		if res.Verdict == exec.VerdictError {
+			fmt.Printf("     └ %s\n", res.Detail)
+		}
 		if res.Verdict == exec.VerdictError {
 			bad++
 		}
@@ -320,17 +364,19 @@ func cmdLoop(ctx context.Context, argv []string) {
 		}
 		fmt.Printf("\n═══ 第 %d 轮（脑=%s）═══\n", r, label)
 		stopped := false
-		rn := exec.Runner{LitmusPath: *fLitmus, Findings: abs, Timeout: 45 * time.Second,
-			OutDir: filepath.Join(*fState, "runs"), Templates: *fTpl}
+		reg := buildRegistry(*fLitmus, abs, filepath.Join(*fState, "runs"), *fTpl, 45*time.Second)
 		for _, a := range acts {
-			if a.Kind == action.KindStop {
+			if isStop(a) {
 				fmt.Printf("  收工：%s\n", a.Why)
 				stopped = true
 				break
 			}
 			fmt.Printf("  %-8s %-34s ... ", a.Kind, argBrief(a))
-			res := rn.Do(ctx, a)
+			res := reg.Do(ctx, a)
 			fmt.Printf("%s\n", res.Verdict)
+			if res.Verdict == exec.VerdictError {
+				fmt.Printf("     └ %s\n", res.Detail)
+			}
 			st.Append(state.Record{
 				Round: r, Brain: label, Kind: string(a.Kind),
 				Signature: res.Signature, Why: a.Why,

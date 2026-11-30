@@ -58,9 +58,9 @@ const (
 	KindExploitFile Kind = "mutate_file" // 文件读写
 
 	// —— 后渗透：在已取得立足点之后
-	KindPostEnum    Kind = "post_enum"    // 内网/主机枚举
+	KindPostEnum    Kind = "post_enum"       // 内网/主机枚举
 	KindPostPrivesc Kind = "post_permission" // 权限变更
-	KindPostLateral Kind = "post_lateral" // 横向移动
+	KindPostLateral Kind = "post_lateral"    // 横向移动
 
 	// —— 元动作：不改目标，只改编排层自己
 	KindMetaThink Kind = "meta_think" // 重新规划
