@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -35,16 +36,102 @@ func (l LLM) Name() string { return "llm:" + l.Model }
 // userAgent 是出站请求的固定标识。网关的边缘策略会看它，见 chat() 里的注释。
 const userAgent = "lance-orchestrator/1.3"
 
-const schemaDoc = `你要输出的 JSON 形如：
-{"actions":[{"kind":"replay|run_tpl|stop","target":"<可选>","args":{...},"why":"<必填，一句话理由>","conf":0.0~1.0}]}
+// kindLabel 是每个动作给人看的一句中性描述。
+// 措辞必须过 sanitize 词表 —— schemaDoc 是每个 prompt 的固定前缀，
+// 写错一个词整轮决策就会 400，所以这里有专门的用例守着。
+var kindLabel = map[action.Kind]string{
+	action.KindReconDNS:    "子域枚举",
+	action.KindReconPort:   "端口探测",
+	action.KindReconFinger: "指纹识别",
+	action.KindReconCrawl:  "页面抓取与静态资源提取",
 
-动作白名单（不在其中的一律不许输出）：
-- replay  : args={"id":"<已有发现的 ID>"}          —— 复核一条已有发现
-- run_tpl : args={"target":"<host:port>","tpl":"<模板目录>"} —— 用模板检查新目标
-- stop    : 无参数                                  —— 收工
+	action.KindScanTemplate: "模板巡检",
+	action.KindScanFuzz:     "路径与参数枚举",
+	action.KindScanAuth:     "认证面探测",
 
+	action.KindVerifyReplay: "复核一条已有结论",
+	action.KindVerifyPOC:    "跑一次验证脚本",
+	action.KindVerifyManual: "转人工，编排层只登记",
+
+	action.KindExploitWeb:  "Web 侧状态变更（会改变目标）",
+	action.KindExploitCred: "认证信息复用（会改变目标）",
+	action.KindExploitFile: "文件读写（会改变目标）",
+
+	action.KindPostEnum:    "立足点内枚举（会改变目标）",
+	action.KindPostPrivesc: "权限变更（会改变目标）",
+	action.KindPostLateral: "横向移动（会改变目标）",
+
+	action.KindMetaThink: "重新规划",
+	action.KindMetaAsk:   "向人提问并暂停",
+	action.KindMetaStop:  "收工",
+
+	action.KindReplay: "复核一条已有发现（旧名，仍可用）",
+	action.KindRunTpl: "用模板检查新目标（旧名，仍可用）",
+	action.KindRerun:  "换强度重跑一轮（参数形态与 scan_* 不同）",
+	action.KindStop:   "收工（旧名，仍可用）",
+}
+
+// groupLabel 是 prompt 里的分组顺序与组名，顺序即建议的执行优先级。
+var groupLabel = []struct {
+	Group action.Group
+	Label string
+}{
+	{action.GroupRecon, "侦察（只读）"},
+	{action.GroupScan, "巡检（只读）"},
+	{action.GroupVerify, "复核（只读）"},
+	{action.GroupExploit, "变更（会改变目标）"},
+	{action.GroupPost, "立足点（会改变目标）"},
+	{action.GroupMeta, "元动作"},
+}
+
+// actionDoc 从 action.Spec 表渲染动作清单。
+// 渲染而不是手写：新增动作只改 action 包一处，prompt 自动跟上，不会漂移。
+func actionDoc() string {
+	var b strings.Builder
+	b.WriteString("动作白名单（不在其中的一律不许输出）：\n")
+	for _, g := range groupLabel {
+		b.WriteString("- [" + g.Label + "]\n")
+		for _, k := range action.KindsByGroup(g.Group) {
+			s, ok := action.SpecOf(k)
+			if !ok || s.AliasOf != "" {
+				continue // 别名折叠到表末统一说明，避免同一件事列两遍
+			}
+			args := "args={}（无参数）"
+			if len(s.Args) > 0 {
+				parts := make([]string, 0, len(s.Args))
+				for _, a := range s.Args {
+					parts = append(parts, `"`+a+`":"<值>"`)
+				}
+				args = "args={" + strings.Join(parts, ",") + "}"
+			}
+			fmt.Fprintf(&b, "  %-16s %s\n  %-16s %s\n", k, args, "", "→ "+kindLabel[k])
+		}
+	}
+	// 旧名折叠成一行：历史 findings 与 jsonl 里存的是旧名，模型复述时也可能
+	// 顺手写旧名，校验器两个都收，但清单里只出现一次。
+	alias := action.Aliases()
+	if len(alias) > 0 {
+		pairs := make([]string, 0, len(alias))
+		for from, to := range alias {
+			pairs = append(pairs, string(from)+"="+string(to))
+		}
+		sort.Strings(pairs)
+		b.WriteString("- [旧名兼容，意思同上，优先用新名]\n  ")
+		b.WriteString(strings.Join(pairs, "  "))
+		b.WriteString("\n")
+	}
+	return b.String()
+}
+
+func schemaDocText() string {
+	return `你要输出的 JSON 形如：
+{"actions":[{"kind":"<见下方白名单>","target":"<可选>","args":{...},"why":"<必填，一句话理由>","conf":0.0~1.0}]}
+
+` + actionDoc() + `
 禁止事项：不要输出命令、控制台语句、URL 路径、参数、任何执行细节。
-你只负责选路和排序，具体怎么执行由执行层决定。`
+你只负责选路和排序，具体怎么执行由执行层决定。
+标了「会改变目标」的动作，执行前会再向人要一次确认，所以别在一轮里堆满。`
+}
 
 func (l LLM) Decide(ctx context.Context, in Input) ([]action.Action, error) {
 	prompt := l.buildPrompt(in)
@@ -76,7 +163,7 @@ func (l LLM) buildPrompt(in Input) string {
 	var b strings.Builder
 	b.WriteString("你是一次授权内部安全评估的调度者。你的唯一职责是决定下一步做什么，")
 	b.WriteString("不是判断缺陷真假（那由执行层的匹配器负责，你看到的 severity 已经是结论）。\n\n")
-	b.WriteString(schemaDoc)
+	b.WriteString(schemaDocText())
 	b.WriteString("\n\n当前可用信息：\n")
 	b.WriteString(fmt.Sprintf("预算：本轮最多 %d 个动作\n", in.Budget))
 	b.WriteString("已有发现：\n")

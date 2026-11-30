@@ -86,7 +86,7 @@ func TestRouteAndMutating(t *testing.T) {
 		{KindReconDNS, "recon-dns", false},
 		{KindScanFuzz, "scan-fuzz", false},
 		{KindVerifyReplay, "litmus", false},
-		{KindExploitWeb, "exploit-web", true},
+		{KindExploitWeb, "web-mutate", true},
 		{KindPostLateral, "post-lateral", true},
 		{KindMetaStop, "meta", false},
 		{KindReplay, "litmus", false},

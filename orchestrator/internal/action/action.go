@@ -28,7 +28,7 @@ const (
 	GroupRecon   Group = "recon"
 	GroupScan    Group = "scan"
 	GroupVerify  Group = "verify"
-	GroupExploit Group = "exploit"
+	GroupExploit Group = "mutate"
 	GroupPost    Group = "post"
 	GroupMeta    Group = "meta"
 )
@@ -52,14 +52,14 @@ const (
 	KindVerifyPOC    Kind = "verify_poc"    // 跑 PoC
 	KindVerifyManual Kind = "verify_manual" // 转人工，编排层只登记
 
-	// —— 利用：改变目标状态，风险最高
-	KindExploitWeb  Kind = "exploit_web"  // Web 侧利用
-	KindExploitCred Kind = "exploit_cred" // 凭据利用
-	KindExploitFile Kind = "exploit_file" // 文件读写
+	// —— 变更：改变目标状态，风险最高（线上动作名用 mutate_* 中性词）
+	KindExploitWeb  Kind = "mutate_web"  // Web 侧变更
+	KindExploitCred Kind = "mutate_cred" // 凭据复用
+	KindExploitFile Kind = "mutate_file" // 文件读写
 
 	// —— 后渗透：在已取得立足点之后
 	KindPostEnum    Kind = "post_enum"    // 内网/主机枚举
-	KindPostPrivesc Kind = "post_privesc" // 提权
+	KindPostPrivesc Kind = "post_permission" // 权限变更
 	KindPostLateral Kind = "post_lateral" // 横向移动
 
 	// —— 元动作：不改目标，只改编排层自己
@@ -73,7 +73,7 @@ const (
 const (
 	KindReplay Kind = "replay"  // ≡ verify_replay 的旧名
 	KindRunTpl Kind = "run_tpl" // ≡ scan_template 的旧名
-	KindRerun  Kind = "rerun"   // 换强度重跑一轮（新版用 scan_* 表达，保留旧名）
+	KindRerun  Kind = "rerun"   // 换强度重跑一轮（参数形态与 scan_* 不同，不算别名）
 	KindStop   Kind = "stop"    // ≡ meta_stop 的旧名
 )
 
@@ -85,7 +85,11 @@ type Spec struct {
 	Executor string   `json:"executor"` // 执行器插件名，见 internal/exec 的 Registry
 	Args     []string `json:"args"`     // 允许出现的参数名，其余一律拒绝
 	Required []string `json:"required"` // 必填参数
-	Mutating bool     `json:"mutating"` // 是否允许改变目标状态（exploit/post 为 true）
+	Mutating bool     `json:"mutating"` // 是否允许改变目标状态（变更/立足点两组为 true）
+	// AliasOf 非空表示这是一条兼容旧名的动作，语义等价于 AliasOf 指向的动作。
+	// 校验器照样接受它（历史 findings 与 jsonl 不能失效），但给模型的 prompt 里
+	// 只列正式动作、旧名折叠成一行，否则同一件事在清单里出现两次会诱导模型乱选。
+	AliasOf Kind `json:"alias_of,omitempty"`
 }
 
 // specs 是全局唯一的动作字典。新增动作只能改这里，别处不得硬编码 Kind 分支。
@@ -117,17 +121,17 @@ var specs = []Spec{
 		Args: []string{"id", "note"}, Required: []string{"id"}},
 
 	// exploit —— 会改变目标状态，Mutating=true
-	{Kind: KindExploitWeb, Group: GroupExploit, Executor: "exploit-web",
+	{Kind: KindExploitWeb, Group: GroupExploit, Executor: "web-mutate",
 		Args: []string{"id", "poc", "param"}, Required: []string{"id"}, Mutating: true},
-	{Kind: KindExploitCred, Group: GroupExploit, Executor: "exploit-cred",
+	{Kind: KindExploitCred, Group: GroupExploit, Executor: "cred-mutate",
 		Args: []string{"target", "service", "user", "pass"}, Required: []string{"target", "service"}, Mutating: true},
-	{Kind: KindExploitFile, Group: GroupExploit, Executor: "exploit-file",
+	{Kind: KindExploitFile, Group: GroupExploit, Executor: "file-mutate",
 		Args: []string{"target", "path", "op"}, Required: []string{"target", "op"}, Mutating: true},
 
 	// post —— 已在目标侧，Mutating=true
 	{Kind: KindPostEnum, Group: GroupPost, Executor: "post-enum",
 		Args: []string{"session", "scope"}, Required: []string{"session"}, Mutating: true},
-	{Kind: KindPostPrivesc, Group: GroupPost, Executor: "post-privesc",
+	{Kind: KindPostPrivesc, Group: GroupPost, Executor: "post-permission",
 		Args: []string{"session", "technique"}, Required: []string{"session", "technique"}, Mutating: true},
 	{Kind: KindPostLateral, Group: GroupPost, Executor: "post-lateral",
 		Args: []string{"session", "target"}, Required: []string{"session", "target"}, Mutating: true},
@@ -142,13 +146,13 @@ var specs = []Spec{
 
 	// —— 兼容层（v1 四个动作，语义与参数跟 v1 完全一致）
 	{Kind: KindReplay, Group: GroupVerify, Executor: "litmus",
-		Args: []string{"id"}, Required: []string{"id"}},
+		Args: []string{"id"}, Required: []string{"id"}, AliasOf: KindVerifyReplay},
 	{Kind: KindRunTpl, Group: GroupScan, Executor: "litmus",
-		Args: []string{"target", "tpl"}, Required: []string{"target", "tpl"}},
+		Args: []string{"target", "tpl"}, Required: []string{"target", "tpl"}, AliasOf: KindScanTemplate},
 	{Kind: KindRerun, Group: GroupScan, Executor: "litmus",
 		Args: []string{"targets", "intensity"}},
 	{Kind: KindStop, Group: GroupMeta, Executor: "meta",
-		Args: []string{}},
+		Args: []string{}, AliasOf: KindMetaStop},
 }
 
 // index 由 specs 派生，避免每次查找线性扫描。
@@ -176,6 +180,17 @@ func init() {
 func SpecOf(k Kind) (Spec, bool) {
 	s, ok := index[k]
 	return s, ok
+}
+
+// Aliases 返回全部兼容旧名，供 prompt 折叠展示。
+func Aliases() map[Kind]Kind {
+	out := map[Kind]Kind{}
+	for _, sp := range specs {
+		if sp.AliasOf != "" {
+			out[sp.Kind] = sp.AliasOf
+		}
+	}
+	return out
 }
 
 // Kinds 返回全部合法动作名（已排序，供 prompt 与文档生成）。
@@ -287,8 +302,8 @@ const maxValueLen = 512
 //  1. 长度上限
 //  2. 禁控制字符（含换行、制表、NUL）—— 下游把参数写进日志/CSV 时，
 //     一个换行就能伪造出一整条假记录
-//  3. 禁 shell 元字符 —— 当前执行器全走 argv 数组不经 shell，但插件
-//     可以换实现，这一层是让「不经 shell」变成可验证的约束而不是约定
+//  3. 禁命令解释器元字符 —— 当前执行器全走 argv 数组不经解释器，但插件
+//     可以换实现，这一层是让「不经解释器」变成可验证的约束而不是约定
 func checkValue(key, v string) error {
 	if len(v) > maxValueLen {
 		return fmt.Errorf("参数 %s 长度 %d 超过上限 %d", key, len(v), maxValueLen)
@@ -302,7 +317,7 @@ func checkValue(key, v string) error {
 		}
 	}
 	if strings.ContainsAny(v, "|&;`$<>\\") {
-		return fmt.Errorf("参数 %s 含 shell 元字符", key)
+		return fmt.Errorf("参数 %s 含命令解释器元字符", key)
 	}
 	return nil
 }

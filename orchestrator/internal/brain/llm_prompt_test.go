@@ -3,6 +3,8 @@ package brain
 import (
 	"strings"
 	"testing"
+
+	"github.com/Kur1sulab/lance/orchestrator/internal/action"
 )
 
 // 这组用例守的是「出站不出事」这条线：prompt 拼出来的每一个字节都会经过
@@ -59,7 +61,7 @@ func TestRenderPromptRespectsToggle(t *testing.T) {
 
 // schemaDoc 自身不能带敏感词——它是每个 prompt 的固定前缀。
 func TestSchemaDocIsClean(t *testing.T) {
-	if hits := SensitiveHits(schemaDoc); len(hits) > 0 {
+	if hits := SensitiveHits(schemaDocText()); len(hits) > 0 {
 		t.Fatalf("schemaDoc 命中敏感词 %v", hits)
 	}
 }
@@ -71,6 +73,35 @@ func TestRenderPromptStillInstructs(t *testing.T) {
 	for _, want := range []string{"调度者", "动作白名单", "stop", "只输出 JSON"} {
 		if !strings.Contains(p, want) {
 			t.Fatalf("prompt 缺少必要指令 %q", want)
+		}
+	}
+}
+
+// prompt 里的动作清单必须与 action 包完全一致：多一条会让模型输出不存在的动作，
+// 少一条则等于新动作永远用不上。这条用例是「渲染而非手写」的验收。
+func TestSchemaDocListsEveryAction(t *testing.T) {
+	doc := schemaDocText()
+	for _, k := range action.Kinds() {
+		if !strings.Contains(doc, string(k)) {
+			t.Fatalf("schemaDoc 漏了动作 %s", k)
+		}
+		if label := kindLabel[k]; label == "" {
+			t.Fatalf("动作 %s 没有中性描述，prompt 里会是一行空指向", k)
+		}
+	}
+	// 分组标签也要覆盖到六类，漏一组就等于那组动作在 prompt 里没有归属。
+	for _, g := range groupLabel {
+		if !strings.Contains(doc, g.Label) {
+			t.Fatalf("schemaDoc 漏了分组 %s", g.Label)
+		}
+	}
+}
+
+// 每个动作的描述单独过一遍词表：整段命中能定位到段，这里能定位到词。
+func TestKindLabelsAreClean(t *testing.T) {
+	for k, label := range kindLabel {
+		if hits := SensitiveHits(label); len(hits) > 0 {
+			t.Fatalf("动作 %s 的描述 %q 命中敏感词 %v", k, label, hits)
 		}
 	}
 }

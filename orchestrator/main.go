@@ -192,9 +192,11 @@ func cmdNext(ctx context.Context, argv []string) {
 	}
 }
 
+// argBrief 给命令行输出带一句「这个动作在打什么」。
+// 老动作有专门的展示口径，新动作统一按必填参数拼，避免每加一个动作都改一次。
 func argBrief(a action.Action) string {
 	switch a.Kind {
-	case action.KindReplay:
+	case action.KindReplay, action.KindVerifyReplay:
 		return a.Args["id"]
 	case action.KindRunTpl:
 		return a.Args["target"] + " " + a.Args["tpl"]
@@ -208,7 +210,19 @@ func argBrief(a action.Action) string {
 		}
 		return ts + " @" + a.Args["intensity"]
 	}
-	return ""
+	s, ok := action.SpecOf(a.Kind)
+	if !ok {
+		return ""
+	}
+	parts := make([]string, 0, len(s.Required))
+	for _, k := range s.Required {
+		parts = append(parts, a.Args[k])
+	}
+	brief := strings.Join(parts, " ")
+	if len(brief) > 48 {
+		brief = brief[:48] + "…"
+	}
+	return brief
 }
 
 func cmdExec(ctx context.Context, argv []string) {
