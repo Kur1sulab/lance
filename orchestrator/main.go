@@ -97,6 +97,8 @@ func main() {
 	switch os.Args[1] {
 	case "next":
 		cmdNext(ctx, os.Args[2:])
+	case "decide":
+		cmdDecide(os.Args[2:])
 	case "facts":
 		cmdFacts(os.Args[2:])
 	case "exec":
@@ -645,4 +647,95 @@ func cmdBench(ctx context.Context, argv []string) {
 	}
 	fmt.Print(bench.Summary(rep))
 	fmt.Printf("产物：%s\n", path)
+}
+
+// cmdDecide 是「单一 Decision 契约」的入口：调用方把想宣称的结果写成 verdict.json，
+// 由事实闸门判定能不能这么宣称，产出唯一的 decision.json。
+// 拒绝时退出码 2，且账本保持原样（Finalize 两阶段：先全预检再落）。
+func cmdDecide(argv []string) {
+	fs := flag.NewFlagSet("decide", flag.ExitOnError)
+	fState := fs.String("state", ".lance", "状态目录")
+	fVerdict := fs.String("v", "", "verdict.json 路径（status/text/reason/assertions）")
+	fStatus := fs.String("status", "", "直接给状态：done|partial|blocked|aborted")
+	fText := fs.String("text", "", "结论正文")
+	fReason := fs.String("reason", "", "非 done 时说明卡在哪")
+	fOut := fs.String("out", "", "decision.json 输出路径（默认 <state>/decision.json）")
+	fs.Parse(argv)
+
+	g, err := fact.Load(factsPath(*fState))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读账本失败:", err)
+		os.Exit(1)
+	}
+
+	var v fact.Verdict
+	if *fVerdict != "" {
+		raw, err := os.ReadFile(*fVerdict)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "读 verdict 失败:", err)
+			os.Exit(1)
+		}
+		if err := json.Unmarshal(raw, &v); err != nil {
+			fmt.Fprintln(os.Stderr, "verdict.json 解析失败:", err)
+			os.Exit(2)
+		}
+	}
+	if *fStatus != "" {
+		v.Status = fact.Status(*fStatus)
+	}
+	if *fText != "" {
+		v.Text = *fText
+	}
+	if *fReason != "" {
+		v.Reason = *fReason
+	}
+	if v.Status == "" && v.Text == "" {
+		fs.Usage()
+		os.Exit(2)
+	}
+
+	d, err := g.Finalize(v)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "决策被拒: %v\n", err)
+		if len(d.MissingChecks) > 0 {
+			fmt.Fprintf(os.Stderr, "缺项: %v\n", d.MissingChecks)
+		}
+		fmt.Fprintln(os.Stderr, "账本未改动。")
+		os.Exit(2)
+	}
+
+	// 闭合成功才需要落账本；没闭合任何东西时也不必写盘。
+	if len(d.ClosedFacts) > 0 {
+		if err := g.Save(factsPath(*fState)); err != nil {
+			fmt.Fprintln(os.Stderr, "写账本失败:", err)
+			os.Exit(1)
+		}
+	}
+
+	outPath := *fOut
+	if outPath == "" {
+		outPath = filepath.Join(*fState, "decision.json")
+	}
+	if err := os.MkdirAll(filepath.Dir(outPath), 0o755); err != nil && filepath.Dir(outPath) != "." {
+		fmt.Fprintln(os.Stderr, "建目录失败:", err)
+		os.Exit(1)
+	}
+	body, _ := json.MarshalIndent(d, "", "  ")
+	body = append(body, '\n')
+	if err := os.WriteFile(outPath, body, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, "写 decision.json 失败:", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("决策：%s  证据已核：%v\n", d.Status, d.EvidenceVerified)
+	if len(d.ClosedFacts) > 0 {
+		fmt.Printf("本轮闭合：%v\n", d.ClosedFacts)
+	}
+	if len(d.MissingChecks) > 0 {
+		fmt.Printf("缺项：%v\n", d.MissingChecks)
+	}
+	if d.CompletionReason != "" {
+		fmt.Printf("理由：%s\n", d.CompletionReason)
+	}
+	fmt.Printf("已写入 %s\n", outPath)
 }
