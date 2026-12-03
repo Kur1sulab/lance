@@ -151,7 +151,7 @@ func (d *discardWriter) Header() http.Header {
 	return d.h
 }
 func (d *discardWriter) Write(b []byte) (int, error) { return len(b), nil }
-func (d *discardWriter) WriteHeader(int)            {}
+func (d *discardWriter) WriteHeader(int)             {}
 
 // POST /api/shells/{id}/op  body: {op: ping|exec|ls|read|write, cmd, path, content}
 func (s *Server) apiShellOp(w http.ResponseWriter, r *http.Request) {

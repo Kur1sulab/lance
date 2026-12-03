@@ -44,7 +44,7 @@ func TestWrapupPromptsLocalizedToChinese(t *testing.T) {
 		}
 	}
 
-// 工具名称是标识符，因此不应翻译，必须原样保留。
+	// 工具名称是标识符，因此不应翻译，必须原样保留。
 	// worker 系列(per-run·task-timeout)用 record_fact 记录结论，用 report_finding
 	// 写入漏洞，并在最后保留用一句纯文本作总结的指令。
 	mustContain := func(name, p string, subs ...string) {

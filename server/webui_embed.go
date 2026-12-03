@@ -27,7 +27,16 @@ func (s *Server) webuiHandler() http.Handler {
 		panic(err)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 缓存策略（踩过的坑：改了前端、重建了二进制，浏览器却还显示旧界面）：
+		//   · HTML / 路由入口 → no-store，永远回源，改完刷新就是新的
+		//   · _next/static/*   → 文件名带内容哈希，可以长缓存
 		p := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
+		switch {
+		case strings.HasPrefix(p, "_next/static/"):
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		case p == "" || strings.HasSuffix(p, ".html") || !strings.Contains(path.Base(p), "."):
+			w.Header().Set("Cache-Control", "no-store, must-revalidate")
+		}
 		if p == "" {
 			p = "index.html"
 		}

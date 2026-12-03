@@ -192,7 +192,8 @@
       "traffic": "Traffic",
       "workspace": "Workspace",
       "arsenal": "Arsenal",
-      "armor": "Armor"
+      "armor": "Armor",
+      "sapper": "Loop Console"
     }
   },
   "notFound": {
@@ -4011,6 +4012,150 @@
       "newChat": "New conversation",
       "newTask": "New task",
       "syncNow": "Sync now"
+    }
+  },
+  "sapper": {
+    "title": "Loop Console",
+    "desc": "Fact-graph control plane: the planner only proposes. Only directions whose preconditions exist enter the frontier. Three strikes ban a family; stalling restarts.",
+    "allTasks": "All tasks",
+    "mode": {
+      "off": "Off",
+      "shadow": "Shadow (record only)",
+      "gate": "Gate (enforce)"
+    },
+    "refresh": "Refresh",
+    "restart": "Restart generation",
+    "restartReason": "Manual restart from UI",
+    "export": "Export report",
+    "propose": "Propose",
+    "kpi": {
+      "health": "Health",
+      "steps": "Steps",
+      "novelty": "Novelty",
+      "facts": "Facts",
+      "frontier": "Frontier (ready/blocked)",
+      "frontierHint": "Admitted only when preconditions exist",
+      "strikes": "Stalled/Banned",
+      "restarts": "Restarts",
+      "falseClaim": "False claims",
+      "verifies": "verifications",
+      "coverage": "Coverage",
+      "commitment": "Commitment"
+    },
+    "graph": {
+      "title": "Fact graph",
+      "hint": "Facts on the left, intents on the right. Blue = derived from fact, orange = yields fact. Drag to rearrange.",
+      "tabFacts": "Fact graph (control plane)",
+      "tabNative": "Asset graph (native)",
+      "nativeHint": "Native: goal / intent / fact / finding + asset anchors"
+    },
+    "frontier": {
+      "title": "Frontier",
+      "ready": "ready",
+      "blocked": "blocked",
+      "empty": "Frontier is empty — no direction has all preconditions met",
+      "pre": "pre",
+      "gain": "gain/cost",
+      "noPre": "none",
+      "strikes": "strikes",
+      "hypothesis": "hypothesis"
+    },
+    "guard": {
+      "title": "Guard",
+      "hint": "Three strikes ban the family; repeated stalls trigger a restart.",
+      "bans": "Banned families",
+      "noBans": "none",
+      "stalled": "Stalled intents",
+      "restarts": "Generations",
+      "stallStreak": "Stall streak",
+      "empty": "No stalled intents"
+    },
+    "families": {
+      "title": "Per-family results",
+      "banned": "banned",
+      "active": "active"
+    },
+    "denied": {
+      "title": "Gate denials",
+      "hint": "Every proposal the control plane rejected — the clearest evidence that the legacy logic was demoted.",
+      "empty": "No denied proposals yet"
+    },
+    "converge": {
+      "title": "Convergence",
+      "done": "Converged",
+      "running": "Running",
+      "budget": "Budget",
+      "covered": "Covered classes",
+      "untested": "Untested (never report as absent)"
+    },
+    "proposal": {
+      "title": "Submit a proposal",
+      "desc": "A proposal is just a proposal — missing preconditions or a missing commitment triple get rejected by the gate.",
+      "description": "Description",
+      "descPlaceholder": "e.g. JWT alg confusion bypass on /api/v1/login",
+      "family": "Family",
+      "pre": "Preconditions (pick or comma-separated)",
+      "gain": "Gain",
+      "hypothesis": "Hypothesis",
+      "expected": "Expected observation",
+      "abandon": "Abandon if",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "needDesc": "Describe what this proposal should do",
+      "accepted": "Admitted {id}"
+    },
+    "toast": {
+      "restarted": "Restarted to generation {epoch}",
+      "exported": "Report downloaded",
+      "modeChanged": "Mode switched to {mode}",
+      "failed": "Failed: {msg}"
+    },
+    "empty": {
+      "families": "No intents yet"
+    },
+    "target": {
+      "title": "Pick a target",
+      "desc": "Set the target first; once submitted the backend starts running and the fact graph only appears on the run page.",
+      "new": "New target",
+      "newHint": "One target = one engagement. When the step budget runs out we stop — never report untested as absent.",
+      "target": "Target",
+      "targetPlaceholder": "e.g. https://10.10.20.15:8080 · 10.10.20.0/24 · app.demo.local",
+      "name": "Name (optional)",
+      "namePlaceholder": "Defaults to the target itself",
+      "kind": "Type",
+      "budget": "Step budget",
+      "note": "Extra requirements (optional)",
+      "notePlaceholder": "e.g. read-only verification, no destructive actions; focus on auth and upload",
+      "start": "Start",
+      "started": "Started — opening the run view",
+      "consent": "Submitting means the target is authorized; the platform records facts and evidence only, no destructive actions.",
+      "needTarget": "Enter a target first",
+      "list": "Engagements",
+      "empty": "No engagements yet — fill in a target on the left to start the first one",
+      "open": "Open fact graph",
+      "intents": "intents",
+      "stateRunning": "Running",
+      "statePaused": "Paused",
+      "stateConverged": "Converged",
+      "kindOption": {
+        "web": "Web app",
+        "intranet": "Intranet range",
+        "host": "Single host",
+        "other": "Other"
+      },
+      "flow1": "Pick a target",
+      "flow1d": "Set target and budget, create the task; the backend starts and the control plane admits intents against the fact graph.",
+      "flow2": "Fact graph (running)",
+      "flow2d": "Watch facts and intents grow, which proposals the gate rejects, and whether the guard bans a family or restarts.",
+      "flow3": "Convergence & report",
+      "flow3d": "Converged only when the frontier drains and coverage is met; untested items are listed separately, export Markdown."
+    },
+    "run": {
+      "back": "Targets",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pausedToast": "Task paused",
+      "resumed": "Task resumed"
     }
   }
 }

@@ -24,6 +24,11 @@ func TestLogMessagesAreEnglish(t *testing.T) {
 			return err
 		}
 		if d.IsDir() {
+			// These fixtures are the evaluation samples, not Lance logs. Recomputing
+			// freeze.lock just to translate them would bypass the integrity check.
+			if path == filepath.Join(root, "eval", "fixtures") {
+				return filepath.SkipDir
+			}
 			if skip[d.Name()] {
 				return filepath.SkipDir
 			}

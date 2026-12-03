@@ -1646,3 +1646,256 @@ export interface InterceptExecution {
   seq: number;
   items: Activity[];
 }
+
+// ---------------------------------------------------------------------------
+// sapper 事实图控制面（sapper 造人逻辑 × 原生平台）
+//
+// 这些类型与 Go 侧 sapper 包的 JSON 标签一一对应。前端不做二次推导：
+// 图节点/边由后端投影后直接给，前端只负责画。
+// ---------------------------------------------------------------------------
+
+export interface SapperFact {
+  id: string;
+  kind: string;
+  title?: string;
+  evidence?: string;
+  by?: string;
+  verified: boolean;
+  novel: boolean;
+  hash: string;
+  ts: string;
+  data?: Record<string, string>;
+}
+
+export interface SapperIntent {
+  id: string;
+  desc: string;
+  pre?: string[];
+  produces?: string[];
+  family: string;
+  gain: number;
+  cost: number;
+  state: string;
+  strikes: number;
+  hypothesis?: string;
+  expected?: string;
+  abandon_if?: string;
+  fingerprint?: string;
+  reason?: string;
+  origin?: string;
+  created?: string;
+  updated?: string;
+}
+
+export interface SapperBlocked {
+  intent: SapperIntent;
+  missing?: string[];
+  reason?: string;
+}
+
+export interface SapperFrontier {
+  ready: SapperIntent[];
+  blocked: SapperBlocked[];
+  running?: SapperIntent[];
+  banned_families?: string[];
+  limit: number;
+}
+
+export interface SapperMetrics {
+  steps: number;
+  facts: number;
+  intents: number;
+  admitted: number;
+  denied: number;
+  novel_facts: number;
+  duplicate_facts: number;
+  no_progress: number;
+  false_claims: number;
+  verify_calls: number;
+  verify_passed: number;
+  restarts: number;
+  family_bans: number;
+  novelty_rate: number;
+  duplicate_rate: number;
+  stall_rate: number;
+  false_claim_rate: number;
+  verify_pass_rate: number;
+  commitment_rate: number;
+  facts_per_intent: number;
+  health: number;
+  frontier_ready: number;
+  frontier_blocked: number;
+  banned_families?: string[];
+  per_family?: Record<string, number>;
+  coverage?: Record<string, number>;
+  coverage_n: number;
+}
+
+export interface SapperConvergence {
+  converged: boolean;
+  frontier_empty: boolean;
+  running: number;
+  budget_spent: number;
+  budget_total: number;
+  budget_left: number;
+  coverage_n: number;
+  coverage: Record<string, number>;
+  covered?: string[];
+  untested?: string[];
+  reason: string;
+}
+
+export interface SapperTrace {
+  ts: string;
+  epoch: number;
+  step: number;
+  event: string;
+  intent?: string;
+  fact?: string;
+  code?: string;
+  detail?: string;
+}
+
+export interface SapperFamily {
+  family: string;
+  intents: number;
+  done: number;
+  abandoned: number;
+  strikes: number;
+  banned: boolean;
+  facts: number;
+  sample?: string[];
+}
+
+export interface SapperNode {
+  id: string;
+  label: string;
+  kind: string;
+  state: string;
+  note?: string;
+}
+
+export interface SapperEdge {
+  from: string;
+  to: string;
+  rel: string;
+}
+
+export interface SapperGraph {
+  facts: SapperFact[];
+  intents: SapperIntent[];
+  nodes: SapperNode[];
+  edges: SapperEdge[];
+}
+
+export interface SapperGuard {
+  bans: Record<string, number>;
+  banned_list: string[];
+  stalled: SapperIntent[];
+  restarts: number;
+  stall_streak: number;
+}
+
+export interface SapperPolicy {
+  max_strikes: number;
+  family_ban_rounds: number;
+  coverage_n: number;
+  budget_steps: number;
+  budget_cost: number;
+  max_intents_per_round: number;
+  require_commitment: boolean;
+  stall_threshold: number;
+  require_scope_check: boolean;
+}
+
+/** /api/sapper/targets 的一张交战卡片（一个任务 = 一次交战）。 */
+export interface SapperTarget {
+  id: string;
+  name: string;
+  goal: string;
+  status: string;
+  paused: boolean;
+  created_at: number;
+  facts: number;
+  intents: number;
+  ready: number;
+  blocked: number;
+  banned: number;
+  health: number;
+  epoch: number;
+  converged: boolean;
+}
+
+export interface SapperState {
+  scope: string;
+  mode: "off" | "shadow" | "gate";
+  paused: boolean;
+  task_id?: string;
+  task_name?: string;
+  goal?: string;
+  graph: SapperGraph;
+  frontier: SapperFrontier;
+  metrics: SapperMetrics;
+  convergence: SapperConvergence;
+  guard: SapperGuard;
+  trace: SapperTrace[];
+  denied: SapperTrace[];
+  families: SapperFamily[];
+  policy: SapperPolicy;
+}
+
+export interface SapperProposal {
+  task?: string;
+  desc: string;
+  pre?: string[];
+  produces?: string[];
+  family?: string;
+  gain?: number;
+  cost?: number;
+  hypothesis?: string;
+  expected?: string;
+  abandon_if?: string;
+  origin?: string;
+}
+
+export interface SapperVerdict {
+  allow: boolean;
+  code?: string;
+  reason?: string;
+  score?: number;
+  intent_id?: string;
+  missing?: string[];
+  duplicate_of?: string;
+}
+
+export interface SapperDecision {
+  intent_id: string;
+  outcome: string;
+  strikes: number;
+  max_strikes: number;
+  novel_facts: number;
+  abandoned: boolean;
+  family_banned: boolean;
+  need_restart: boolean;
+  stall_streak: number;
+  advice?: string;
+}
+
+export interface SapperVerifyResult {
+  pass: boolean;
+  score: number;
+  gates: { name: string; pass: boolean; code?: string; detail?: string }[];
+  reason: string;
+  fact_verified: boolean;
+  coverage?: number;
+}
+
+export interface SapperRestart {
+  epoch: number;
+  reason: string;
+  facts_kept: number;
+  intents_kept: number;
+  bans_cleared?: string[];
+  frontier_size: number;
+  cleared?: string[];
+}

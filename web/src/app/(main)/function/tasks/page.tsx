@@ -49,7 +49,6 @@ import { toast } from "sonner";
 
 import { AssetInterceptRulesEditor } from "@/components/asset-intercept-rules-editor";
 import { StateBoundary } from "@/components/data/state-boundary";
-import { TaskDrawer } from "@/components/domain/task-drawer";
 import { PageShell } from "@/components/shell/page-shell";
 import { Toolbar } from "@/components/shell/toolbar";
 import { StatusBadge } from "@/components/status-badge";
@@ -125,7 +124,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useDetailParam } from "@/hooks/use-detail-param";
 import { usePermissionDenied } from "@/hooks/use-permission-denied";
 import { ApiError, api } from "@/lib/api";
 import { errorCodeOf, errorMessageOf } from "@/lib/api-error";
@@ -315,7 +313,6 @@ function compareTasks(left: Task, right: Task, field: TaskSortField, direction: 
 function TasksPageInner() {
   const t = useTranslations("tasksPage");
   // 详情抽屉：?id= 与 URL 双向同步（设计文档 §四）
-  const detail = useDetailParam();
   const ts = useTranslations("status");
   const tn = useTranslations("nav");
   const tp = useTranslations("pageStates");
@@ -325,6 +322,13 @@ function TasksPageInner() {
   const lastError = React.useRef<unknown>(null);
   const loadedRef = React.useRef(false);
   const router = useRouter();
+  // 原版交互：点任务直接进整页详情（此前是右侧抽屉预览，已按哥哥要求还原）
+  const openTaskPage = React.useCallback(
+    (id: string) => {
+      router.push(`/function/tasks/detail?id=${encodeURIComponent(id)}`);
+    },
+    [router],
+  );
   const [activeTab, setActiveTab] = React.useState("current");
   const [tasks, setTasks] = React.useState<Task[]>([]);
   const [loaded, setLoaded] = React.useState(false);
@@ -1103,7 +1107,7 @@ function TasksPageInner() {
                             onArchive={queueTaskArchive}
                             selected={selectedIds.has(task.id)}
                             onSelectedChange={toggleSelected}
-                            onOpenDetail={detail.openDetail}
+                            onOpenDetail={openTaskPage}
                           />
                         ))}
                       </TableBody>
@@ -1128,8 +1132,6 @@ function TasksPageInner() {
           </StateBoundary>
         </div>
       </PageShell>
-      {/* 右侧详情抽屉：URL 带 ?id= 就打开，刷新还原、链接可分享、后退即关 */}
-      <TaskDrawer id={detail.id} open={detail.open} onClose={detail.closeDetail} />
     </Tabs>
   );
 }

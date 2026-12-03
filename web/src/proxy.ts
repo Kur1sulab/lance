@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { LANDING_PATH } from "@/navigation/landing";
+
 const AUTH_PAGES = ["/login", "/setup"];
 
 export function proxy(request: NextRequest) {
@@ -18,7 +20,7 @@ export function proxy(request: NextRequest) {
 
   // 已登录时访问登录/初始化页 → 跳转主界面
   if (token && isAuthPage) {
-    return NextResponse.redirect(new URL("/function/tasks", request.url));
+    return NextResponse.redirect(new URL(LANDING_PATH, request.url));
   }
 
   return NextResponse.next();

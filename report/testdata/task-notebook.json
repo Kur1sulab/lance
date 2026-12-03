@@ -1,0 +1,5 @@
+[
+  {"id": 18, "kind": "finding", "payload": {"name": "RAW-NAME-CANARY", "summary": "RAW-SUMMARY-CANARY", "verification_status": "verified", "evidence": {"poc": "RAW-CONTENT-CANARY"}}},
+  {"id": 19, "kind": "finding", "payload": ["legacy record without an object shape"]},
+  {"id": 17, "kind": "finding", "state": "confirmed", "payload": {"severity": "high", "evidence": {"poc": " "}}}
+]

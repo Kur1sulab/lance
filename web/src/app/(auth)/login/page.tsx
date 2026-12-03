@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
+import { LANDING_PATH } from "@/navigation/landing";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,7 +50,7 @@ export default function LoginPage() {
       // localStorage 可能仍有凭据但 cookie 已丢失。先同步，再发起全新请求，
       // 避免服务端守卫或路由缓存把跳转送回仍处于 checking 状态的登录页。
       auth.setToken(token);
-      window.location.replace("/function/tasks");
+      window.location.replace(LANDING_PATH);
       return;
     }
     api
@@ -72,7 +73,7 @@ export default function LoginPage() {
     try {
       const { token } = await api.login("Lance", password);
       auth.setToken(token);
-      window.location.replace("/function/tasks");
+      window.location.replace(LANDING_PATH);
     } catch {
       setError(t("login.errorCredential"));
     } finally {
@@ -93,7 +94,7 @@ export default function LoginPage() {
       {/* Left panel */}
       <div className="relative hidden flex-col items-center justify-center bg-neutral-950 p-12 text-center lg:flex lg:w-1/3">
         <div className="absolute inset-x-0 top-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
-          <span>LANCE // SYSTEM</span><span>UNIT-01</span>
+          <span>LANCE // 系统</span><span>单元 01</span>
         </div>
         <div className="relative flex items-center justify-center">
           <div className="absolute size-80 rounded-full border border-white/10" />
@@ -103,7 +104,7 @@ export default function LoginPage() {
           <img src="/logo.png" alt="Lance" width={160} height={160} className="relative brightness-0 invert" />
         </div>
         <div className="absolute inset-x-0 bottom-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
-          <span>AUTONOMOUS PENTEST CONSOLE</span><span>v2.0.0</span>
+          <span>自主渗透测试控制台</span><span>v2.0.0</span>
         </div>
       </div>
 

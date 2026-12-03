@@ -3,6 +3,51 @@
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)：修 bug 走 patch，加能力走 minor，
 数据库结构或 API 契约不兼容才走 major。
 
+## v2.5.0 — 2026-12-03
+
+### 新增/重构 · 事实图 → Decision → 执行者的单一链路
+
+- **sapper 控制面接进 ARTEX**：事实图 + 证据闸门，结论必须带可复核证据；
+  原 planner 降级为提案方。
+- **pi 内核装进进程**，取代原生 planner/worker；执行者改为 sapper-v2 式军团
+  （同侪自组织、按需生成 worker，人数不写死，删除固定角色）。
+- **动作空间 4 → 23**：19 条新增（六类）+ 4 条兼容，参数值加字符闸门；
+  `schemaDoc` 改为从动作表渲染，旧名折叠成一行。
+- **Executor 接口 + Registry 路由表**：未接入的动作明确报错，不再静默。
+- **单一 Decision 契约**：证据已核只由闸门说了算。
+- **任务快照 + workbench 契约层 + dashboard 收敛**。
+- 界面：恢复原生全量菜单、彻底去旧品牌痕迹、英文改中文；侧栏隐藏「循环控制台」。
+
+### 修复
+- 内嵌前端缓存策略：HTML `no-store`、`_next/static` immutable。
+- legion：执行者环境隔离 + 越界纪律；同侪意图落成平台节点后，任务详情「会话」恢复实时可见。
+- bridge：前置 id 归一（f012→f12）+ 平台重启自动重试。
+- 任务列表恢复原版交互（点任务直接进整页详情）。
+
+## v2.4.0 — 2026-11-24
+
+### 新增 · 事实图控制面（sapper 造人逻辑 × 原生平台）
+
+把腾讯黑客松自主渗透 agent sapper 的「造人逻辑」接进平台：**事实是唯一授权来源，
+意图只能从已确认事实出发，执行者只写事实，指挥官只看前沿。** 原生平台 原有 planner
+降级为提案方，独立编排层 `orchestrator` 下场（保留复验能力，不再常驻）。
+
+- `sapper/`：fact-intent DAG、闸门（前置事实/承诺三件套/去重/族禁用/预算）、守卫
+  （三振出局、族禁用、停滞检测）、验证阶梯四关（artifact/reproduce/independent/scope）、
+  指标（novelty/dup/stall/false-claim/commitment/health）、重启原语、N=4 收敛判据、
+  Markdown 报告（含「未测」小节）
+- 三档模式 `LANCE_SAPPER_MODE=off|shadow|gate`（默认 shadow：只记账不拦，先在 UI 观察误杀）
+- `agent/`：`add_intent` 接入准入钩子；工具 schema 新增 family/pre/hypothesis/expected/abandon_if；
+  planner 提示词补「事实图纪律」与承诺三件套要求
+- `server/`：`/api/sapper/{state,metrics,fact,intent,observe,verify,restart,export,mode}`；
+  读方向把 原生平台 探索图投影成事实图（纯读不写库），写方向落 `data/sapper/<scope>.json`
+- CLI：`lance sapper init|fact|intent|status|frontier|observe|verify|metrics|restart|converge|export|demo`
+- UI：`/sapper` 循环控制台（KPI、事实图、守卫、前沿、拒绝流水、收敛判定、提案对话框），四语 i18n
+- 文档：`docs/SAPPER-FUSION.md`
+
+实测（本机 PG17@5433，任务 #1）：12 项单测全绿；投影 6 节点 5 边 → 4 facts + 4 intents；
+三振后族 `auth` 禁用、同族提案被拒 `family_banned`；四关验证通过并计入覆盖；自证被拦截。
+
 ## v2.3.0 — 2026-11-23
 
 ### 新增 · 私有冻结真实漏洞评测层（总纲 6.1）

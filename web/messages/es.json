@@ -192,7 +192,8 @@
       "traffic": "Tráfico",
       "workspace": "Espacio de trabajo",
       "arsenal": "Arsenal",
-      "armor": "Armadura"
+      "armor": "Armadura",
+      "sapper": "Consola de bucle"
     }
   },
   "notFound": {
@@ -4011,6 +4012,150 @@
       "newChat": "Nueva conversación",
       "newTask": "Nueva tarea",
       "syncNow": "Sincronizar ahora"
+    }
+  },
+  "sapper": {
+    "title": "Consola de bucle",
+    "desc": "Plano de control del grafo de hechos: el planner solo propone; solo las direcciones con precondiciones entran en la frontera. Tres fallos bloquean la familia; el estancamiento reinicia.",
+    "allTasks": "Todas las tareas",
+    "mode": {
+      "off": "Apagado",
+      "shadow": "Sombra (solo registro)",
+      "gate": "Puerta (bloqueo)"
+    },
+    "refresh": "Actualizar",
+    "restart": "Reiniciar generación",
+    "restartReason": "Reinicio manual desde la UI",
+    "export": "Exportar informe",
+    "propose": "Proponer",
+    "kpi": {
+      "health": "Salud",
+      "steps": "Pasos",
+      "novelty": "Novedad",
+      "facts": "Hechos",
+      "frontier": "Frontera (listos/bloqueados)",
+      "frontierHint": "Solo entran con precondiciones",
+      "strikes": "Estancados/Bloqueados",
+      "restarts": "Reinicios",
+      "falseClaim": "Falsos positivos",
+      "verifies": "verificaciones",
+      "coverage": "Cobertura",
+      "commitment": "Compromiso"
+    },
+    "graph": {
+      "title": "Grafo de hechos",
+      "hint": "Hechos a la izquierda, intenciones a la derecha. Azul = derivado de hecho, naranja = produce hecho.",
+      "tabFacts": "Grafo de hechos",
+      "tabNative": "Grafo de activos (nativo)",
+      "nativeHint": "Original: objetivo / intención / hecho / hallazgo + anclas de activos"
+    },
+    "frontier": {
+      "title": "Frontera",
+      "ready": "listos",
+      "blocked": "bloqueados",
+      "empty": "La frontera está vacía — ninguna dirección cumple sus precondiciones",
+      "pre": "pre",
+      "gain": "ganancia/coste",
+      "noPre": "ninguna",
+      "strikes": "fallos",
+      "hypothesis": "hipótesis"
+    },
+    "guard": {
+      "title": "Guardián",
+      "hint": "Tres fallos bloquean la familia; el estancamiento provoca un reinicio.",
+      "bans": "Familias bloqueadas",
+      "noBans": "ninguna",
+      "stalled": "Intenciones estancadas",
+      "restarts": "Generaciones",
+      "stallStreak": "Racha de estancamiento",
+      "empty": "Sin intenciones estancadas"
+    },
+    "families": {
+      "title": "Resultado por familia",
+      "banned": "bloqueada",
+      "active": "activa"
+    },
+    "denied": {
+      "title": "Rechazos de la puerta",
+      "hint": "Cada propuesta rechazada por el plano de control — la prueba más clara de que la lógica antigua quedó subordinada.",
+      "empty": "Aún no hay propuestas rechazadas"
+    },
+    "converge": {
+      "title": "Convergencia",
+      "done": "Convergido",
+      "running": "En curso",
+      "budget": "Presupuesto",
+      "covered": "Clases cubiertas",
+      "untested": "Sin probar (nunca reportar como ausente)"
+    },
+    "proposal": {
+      "title": "Enviar una propuesta",
+      "desc": "Una propuesta es solo una propuesta — sin precondiciones o sin el triple compromiso la puerta la rechaza.",
+      "description": "Descripción",
+      "descPlaceholder": "p. ej. bypass de JWT alg en /api/v1/login",
+      "family": "Familia",
+      "pre": "Precondiciones (selecciona o separa con comas)",
+      "gain": "Ganancia",
+      "hypothesis": "Hipótesis",
+      "expected": "Observación esperada",
+      "abandon": "Abandonar si",
+      "submit": "Enviar",
+      "cancel": "Cancelar",
+      "needDesc": "Describe qué debe hacer la propuesta",
+      "accepted": "Admitida {id}"
+    },
+    "toast": {
+      "restarted": "Reiniciado a la generación {epoch}",
+      "exported": "Informe descargado",
+      "modeChanged": "Modo cambiado a {mode}",
+      "failed": "Error: {msg}"
+    },
+    "empty": {
+      "families": "Sin intenciones todavía"
+    },
+    "target": {
+      "title": "Elegir objetivo",
+      "desc": "Primero el objetivo; al enviarlo el backend empieza a trabajar y el grafo de hechos solo aparece en la vista de ejecución.",
+      "new": "Nuevo objetivo",
+      "newHint": "Un objetivo = una operación. Al agotar el presupuesto de pasos paramos: nunca se informa lo no probado como inexistente.",
+      "target": "Objetivo",
+      "targetPlaceholder": "p. ej. https://10.10.20.15:8080 · 10.10.20.0/24 · app.demo.local",
+      "name": "Nombre (opcional)",
+      "namePlaceholder": "Por defecto, el propio objetivo",
+      "kind": "Tipo",
+      "budget": "Presupuesto de pasos",
+      "note": "Requisitos extra (opcional)",
+      "notePlaceholder": "p. ej. verificación de solo lectura, sin acciones destructivas",
+      "start": "Iniciar",
+      "started": "Iniciado — abriendo la vista de ejecución",
+      "consent": "Enviar implica que el objetivo está autorizado; la plataforma solo registra hechos y evidencias.",
+      "needTarget": "Introduce un objetivo",
+      "list": "Operaciones",
+      "empty": "Aún no hay operaciones — rellena un objetivo a la izquierda",
+      "open": "Abrir grafo",
+      "intents": "intenciones",
+      "stateRunning": "En curso",
+      "statePaused": "En pausa",
+      "stateConverged": "Convergido",
+      "kindOption": {
+        "web": "Aplicación web",
+        "intranet": "Rango interno",
+        "host": "Host único",
+        "other": "Otro"
+      },
+      "flow1": "Elegir objetivo",
+      "flow1d": "Define objetivo y presupuesto, crea la tarea; el backend arranca y el plano de control admite intenciones contra el grafo.",
+      "flow2": "Grafo de hechos (en curso)",
+      "flow2d": "Observa cómo crecen hechos e intenciones, qué propuestas rechaza la puerta y si el guardián bloquea o reinicia.",
+      "flow3": "Convergencia e informe",
+      "flow3d": "Solo converge con la frontera vacía y cobertura cumplida; lo no probado se lista aparte y se exporta en Markdown."
+    },
+    "run": {
+      "back": "Objetivos",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "pausedToast": "Tarea pausada",
+      "resumed": "Tarea reanudada"
     }
   }
 }

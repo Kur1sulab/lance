@@ -53,7 +53,7 @@ func (s *Server) getVerificationMetrics(w http.ResponseWriter, r *http.Request) 
 		"methods": []string{
 			db.VerifyMethodReplay, db.VerifyMethodManualReplay, db.VerifyMethodTargetResponse,
 		},
-		"ground_truth_only": true,
+		"ground_truth_only":       true,
 		"rejects_llm_self_report": true,
 	})
 }
@@ -238,8 +238,8 @@ func rejectUnverifiedExport(w http.ResponseWriter, verified []*db.DBFinding, blo
 		})
 	}
 	writeJSON(w, http.StatusConflict, exportVerificationBlock{
-		Error:  "报告导出被验证闸门拦截",
-		Reason: "只有 verification_status='verified' 的发现允许进报告；判定必须来自环境 ground-truth（重放实测 / 独立复现 / 目标真实响应），不接受 LLM 或 Agent 自报",
+		Error:   "报告导出被验证闸门拦截",
+		Reason:  "只有 verification_status='verified' 的发现允许进报告；判定必须来自环境 ground-truth（重放实测 / 独立复现 / 目标真实响应），不接受 LLM 或 Agent 自报",
 		Blocked: brief, Verified: len(verified),
 		Hint: "对每条发现调 POST /api/exploration/findings/{id}/verification 标记 verified/refuted，" +
 			"或用 POST /api/exploration/findings/{id}/replay 先做一次真实重放拿到环境事实；" +

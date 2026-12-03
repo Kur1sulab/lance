@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	actool "github.com/Kur1sulab/norma/tool"
 	"github.com/Kur1sulab/lance/agent"
 	"github.com/Kur1sulab/lance/db"
+	actool "github.com/Kur1sulab/norma/tool"
 )
 
 // hasSkillTool reports whether the packed tool set contains the Skill meta-tool.

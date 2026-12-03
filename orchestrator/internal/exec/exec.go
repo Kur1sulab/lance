@@ -45,9 +45,20 @@ type Runner struct {
 	Templates  string // nuclei 模板目录（rerun 用，可选）
 }
 
+func (r Runner) Name() string { return "litmus" }
+
+// Kinds 声明 litmus 执行器认领的动作。verify_replay 与 replay 同义，
+// 都在这里认领 —— 前者是正式名，后者是兼容名。
+func (r Runner) Kinds() []action.Kind {
+	return []action.Kind{
+		action.KindReplay, action.KindVerifyReplay,
+		action.KindRunTpl, action.KindRerun,
+	}
+}
+
 func (r Runner) sig(a action.Action) string {
 	switch a.Kind {
-	case action.KindReplay:
+	case action.KindReplay, action.KindVerifyReplay:
 		return "replay:" + a.Args["id"]
 	case action.KindRunTpl:
 		return "run_tpl:" + a.Args["target"] + ":" + a.Args["tpl"]
@@ -76,7 +87,7 @@ func (r Runner) Do(ctx context.Context, a action.Action) Result {
 
 	var args []string
 	switch a.Kind {
-	case action.KindReplay:
+	case action.KindReplay, action.KindVerifyReplay:
 		args = []string{"replay", "-f", r.Findings, "--id", a.Args["id"]}
 	case action.KindRunTpl:
 		args = []string{"run", "-t", a.Args["target"], "--templates", a.Args["tpl"], "-out", r.OutDir}

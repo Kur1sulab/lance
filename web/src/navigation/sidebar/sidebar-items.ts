@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Crosshair,
   Flame,
+  GitBranch,
   FolderOpen,
   FolderSync,
   LayoutDashboard,
@@ -24,6 +25,8 @@ import {
   Terminal,
   Wrench,
 } from "lucide-react";
+
+import { SAPPER_ONLY, SHOW_SAPPER_CONSOLE } from "@/navigation/landing";
 
 export type NavBadge = "new" | "soon";
 
@@ -70,7 +73,7 @@ export interface NavGroup {
 // 每个域的成员只决定它在侧边栏里出现在哪一栏 —— 页面路径一律不动：
 // 破甲引擎仍挂在 /system/armor，资产拦截仍挂在 /system/intercept/assets，
 // 改路径就是断链（书签、审计日志里的历史链接、页面内硬编码跳转全得跟着改）。
-export const sidebarItems: NavGroup[] = [
+const allSidebarItems: NavGroup[] = [
   {
     id: 1,
     messageKey: "war",
@@ -79,6 +82,7 @@ export const sidebarItems: NavGroup[] = [
       { id: "dashboard", title: "仪表盘", url: "/dashboard", icon: LayoutDashboard },
       { id: "tasks", title: "任务", url: "/function/tasks", icon: Target },
       { id: "findings", title: "发现", url: "/function/findings", icon: Bug },
+      { id: "sapper", title: "循环控制台", url: "/sapper", icon: GitBranch },
       { id: "chat", title: "对话", url: "/chat", icon: MessageSquare },
     ],
   },
@@ -139,3 +143,21 @@ export const SIDEBAR_GROUP_STORAGE_KEY = "sidebarOpenGroupsV2";
 /** 默认展开的域：全部。分组只是导航手段，不该成为「功能看不见」的门槛——
  *  用户手动收起的域会写进 storage，后续刷新尊重用户的选择。 */
 export const DEFAULT_OPEN_GROUP_IDS: readonly number[] = [1, 2, 3, 4, 5];
+
+// 只保留循环控制台（见 navigation/landing.ts 的说明）。过滤而不是删除：
+// 所有分组定义原地不动，把 SAPPER_ONLY 改回 false 就全回来。
+export const sidebarItems: NavGroup[] = SAPPER_ONLY
+  ? allSidebarItems
+      .map((g) => ({ ...g, items: g.items.filter((i) => i.id === "sapper") }))
+      .filter((g) => g.items.length > 0)
+  : allSidebarItems;
+
+// 侧栏可见项：去掉被隐藏的入口（循环控制台）。SAPPER_ONLY 那条老开关仍保留，
+// 用于「只留控制台」的演示模式。
+function filterHidden(groups: NavGroup[]): NavGroup[] {
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => SHOW_SAPPER_CONSOLE || i.id !== "sapper") }))
+    .filter((g) => g.items.length > 0);
+}
+
+export const visibleSidebarItems: NavGroup[] = filterHidden(sidebarItems);

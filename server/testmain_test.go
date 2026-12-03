@@ -32,7 +32,6 @@ func TestMain(m *testing.M) {
 	// another language set it explicitly (t.Setenv / the settings table).
 	os.Setenv("LANCE_LANG", "zh")
 
-
 	dsn, _, err := db.DSN()
 	if err != nil {
 		os.Exit(m.Run())

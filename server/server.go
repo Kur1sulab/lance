@@ -924,6 +924,22 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/tokens/conversations", s.conversationTokens)
 	mux.HandleFunc("GET /api/tokens/usage", s.pgUsageStats) // 全局 llm_usage 聚合（仪表盘新版视图）
 
+	// 事实图控制面（sapper 造人逻辑 × 原生平台）。读是投影 原生平台 真图，写落在
+	// data/sapper/<task>.json 的 sidecar（三振/族禁用/覆盖/流水）。
+	mux.HandleFunc("GET /api/sapper/targets", s.sapperTargets)
+	mux.HandleFunc("GET /api/sapper/state", s.sapperState)
+	mux.HandleFunc("GET /api/sapper/metrics", s.sapperMetrics)
+	mux.HandleFunc("POST /api/sapper/fact", s.sapperFact)
+	mux.HandleFunc("POST /api/sapper/intent", s.sapperIntent)
+	mux.HandleFunc("POST /api/sapper/observe", s.sapperObserve)
+	mux.HandleFunc("POST /api/sapper/verify", s.sapperVerify)
+	mux.HandleFunc("POST /api/sapper/restart", s.sapperRestart)
+	mux.HandleFunc("POST /api/sapper/policy", s.sapperPolicy)
+	mux.HandleFunc("POST /api/sapper/ingest", s.sapperIngest)
+	mux.HandleFunc("GET /api/sapper/export", s.sapperExport)
+	mux.HandleFunc("GET /api/sapper/mode", s.sapperMode)
+	mux.HandleFunc("POST /api/sapper/mode", s.sapperMode)
+
 	mux.HandleFunc("GET /api/audit", s.getAudit)
 	mux.HandleFunc("POST /api/gc", s.gc)
 	mux.HandleFunc("GET /api/traffic", s.getTraffic)
@@ -1852,7 +1868,7 @@ func (s *Server) seed(t *Task, text string) {
 	}
 	log.Printf("[seed] task %s: target site %s", t.ID, u)
 	// 不在这里 Notify:首轮是否触发统一由 engine.Run 的 HasActiveIntent 决定(种子意图任务
-	// 跳过首轮)。seed 早于 Run 执行,若在此 Notify 会 buffered 到通道、被 plannerLoop 启动时
+	// 跳过首轮)。seed 早于 Run 执行,若在此 Notify 会 buffered 到通道、被执行循环启动时
 	// 消费掉而绕过 Run 的门控 → 种子任务仍误触发首轮。
 }
 
