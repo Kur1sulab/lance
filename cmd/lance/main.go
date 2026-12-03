@@ -119,7 +119,7 @@ func run() int {
 	// 事实图控制面接线：图落 data/sapper/，并安装 add_intent 的准入钩子。
 	// LANCE_SAPPER_MODE=off|shadow|gate（默认 shadow）控制钩子的松紧。
 	server.InstallSapper(filepath.Join(*dataDir, "sapper"))
-	log.Printf("[sapper] 控制面已装载 mode=%s dir=%s", sapper.Mode(), filepath.Join(*dataDir, "sapper"))
+	log.Printf("[sapper] control plane loaded mode=%s dir=%s", sapper.Mode(), filepath.Join(*dataDir, "sapper"))
 
 	// Surviving this long means a freshly swapped-in build actually works, so drop
 	// the upgrade marker and stop counting attempts. Until it fires, every boot

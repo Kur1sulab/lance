@@ -13,4 +13,4 @@ export const SAPPER_ONLY = false;
 export const SHOW_SAPPER_CONSOLE = false;
 
 /** 登录成功后、已登录访问登录页、点击 logo 时的落点。 */
-export const LANDING_PATH = SAPPER_ONLY ? "/sapper" : "/function/tasks";
+export const LANDING_PATH = "/dashboard";
