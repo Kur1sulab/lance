@@ -61,32 +61,22 @@ const NativeGraph = dynamic(() => import("../_components/native-graph").then((m)
   loading: () => <Skeleton className="h-[520px] w-full" />,
 });
 
+// 族别不靠颜色区分：统一 ink-2 + 1px 边，靠文字与位置读。
 const FAMILY_TONE: Record<string, Tone> = {
   recon: "slate",
-  auth: "blue",
-  web: "violet",
-  inject: "rose",
-  post: "amber",
-  cred: "green",
-  pivot: "amber",
-};
-
-const STATE_TONE: Record<string, Tone> = {
-  frontier: "blue",
-  running: "amber",
-  done: "green",
-  blocked: "slate",
-  abandoned: "red",
-  proposed: "neutral",
-  verified: "green",
-  observed: "slate",
+  auth: "slate",
+  web: "slate",
+  inject: "slate",
+  post: "slate",
+  cred: "slate",
+  pivot: "slate",
 };
 
 function Chip({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap",
+        "inline-flex items-center rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] leading-4 tracking-[.08em] uppercase whitespace-nowrap",
         toneClasses[tone],
         className,
       )}
@@ -115,10 +105,19 @@ function Kpi({
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           {icon}
           <span className="truncate">{label}</span>
+          {tone && tone !== "neutral" && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "ml-auto size-[4px] shrink-0 rounded-full",
+                tone === "green" && "bg-[var(--fringe-green)]",
+                tone === "red" && "bg-[var(--fringe-red)]",
+                tone === "amber" && "border border-dashed border-[var(--ink-3)]",
+              )}
+            />
+          )}
         </div>
-        <div className={cn("mt-1 text-xl leading-6 font-semibold tabular-nums", tone && toneClasses[tone].split(" ").find((c) => c.startsWith("text-")))}>
-          {value}
-        </div>
+        <div className="stat mt-1 text-xl leading-6 font-semibold text-foreground">{value}</div>
         {hint && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{hint}</div>}
       </CardContent>
     </Card>
@@ -512,8 +511,8 @@ export default function SapperPage() {
                       .slice()
                       .reverse()
                       .map((d, i) => (
-                        <div key={`${d.ts}-${i}`} className="flex items-start gap-2 text-[11px]">
-                          <Chip tone={d.code === "commitment_missing" ? "amber" : "red"}>{d.code || "deny"}</Chip>
+                        <div key={`${d.ts}-${i}`} className="flex items-start gap-2 border-l border-[var(--fringe-red)] pl-2 text-[11px]">
+                          <span className="stat shrink-0 text-[10px] text-muted-foreground">{d.code || "deny"}</span>
                           <span className="min-w-0 flex-1 text-muted-foreground">{d.detail}</span>
                           <span className="shrink-0 text-muted-foreground/60 tabular-nums">#{d.step}</span>
                         </div>

@@ -4044,7 +4044,7 @@
     },
     "graph": {
       "title": "Grafo de hechos",
-      "hint": "Hechos a la izquierda, intenciones a la derecha. Azul = derivado de hecho, naranja = produce hecho.",
+      "hint": "Hechos a la izquierda, intenciones a la derecha. Sólido = produce hecho, discontinuo = derivado de hecho.",
       "tabFacts": "Grafo de hechos",
       "tabNative": "Grafo de activos (nativo)",
       "nativeHint": "Original: objetivo / intención / hecho / hallazgo + anclas de activos"
@@ -4090,7 +4090,7 @@
       "readOnly": "acción de solo lectura",
       "mutating": "acción que modifica",
       "compatShort": "compat",
-      "footer": "Punto azul = solo lectura · punto rojo = mutación/post · los nombres antiguos conservan entradas históricas",
+      "footer": "Punto hueco = solo lectura · punto rojo = mutación/post · los nombres antiguos conservan entradas históricas",
       "groups": {
         "recon": "Reconocimiento",
         "scan": "Escaneo",

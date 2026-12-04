@@ -35,7 +35,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import { toneClasses, toneDot } from "@/lib/status";
 import type { SapperTarget } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -220,10 +219,10 @@ export default function SapperTargetsPage() {
 
           {/* 交战列表 */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+            <div className="lance-etch-band flex h-7 items-center gap-2 px-3 text-[11px] tracking-[.12em] text-muted-foreground uppercase">
               <ActivityIcon className="size-3.5" />
               {t("target.list")}
-              <span className="tabular-nums">({list?.length ?? 0})</span>
+              <span className="stat ml-auto text-[11px] tracking-normal">[{list?.length ?? 0}]</span>
             </div>
             {loading && !list ? (
               <div className="grid gap-3 md:grid-cols-2">
@@ -231,11 +230,9 @@ export default function SapperTargetsPage() {
                 <Skeleton className="h-32" />
               </div>
             ) : (list?.length ?? 0) === 0 ? (
-              <Card>
-                <CardContent className="py-10 text-center text-xs text-muted-foreground">
-                  {t("target.empty")}
-                </CardContent>
-              </Card>
+              <div className="lance-halftone flex min-h-[148px] items-center justify-center border border-dashed border-[color:var(--line)] px-6 text-center text-[11px] leading-5 text-muted-foreground">
+                {t("target.empty")}
+              </div>
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
                 {(list ?? []).map((row) => (
@@ -274,34 +271,29 @@ function TargetCard({ row }: { row: SapperTarget }) {
   const t = useTranslations("sapper");
   const running = !row.paused && row.status !== "done" && row.status !== "failed" && row.status !== "timeout";
   return (
-    <Card className="gap-2 py-3 transition-colors hover:border-foreground/20">
+    <Card className="gap-2 py-3">
       <CardContent className="space-y-2 px-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">{row.name || row.id}</div>
             <div className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{row.goal}</div>
           </div>
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border px-1.5 py-0.5 text-[11px] leading-4",
-              row.converged ? toneClasses.green : running ? toneClasses.blue : toneClasses.slate,
-            )}
-          >
+          <span className="inline-flex shrink-0 items-center gap-1.5 border border-[color:var(--line)] px-1.5 py-0.5 text-[11px] leading-4 text-muted-foreground">
             <span
               className={cn(
                 "size-[4px] rounded-full",
                 row.converged
-                  ? toneDot.green
+                  ? "bg-[var(--ink)]"
                   : running
-                    ? "bg-[var(--brand-blue)]"
-                    : "border border-dashed border-[color:var(--line-strong)]",
+                    ? "border border-[var(--ink-2)] bg-transparent"
+                    : "border border-dashed border-[var(--ink-3)]",
               )}
             />
             {row.converged ? t("target.stateConverged") : running ? t("target.stateRunning") : t("target.statePaused")}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
+        <div className="stat flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span>
             {t("kpi.facts")} {row.facts}
           </span>
