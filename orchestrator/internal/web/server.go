@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 	"github.com/Kur1sulab/lance/orchestrator/internal/brain"
 	"github.com/Kur1sulab/lance/orchestrator/internal/exec"
 	"github.com/Kur1sulab/lance/orchestrator/internal/state"

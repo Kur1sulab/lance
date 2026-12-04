@@ -3,6 +3,26 @@
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)：修 bug 走 patch，加能力走 minor，
 数据库结构或 API 契约不兼容才走 major。
 
+## v2.6.0 — 2026-12-04
+
+### 新增 · 元动作执行器 + 动作覆盖率对外暴露
+
+动作表 23 条，执行者只认领 4 条，其余落 Registry 的「未接入」分支大声失败——面板上那些
+动作名看着热闹，实际点了就报错。这轮把编排层语义类补上，并把覆盖率做成真数字。
+
+- **元动作**：`meta_think`（需要重新规划）、`meta_ask`（暂停等人工答复，结果里带问题）、
+  `meta_stop`（与旧 `stop` 收敛到同一个 Result，不分裂两套）、`verify_manual`（登记转人工复核）。
+  四者都不触网、不起子进程（测试断言 `Raw == ""` 且 `Duration == 0`）。
+- `Result` 新增 `Signal`（`replan` / `await_human` / `handoff` / `done`）与 `Question`，
+  `orchestrator` 的 `cmd exec` / `cmd loop` 按 Signal 收尾：重新规划结束本批、提问即停。
+- **覆盖率**：`GET /api/sapper/actions` 增加 `coverage{have,total,uncovered}`，数字来自
+  `Registry.Coverage()`/`Uncovered()` 实算——目前 `9 / 23`，未接 14 条（recon 4 / scan 3 /
+  mutate 3 / post 3 / verify_poc）。
+- 前端动作空间面板显示「已接 9/23」，未接动作虚线中性色 + 「未实装」标记，四语言 i18n 同步；
+  数字来自 API，不写死。
+- `exec` 包从 `orchestrator/internal/exec` 上移到根 `internal/exec`（Go internal 规则下 server
+  不能跨模块 import），orchestrator 侧留类型别名门面，调用点不变。
+- 验收：两模块 `go build/vet/test` 全绿；web vitest 28 passed、tsc 0、i18n 四语言一致。
 ## v2.5.0 — 2026-12-03
 
 ### 新增/重构 · 事实图 → Decision → 执行者的单一链路

@@ -4080,6 +4080,50 @@
       "hint": "制御面が拒否した提案の一覧 — 旧ロジックが降格した最も直接的な証拠。",
       "empty": "拒否された提案はまだありません"
     },
+    "actionSpace": {
+      "title": "アクション空間",
+      "hint": "アクションは静的契約で制約されます。値をゲートで検証し、Registry がルーティングします。未接続のアクションは明示的に失敗します。",
+      "canonical": "正式 {count}",
+      "compat": "互換 {count}",
+      "all": "すべて",
+      "filterLabel": "アクション族で絞り込み",
+      "readOnly": "読み取り専用アクション",
+      "mutating": "対象状態を変更するアクション",
+      "compatShort": "互換",
+      "footer": "緑の盾=読み取り専用 · 琥珀の盾=変更/ポスト · 旧名は履歴入力のため保持",
+      "groups": {
+        "recon": "偵察",
+        "scan": "スキャン",
+        "verify": "検証",
+        "mutate": "変更",
+        "post": "ポスト",
+        "meta": "メタ"
+      },
+      "loading": "アクション辞書を読み込み中…",
+      "unavailable": "アクション辞書を取得できません（GET /api/sapper/actions）",
+      "empty": "このグループにアクションはありません",
+      "coverage": "実装済み {have}/{total}",
+      "notImplemented": "未実装",
+      "uncoveredCount": "未実装 {count} 件・実行時は明示エラー"
+    },
+    "evidenceGate": {
+      "title": "証拠ゲート",
+      "hint": "検証済みで証拠参照を持つ事実だけが収束を支えます。UI はゲートの判定を代替しません。",
+      "passed": "通過",
+      "partial": "未閉合",
+      "verified": "検証済み",
+      "referenced": "参照あり",
+      "filterLabel": "事実の証拠状態を絞り込み",
+      "ready": "支持可能",
+      "hold": "証拠待ち",
+      "noReference": "証拠参照なし",
+      "empty": "事実グラフにはまだ事実がありません",
+      "filters": {
+        "all": "すべて",
+        "verified": "検証済み",
+        "missing": "証拠待ち"
+      }
+    },
     "converge": {
       "title": "収束判定",
       "done": "収束",

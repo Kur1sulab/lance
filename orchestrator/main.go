@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 	"github.com/Kur1sulab/lance/orchestrator/internal/bench"
 	"github.com/Kur1sulab/lance/orchestrator/internal/brain"
 	"github.com/Kur1sulab/lance/orchestrator/internal/exec"
@@ -215,7 +215,7 @@ func buildRegistry(litmus, findings, out, templates string, timeout time.Duratio
 		LitmusPath: litmus, Findings: findings, OutDir: out,
 		Timeout: timeout, Templates: templates,
 	}
-	reg, err := exec.NewRegistry(rn, exec.Meta{}, exec.Manual{})
+	reg, err := exec.NewRegistry(exec.Builtins(rn)...)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "执行器注册失败: %v\n", err)
 		os.Exit(1)
@@ -481,6 +481,7 @@ func cmdExec(ctx context.Context, argv []string) {
 
 	fmt.Printf("执行 %d 个动作（脑=%s，第 %d 轮）\n\n", len(wrap.Actions), wrap.Brain, round)
 	bad := 0
+	halt := "" // 非空表示这一批被元动作打断，值是给操作员看的原因
 	for i, a := range wrap.Actions {
 		fmt.Printf("  %d) %-8s %-34s ... ", i+1, a.Kind, argBrief(a))
 		res := reg.Do(ctx, a)
@@ -497,6 +498,18 @@ func cmdExec(ctx context.Context, argv []string) {
 			Verdict: string(res.Verdict), Detail: res.Detail,
 		})
 		recordFact(g, *fState, round, i+1, a, res)
+		// 元动作打断当前批次：收工 / 等人工 / 重新规划都不该继续往下跑。
+		if res.Interrupts() {
+			if res.Question != "" {
+				halt = fmt.Sprintf("动作 %d（%s）要求暂停：%s", i+1, a.Kind, res.Question)
+			} else {
+				halt = fmt.Sprintf("动作 %d（%s）要求重新规划，本批剩余动作作废", i+1, a.Kind)
+			}
+			if res.Signal == exec.SignalDone {
+				halt = "收工：" + a.Why
+			}
+			break
+		}
 	}
 	if err := g.Save(factsPath(*fState)); err != nil {
 		fmt.Fprintf(os.Stderr, "事实账本落盘失败: %v\n", err)
@@ -504,6 +517,9 @@ func cmdExec(ctx context.Context, argv []string) {
 		open, closed, blocked := g.Stats()
 		fmt.Printf("\n事实账本：%s（open %d / closed %d / blocked %d）\n",
 			factsPath(*fState), open, closed, blocked)
+	}
+	if halt != "" {
+		fmt.Printf("本批提前结束：%s\n", halt)
 	}
 	fmt.Printf("账本：%s\n", st.Path)
 	if bad > 0 {
@@ -544,12 +560,13 @@ func cmdLoop(ctx context.Context, argv []string) {
 			return
 		}
 		fmt.Printf("\n═══ 第 %d 轮（脑=%s）═══\n", r, label)
-		stopped := false
+		halt := false  // 收工
+		pause := false // 等人工答复
 		reg := buildRegistry(*fLitmus, abs, filepath.Join(*fState, "runs"), *fTpl, 45*time.Second)
 		for _, a := range acts {
 			if isStop(a) {
 				fmt.Printf("  收工：%s\n", a.Why)
-				stopped = true
+				halt = true
 				break
 			}
 			fmt.Printf("  %-8s %-34s ... ", a.Kind, argBrief(a))
@@ -563,8 +580,25 @@ func cmdLoop(ctx context.Context, argv []string) {
 				Signature: res.Signature, Why: a.Why,
 				Verdict: string(res.Verdict), Detail: res.Detail,
 			})
+			// 元动作要真的改变控制流，否则 Signal 只是个装饰字段。
+			if res.Interrupts() {
+				switch res.Signal {
+				case exec.SignalAwaitHuman:
+					fmt.Printf("     └ 暂停：等人工答复「%s」\n", res.Question)
+					pause = true
+				case exec.SignalDone:
+					halt = true
+				default:
+					fmt.Println("     └ 需要重新规划，本轮剩余动作作废")
+				}
+				break
+			}
 		}
-		if stopped {
+		if halt {
+			return
+		}
+		if pause {
+			fmt.Println("\n已暂停自动执行，等人工答复后再继续。")
 			return
 		}
 	}

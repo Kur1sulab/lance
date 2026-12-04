@@ -182,6 +182,14 @@ func SpecOf(k Kind) (Spec, bool) {
 	return s, ok
 }
 
+// Specs 返回动作字典的副本，供控制台等只读消费方枚举。
+// 返回副本而不是 specs 本体，防止调用方就地改写全局字典。
+func Specs() []Spec {
+	out := make([]Spec, len(specs))
+	copy(out, specs)
+	return out
+}
+
 // Aliases 返回全部兼容旧名，供 prompt 折叠展示。
 func Aliases() map[Kind]Kind {
 	out := map[Kind]Kind{}

@@ -4080,6 +4080,50 @@
       "hint": "planner 被控制面拒收的提案都在这里——这是「原有逻辑下场」最直接的证据。",
       "empty": "还没有被拒的提案"
     },
+    "actionSpace": {
+      "title": "动作空间",
+      "hint": "动作由静态契约约束：先过参数闸门，再由 Registry 路由；未接入动作明确报错。",
+      "canonical": "正式动作 {count}",
+      "compat": "兼容动作 {count}",
+      "all": "全部",
+      "filterLabel": "按动作族筛选",
+      "readOnly": "只读动作",
+      "mutating": "会改变目标状态",
+      "compatShort": "兼容",
+      "footer": "绿色盾牌=只读 · 琥珀盾牌=变更/后渗透 · 兼容名保留历史输入",
+      "groups": {
+        "recon": "侦察",
+        "scan": "扫描",
+        "verify": "验证",
+        "mutate": "变更",
+        "post": "后渗透",
+        "meta": "元动作"
+      },
+      "loading": "正在读取动作字典…",
+      "unavailable": "动作字典不可读（GET /api/sapper/actions）",
+      "empty": "该动作族没有条目",
+      "coverage": "已接 {have}/{total}",
+      "notImplemented": "未实装",
+      "uncoveredCount": "未实装 {count} 条，跑到会明确报错"
+    },
+    "evidenceGate": {
+      "title": "证据闸门",
+      "hint": "只有已验证且有证据引用的事实才可支撑收敛结论；前端不替闸门做判断。",
+      "passed": "已通过",
+      "partial": "未闭合",
+      "verified": "已验证",
+      "referenced": "有引用",
+      "filterLabel": "筛选事实证据状态",
+      "ready": "可支撑",
+      "hold": "待补证",
+      "noReference": "没有证据引用",
+      "empty": "当前事实图还没有事实",
+      "filters": {
+        "all": "全部",
+        "verified": "已验证",
+        "missing": "待补证"
+      }
+    },
     "converge": {
       "title": "收敛判定",
       "done": "已收敛",

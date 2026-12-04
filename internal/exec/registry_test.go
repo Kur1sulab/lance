@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 )
 
 // fake 是一个只用于测试的执行器，用来验证路由确实按 Kinds() 走。
@@ -35,7 +35,7 @@ func (noKinds) Do(context.Context, action.Action) Result {
 
 func testRegistry(t *testing.T) *Registry {
 	t.Helper()
-	r, err := NewRegistry(Runner{LitmusPath: "litmus"}, Meta{}, Manual{})
+	r, err := NewRegistry(Builtins(Runner{LitmusPath: "litmus"})...)
 	if err != nil {
 		t.Fatalf("注册内置执行器失败: %v", err)
 	}
@@ -95,44 +95,55 @@ func TestRegistryRejectsBadSetup(t *testing.T) {
 }
 
 // 未接入的动作必须明确报错，绝不能返回一个「看起来成功」的结果。
-// 这条用例是整个 exec 包最重要的一条：把没做的东西写成做了，是这类
-// 工具最容易骗到自己的地方。
+//
+// 这条用例原先只要求 Uncovered 非空 —— 在 4 条动作的年代那还算个数，
+// 补完 meta（4 条）与 verify_manual（1 条）之后，「非空」已经是一句
+// 任何时候都成立、也就任何时候都验不出问题的废话。现在钉住新事实：
+// litmus 4 + meta 4 + manual 1 = 9/23 已接，14 条未接；
+// 每一条未接动作跑到都必须报「尚未接入」。数字变了就跟着改这里，
+// 让它继续是一条会红的用例。
 func TestUncoveredKindFailsLoudly(t *testing.T) {
 	r := testRegistry(t)
 	uncovered := r.Uncovered()
-	if len(uncovered) == 0 {
-		t.Fatal("当前只接了 4+3 个动作，Uncovered 不该为空")
+	if len(uncovered) != 14 {
+		t.Fatalf("未接入动作 = %d 条，期望 14（9/23 已接）: %v", len(uncovered), uncovered)
 	}
 	for _, k := range uncovered {
 		if _, ok := r.ExecutorFor(k); ok {
 			t.Fatalf("Uncovered 里不该出现已接入的动作 %s", k)
 		}
 	}
+	// 元动作与转人工是这次补上的，必须已经离开未接清单。
+	for _, k := range []action.Kind{
+		action.KindMetaThink, action.KindMetaAsk,
+		action.KindMetaStop, action.KindStop, action.KindVerifyManual,
+	} {
+		if _, ok := r.ExecutorFor(k); !ok {
+			t.Fatalf("%s 应该已经接入执行器", k)
+		}
+	}
 
-	// 找一个未接入动作，构造合法参数，确认执行结果是 error 型。
-	var probe action.Action
+	// 每一条未接动作都要能构造合法参数、并且明确失败。
 	for _, k := range uncovered {
 		s, _ := action.SpecOf(k)
 		args := map[string]string{}
 		for _, req := range s.Required {
 			args[req] = "x"
 		}
-		probe = action.Action{Kind: k, Args: args, Why: "测试", Conf: 0.5}
-		break
-	}
-	res := r.Do(context.Background(), probe)
-	if res.Verdict != VerdictError {
-		t.Fatalf("未接入动作 %s 的判定 = %s，必须是 error", probe.Kind, res.Verdict)
-	}
-	if !strings.Contains(res.Detail, "尚未接入") {
-		t.Fatalf("未接入动作的说明 %q 没有说清原因", res.Detail)
-	}
-	if res.Kind != string(probe.Kind) {
-		t.Fatalf("结果没带上是哪条动作：%q", res.Kind)
+		res := r.Do(context.Background(), action.Action{Kind: k, Args: args, Why: "测试", Conf: 0.5})
+		if res.Verdict != VerdictError {
+			t.Fatalf("未接入动作 %s 的判定 = %s，必须是 error", k, res.Verdict)
+		}
+		if !strings.Contains(res.Detail, "尚未接入") {
+			t.Fatalf("未接入动作 %s 的说明 %q 没有说清原因", k, res.Detail)
+		}
+		if res.Kind != string(k) {
+			t.Fatalf("结果没带上是哪条动作：%q", res.Kind)
+		}
 	}
 }
 
-// 覆盖度统计必须自洽：已接 + 未接 = 总数。
+// 覆盖度统计必须自洽，并且数字与动作表对得上。
 func TestCoverageAddsUp(t *testing.T) {
 	r := testRegistry(t)
 	have, total := r.Coverage()
@@ -142,9 +153,12 @@ func TestCoverageAddsUp(t *testing.T) {
 	if have+len(r.Uncovered()) != total {
 		t.Fatalf("覆盖度不自洽：have=%d uncovered=%d total=%d", have, len(r.Uncovered()), total)
 	}
-	// 至少 litmus 4 + meta 4 + manual 1 = 9（replay 与 verify_replay 各算一条）
-	if have < 9 {
-		t.Fatalf("已接动作 = %d，至少应有 9 条", have)
+	// litmus 4（replay/verify_replay/run_tpl/rerun）+ meta 4 + manual 1 = 9
+	if have != 9 {
+		t.Fatalf("已接动作 = %d，期望 9", have)
+	}
+	if total != 23 {
+		t.Fatalf("动作总数 = %d，期望 23", total)
 	}
 }
 

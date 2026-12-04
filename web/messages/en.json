@@ -4080,6 +4080,50 @@
       "hint": "Every proposal the control plane rejected — the clearest evidence that the legacy logic was demoted.",
       "empty": "No denied proposals yet"
     },
+    "actionSpace": {
+      "title": "Action space",
+      "hint": "Actions are constrained by static contracts: values pass the gate, then Registry routes them; uncovered actions fail explicitly.",
+      "canonical": "canonical {count}",
+      "compat": "compatibility {count}",
+      "all": "All",
+      "filterLabel": "Filter by action family",
+      "readOnly": "read-only action",
+      "mutating": "mutating action",
+      "compatShort": "compat",
+      "footer": "Green shield = read-only · amber shield = mutation/post · legacy names remain for historical inputs",
+      "groups": {
+        "recon": "Recon",
+        "scan": "Scan",
+        "verify": "Verify",
+        "mutate": "Mutation",
+        "post": "Post",
+        "meta": "Meta"
+      },
+      "loading": "Loading the action catalog…",
+      "unavailable": "Action catalog unavailable (GET /api/sapper/actions)",
+      "empty": "No actions in this group",
+      "coverage": "wired {have}/{total}",
+      "notImplemented": "not wired",
+      "uncoveredCount": "{count} not wired — they fail loudly when run"
+    },
+    "evidenceGate": {
+      "title": "Evidence gate",
+      "hint": "Only verified facts with evidence references can support convergence; the UI never replaces the gate.",
+      "passed": "Passed",
+      "partial": "Not closed",
+      "verified": "verified",
+      "referenced": "referenced",
+      "filterLabel": "Filter fact evidence state",
+      "ready": "supports",
+      "hold": "needs evidence",
+      "noReference": "No evidence reference",
+      "empty": "The fact graph has no facts yet",
+      "filters": {
+        "all": "All",
+        "verified": "Verified",
+        "missing": "Needs evidence"
+      }
+    },
     "converge": {
       "title": "Convergence",
       "done": "Converged",

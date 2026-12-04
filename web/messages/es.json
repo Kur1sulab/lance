@@ -4080,6 +4080,50 @@
       "hint": "Cada propuesta rechazada por el plano de control — la prueba más clara de que la lógica antigua quedó subordinada.",
       "empty": "Aún no hay propuestas rechazadas"
     },
+    "actionSpace": {
+      "title": "Espacio de acciones",
+      "hint": "Las acciones usan contratos estáticos: los valores pasan la compuerta y Registry las enruta; las no conectadas fallan explícitamente.",
+      "canonical": "canónicas {count}",
+      "compat": "compatibilidad {count}",
+      "all": "Todas",
+      "filterLabel": "Filtrar por familia de acción",
+      "readOnly": "acción de solo lectura",
+      "mutating": "acción que modifica",
+      "compatShort": "compat",
+      "footer": "Escudo verde = solo lectura · escudo ámbar = mutación/post · los nombres antiguos conservan entradas históricas",
+      "groups": {
+        "recon": "Reconocimiento",
+        "scan": "Escaneo",
+        "verify": "Verificación",
+        "mutate": "Mutación",
+        "post": "Post",
+        "meta": "Meta"
+      },
+      "loading": "Cargando el catálogo de acciones…",
+      "unavailable": "Catálogo de acciones no disponible (GET /api/sapper/actions)",
+      "empty": "No hay acciones en este grupo",
+      "coverage": "conectadas {have}/{total}",
+      "notImplemented": "sin implementar",
+      "uncoveredCount": "{count} sin implementar — fallan con aviso al ejecutarse"
+    },
+    "evidenceGate": {
+      "title": "Compuerta de evidencia",
+      "hint": "Solo los hechos verificados con referencias de evidencia pueden sostener la convergencia; la UI nunca sustituye la compuerta.",
+      "passed": "Superada",
+      "partial": "No cerrada",
+      "verified": "verificados",
+      "referenced": "referenciados",
+      "filterLabel": "Filtrar estado de evidencia",
+      "ready": "apoya",
+      "hold": "falta evidencia",
+      "noReference": "Sin referencia de evidencia",
+      "empty": "El grafo de hechos aún no tiene hechos",
+      "filters": {
+        "all": "Todos",
+        "verified": "Verificados",
+        "missing": "Falta evidencia"
+      }
+    },
     "converge": {
       "title": "Convergencia",
       "done": "Convergido",
