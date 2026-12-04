@@ -45,6 +45,8 @@ import { api } from "@/lib/api";
 import type { SapperIntent, SapperState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { ActionSpacePanel } from "../_components/action-space-panel";
+import { EvidenceGatePanel } from "../_components/evidence-gate-panel";
 import { ProposalDialog } from "../_components/proposal-dialog";
 
 // react-flow 必须只在客户端跑（静态导出下 SSR 会碰到 window）。
@@ -523,6 +525,11 @@ export default function SapperPage() {
                 </ScrollArea>
               </CardContent>
             </Card>
+          </div>
+
+          <div className="grid gap-3 xl:grid-cols-2">
+            <EvidenceGatePanel facts={state?.graph.facts ?? []} />
+            <ActionSpacePanel />
           </div>
 
           <Card className="gap-2 py-3">
