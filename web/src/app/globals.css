@@ -338,9 +338,38 @@ html {
   transition: translate var(--dur-settle) var(--ease-settle);
 }
 
-/* 侧栏品牌位：固定在 132px（≥96px），不居中、不重复 */
+/* --- Mark 档（96–300px）：单色剪影，只有一层 -------------------
+   <div class="wing wing--mark"></div>
+   不加套色、不加 color-dodge：retro 网点纹理在小尺寸下会糊成彩色噪点。
+   容器必须是正方形（比例由 ::before 的 47% × 94% + 45° 固定）；
+   禁止写死 height，否则翅膀会被裁成一条。 */
+.wing--mark {
+  width: var(--wing-mark, 120px);
+  aspect-ratio: 1;
+  margin-inline: 0;
+}
+.wing--mark > * {
+  display: none;
+}
+.wing--mark::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 47%;
+  height: 94%;
+  background: currentColor;
+  rotate: 45deg;
+  translate: -50% -50%;
+  -webkit-mask: var(--wing-mask) center / contain no-repeat;
+  mask: var(--wing-mask) center / contain no-repeat;
+  -webkit-mask-mode: luminance;
+  mask-mode: luminance;
+}
+
+/* 侧栏品牌位：Mark 档，固定 120px（≥96px），不居中 */
 .wing--brand {
-  width: 132px;
+  width: 120px;
   margin-inline: 0;
 }
 

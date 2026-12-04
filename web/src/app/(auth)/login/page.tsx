@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Wing } from "@/components/brand/wing";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -96,12 +97,12 @@ export default function LoginPage() {
         <div className="absolute inset-x-0 top-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
           <span>LANCE // 系统</span><span>单元 01</span>
         </div>
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex w-full items-center justify-center">
           <div className="absolute size-80 rounded-full border border-white/10" />
           <div className="absolute size-60 rounded-full border border-white/15" />
           <div className="absolute size-40 rounded-full border border-white/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Lance" width={160} height={160} className="relative brightness-0 invert" />
+          {/* 登录/初始化位：Full 档，≥320px。容器按 1008.72/433.61 撑开，不写死 height */}
+          <Wing variant="full" />
         </div>
         <div className="absolute inset-x-0 bottom-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
           <span>自主渗透测试控制台</span><span>v2.0.0</span>
