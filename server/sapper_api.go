@@ -11,6 +11,7 @@ import (
 
 	"github.com/Kur1sulab/lance/db"
 	"github.com/Kur1sulab/lance/internal/action"
+	"github.com/Kur1sulab/lance/internal/exec"
 	"github.com/Kur1sulab/lance/sapper"
 )
 
@@ -619,11 +620,48 @@ func (s *Server) sapperMetrics(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"metrics": dto.Metrics, "convergence": dto.Convergence, "mode": dto.Mode})
 }
 
+// actionRegistry 是控制台侧的只读执行器账本。
+//
+// 它与编排进程共用 exec.Builtins 装配，所以面板上的「已接 N/M」与
+// `lance orchestrator exec` 启动时打印的账本是同一个数 —— 覆盖率只有一份
+// 算法（Registry.Coverage/Uncovered），不是这里另算一遍。
+//
+// 注册期错误属于编码 bug（Kind 拼错、两个执行器抢同一动作），启动即炸比
+// 上线后某条动作静默失效要好。
+var actionRegistry = func() *exec.Registry {
+	reg, err := exec.NewRegistry(exec.Builtins(exec.Runner{LitmusPath: "litmus"})...)
+	if err != nil {
+		panic("动作执行器装配失败: " + err.Error())
+	}
+	return reg
+}()
+
+// actionCoverageDTO 是 GET /api/sapper/actions 的覆盖度字段。
+// uncovered 永远给空数组而不是 null，前端可以无脑 map。
+type actionCoverageDTO struct {
+	Have      int      `json:"have"`
+	Total     int      `json:"total"`
+	Uncovered []string `json:"uncovered"`
+}
+
 // sapperActions GET /api/sapper/actions
-// 动作字典的唯一真源是 orchestrator/internal/action 的 specs 表；
+// 动作字典的唯一真源是 internal/action 的 specs 表；
 // 控制台只渲染这份清单，不另存 kind 副本，避免前后端漂移。
+// coverage 由 Registry 实算：哪些 Kind 有人认领、哪些跑到会明确报错，
+// 面板照实展示，不做「看起来都接好了」的美化。
 func (s *Server) sapperActions(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"actions": action.Specs()})
+	have, total := actionRegistry.Coverage()
+	uncovered := actionRegistry.Uncovered()
+	names := make([]string, 0, len(uncovered))
+	for _, k := range uncovered {
+		names = append(names, string(k))
+	}
+	writeJSON(w, 200, map[string]any{
+		"actions": action.Specs(),
+		"coverage": actionCoverageDTO{
+			Have: have, Total: total, Uncovered: names,
+		},
+	})
 }
 
 // sapperFact POST /api/sapper/fact

@@ -4101,7 +4101,10 @@
       },
       "loading": "Loading the action catalog…",
       "unavailable": "Action catalog unavailable (GET /api/sapper/actions)",
-      "empty": "No actions in this group"
+      "empty": "No actions in this group",
+      "coverage": "wired {have}/{total}",
+      "notImplemented": "not wired",
+      "uncoveredCount": "{count} not wired — they fail loudly when run"
     },
     "evidenceGate": {
       "title": "Evidence gate",

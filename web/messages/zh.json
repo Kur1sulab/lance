@@ -4101,7 +4101,10 @@
       },
       "loading": "正在读取动作字典…",
       "unavailable": "动作字典不可读（GET /api/sapper/actions）",
-      "empty": "该动作族没有条目"
+      "empty": "该动作族没有条目",
+      "coverage": "已接 {have}/{total}",
+      "notImplemented": "未实装",
+      "uncoveredCount": "未实装 {count} 条，跑到会明确报错"
     },
     "evidenceGate": {
       "title": "证据闸门",

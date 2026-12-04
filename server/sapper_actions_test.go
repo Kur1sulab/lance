@@ -26,7 +26,12 @@ func TestSapperActionsExposesSpecTable(t *testing.T) {
 	}
 
 	var body struct {
-		Actions []action.Spec `json:"actions"`
+		Actions  []action.Spec `json:"actions"`
+		Coverage struct {
+			Have      int      `json:"have"`
+			Total     int      `json:"total"`
+			Uncovered []string `json:"uncovered"`
+		} `json:"coverage"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("decode: %v", err)
@@ -46,5 +51,29 @@ func TestSapperActionsExposesSpecTable(t *testing.T) {
 	}
 	if aliases != len(action.Aliases()) {
 		t.Fatalf("alias specs = %d, want %d", aliases, len(action.Aliases()))
+	}
+
+	// coverage 必须与 Registry 实算一致：面板上的「已接 N/M」只有一个来源，
+	// handler 里再算一遍就等于给漂移留了后门。
+	have, total := actionRegistry.Coverage()
+	if body.Coverage.Have != have || body.Coverage.Total != total {
+		t.Fatalf("coverage = %d/%d，Registry = %d/%d",
+			body.Coverage.Have, body.Coverage.Total, have, total)
+	}
+	if body.Coverage.Total != len(action.Kinds()) {
+		t.Fatalf("coverage.total = %d，动作表 = %d", body.Coverage.Total, len(action.Kinds()))
+	}
+	if body.Coverage.Have+len(body.Coverage.Uncovered) != body.Coverage.Total {
+		t.Fatalf("coverage 不自洽：have=%d uncovered=%d total=%d",
+			body.Coverage.Have, len(body.Coverage.Uncovered), body.Coverage.Total)
+	}
+	want := actionRegistry.Uncovered()
+	if len(body.Coverage.Uncovered) != len(want) {
+		t.Fatalf("uncovered = %v，Registry = %v", body.Coverage.Uncovered, want)
+	}
+	for i, k := range want {
+		if body.Coverage.Uncovered[i] != string(k) {
+			t.Fatalf("uncovered[%d] = %q，Registry = %q", i, body.Coverage.Uncovered[i], k)
+		}
 	}
 }

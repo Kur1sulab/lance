@@ -17,7 +17,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { actionGroupCounts, canonicalActionCount, type ActionGroup, type ActionSpec } from "@/lib/action-space";
+import {
+  actionGroupCounts,
+  canonicalActionCount,
+  coverageNumbers,
+  uncoveredSet,
+  type ActionCoverage,
+  type ActionGroup,
+  type ActionSpec,
+} from "@/lib/action-space";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +41,7 @@ const GROUP_TONE: Record<ActionGroup, string> = {
 type LoadState =
   | { state: "loading" }
   | { state: "error"; message: string }
-  | { state: "ready"; actions: ActionSpec[] };
+  | { state: "ready"; actions: ActionSpec[]; coverage?: ActionCoverage };
 
 // 动作清单来自 GET /api/sapper/actions（Go 侧 specs 表）。
 // 前端不保存 kind 副本：接口读不到就明确报错，不拿硬编码清单顶替。
@@ -47,7 +55,7 @@ export function ActionSpacePanel() {
     api
       .sapperActions()
       .then((res) => {
-        if (alive) setLoad({ state: "ready", actions: res.actions ?? [] });
+        if (alive) setLoad({ state: "ready", actions: res.actions ?? [], coverage: res.coverage });
       })
       .catch((error: unknown) => {
         if (alive) {
@@ -62,6 +70,12 @@ export function ActionSpacePanel() {
   const actions = load.state === "ready" ? load.actions : [];
   const counts = React.useMemo(() => actionGroupCounts(actions), [actions]);
   const canonical = React.useMemo(() => canonicalActionCount(actions), [actions]);
+  // 覆盖度只读后端给的数，前端不重算；接口没给就显示「—」而不是 0/0。
+  const coverage = load.state === "ready" ? coverageNumbers(load.coverage) : null;
+  const uncovered = React.useMemo(
+    () => uncoveredSet(load.state === "ready" ? load.coverage : undefined),
+    [load],
+  );
   const visible = group === "all" ? actions : actions.filter((item) => item.group === group);
 
   return (
@@ -73,7 +87,7 @@ export function ActionSpacePanel() {
               <ActivityIcon className="size-4 text-emerald-500" />
               {t("actionSpace.title")}
               <Badge variant="secondary" className="font-mono text-[10px]">
-                {load.state === "ready" ? actions.length : "—"}
+                {coverage ? t("actionSpace.coverage", { have: coverage.have, total: coverage.total }) : "—"}
               </Badge>
             </CardTitle>
             <CardDescription className="mt-1 text-[11px]">{t("actionSpace.hint")}</CardDescription>
@@ -135,15 +149,35 @@ export function ActionSpacePanel() {
             {load.state === "ready" &&
               visible.map((item) => {
                 const compatibility = Boolean(item.alias_of);
+                const unimplemented = uncovered.has(item.kind);
                 return (
-                  <div key={item.kind} className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 text-[11px]">
+                  <div
+                    key={item.kind}
+                    className={cn(
+                      "flex items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 text-[11px]",
+                      unimplemented && "border-dashed text-muted-foreground",
+                    )}
+                  >
                     {item.mutating ? (
                       <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" aria-label={t("actionSpace.mutating")} />
                     ) : (
-                      <ShieldCheckIcon className="size-3.5 shrink-0 text-emerald-500" aria-label={t("actionSpace.readOnly")} />
+                      <ShieldCheckIcon
+                        className={cn("size-3.5 shrink-0", unimplemented ? "text-muted-foreground/60" : "text-emerald-500")}
+                        aria-label={t("actionSpace.readOnly")}
+                      />
                     )}
-                    <span className="min-w-0 flex-1 truncate font-mono">{item.kind}</span>
-                    <span className="shrink-0 text-muted-foreground">{item.executor}</span>
+                    <span className={cn("min-w-0 flex-1 truncate font-mono", unimplemented && "text-muted-foreground")}>
+                      {item.kind}
+                    </span>
+                    <span className="shrink-0 text-muted-foreground/70">{item.executor}</span>
+                    {unimplemented && (
+                      <span
+                        className="shrink-0 rounded-sm border border-border px-1 text-[9px] text-muted-foreground"
+                        title={t("actionSpace.uncoveredCount", { count: uncovered.size })}
+                      >
+                        {t("actionSpace.notImplemented")}
+                      </span>
+                    )}
                     {compatibility && (
                       <span className="shrink-0 text-[10px] text-muted-foreground">
                         {t("actionSpace.compatShort")} {item.alias_of}
@@ -155,9 +189,14 @@ export function ActionSpacePanel() {
               })}
           </div>
         </ScrollArea>
-        <div className="flex items-center gap-1.5 border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
-          <CircleDotIcon className="size-3 text-emerald-500" />
-          {t("actionSpace.footer")}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <CircleDotIcon className="size-3 text-emerald-500" />
+            {t("actionSpace.footer")}
+          </span>
+          {uncovered.size > 0 && (
+            <span className="shrink-0 tabular-nums">{t("actionSpace.uncoveredCount", { count: uncovered.size })}</span>
+          )}
         </div>
       </CardContent>
     </Card>

@@ -11,6 +11,31 @@ export type ActionSpec = {
   alias_of?: string;
 };
 
+/**
+ * GET /api/sapper/actions 附带的覆盖度：已接 have 条 / 共 total 条，
+ * uncovered 是跑到会明确报错的 Kind。
+ *
+ * 数字来自 Go 侧 Registry.Coverage()/Uncovered()，前端只负责展示；
+ * 这里刻意不提供「自己按 executor 字段推一遍」的函数 —— 推出来的第二个
+ * 数字迟早会和后端打架。
+ */
+export type ActionCoverage = {
+  have: number;
+  total: number;
+  uncovered: string[];
+};
+
+/** 未接动作集合。coverage 缺失时返回空集，面板按「全部已接」之前先显示 —。 */
+export function uncoveredSet(coverage: ActionCoverage | undefined): ReadonlySet<string> {
+  return new Set(coverage?.uncovered ?? []);
+}
+
+/** 覆盖率数字。total<=0 时返回 null，避免把「接口没给」画成 0/0。 */
+export function coverageNumbers(coverage: ActionCoverage | undefined): { have: number; total: number } | null {
+  if (!coverage || coverage.total <= 0) return null;
+  return { have: coverage.have, total: coverage.total };
+}
+
 export const ACTION_GROUPS = ["recon", "scan", "verify", "mutate", "post", "meta"] as const;
 export type ActionGroup = (typeof ACTION_GROUPS)[number];
 

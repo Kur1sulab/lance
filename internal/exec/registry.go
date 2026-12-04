@@ -76,6 +76,17 @@ func NewRegistry(es ...Executor) (*Registry, error) {
 	return r, nil
 }
 
+// Builtins 返回产品内置的执行器装配：litmus（跑真实工具）+ meta（纯编排）
+// + manual（只登记）。
+//
+// 编排 CLI 与控制台共用这一份装配。理由很实际：覆盖率必须在两个进程里
+// 算出同一个数，否则面板上的「已接 N/M」就是在自说自话。控制台只读
+// Kinds()/Coverage()，不会调 Do —— 它那份 Runner 没有 findings 路径，
+// 真跑也跑不出结果，这一点由调用方保证（见 server.actionRegistry）。
+func Builtins(r Runner) []Executor {
+	return []Executor{r, Meta{}, Manual{}}
+}
+
 // ExecutorFor 按动作查执行器。
 func (r *Registry) ExecutorFor(k action.Kind) (Executor, bool) {
 	if r == nil {
@@ -110,7 +121,7 @@ func (r *Registry) Names() []string {
 // 这些动作（校验通过），但执行时明确报「未接入」，绝不假装成功。
 // 把没测/没接的东西写成已完成，是这类工具最容易骗到自己的地方。
 func (r *Registry) Uncovered() []action.Kind {
-	var out []action.Kind
+	out := []action.Kind{}
 	for _, k := range action.Kinds() {
 		if _, ok := r.ExecutorFor(k); !ok {
 			out = append(out, k)
@@ -119,7 +130,7 @@ func (r *Registry) Uncovered() []action.Kind {
 	return out
 }
 
-// Coverage 返回已接动作 / 总动作，供启动横幅与文档生成使用。
+// Coverage 返回已接动作 / 总动作，供启动横幅、API 与文档生成使用。
 func (r *Registry) Coverage() (have, total int) {
 	total = len(action.Kinds())
 	return total - len(r.Uncovered()), total
@@ -165,7 +176,11 @@ func (r *Registry) Do(ctx context.Context, a action.Action) Result {
 // ------------------------------------------------------------------ 内置执行器
 
 // Meta 处理不改目标的元动作：重新规划、提问、收工。
-// 它不调用任何外部程序，所以永远不该把目标状态写进自己的产物。
+//
+// 它不调用任何外部程序、不读 findings、不碰网络，产物里也没有 Raw ——
+// 元动作回答的是「接下来怎么走」，不是「目标怎么了」。Verdict 只覆盖
+// 「有没有目标结论」这一半（这几个动作都没有，所以一律 unverified），
+// 另一半交给 Signal，loop 按 Signal 决定打断还是继续。
 type Meta struct{}
 
 func (Meta) Name() string { return "meta" }
@@ -177,17 +192,29 @@ func (Meta) Kinds() []action.Kind {
 	}
 }
 
-func (Meta) Do(ctx context.Context, a action.Action) Result {
+func (Meta) Do(_ context.Context, a action.Action) Result {
 	res := Result{Signature: string(a.Kind), Kind: string(a.Kind)}
 	switch a.Kind {
 	case action.KindMetaStop, action.KindStop:
+		// 旧 stop 与新 meta_stop 收敛到同一个 Result，不搞两套收工语义。
 		res.Verdict = VerdictReproduced
+		res.Signal = SignalDone
 		res.Detail = "收工：" + a.Why
 	case action.KindMetaAsk:
+		// 提问内容优先取白名单里的 question，缺失时退回 why —— 两者都在
+		// 静态契约或动作校验的约束内，不会把自由文本带进执行链。
+		q := strings.TrimSpace(a.Args["question"])
+		if q == "" {
+			q = strings.TrimSpace(a.Why)
+		}
 		res.Verdict = VerdictUnverified
-		res.Detail = "等人工回答：" + a.Args["question"]
+		res.Signal = SignalAwaitHuman
+		res.Question = q
+		res.Detail = "暂停自动执行，等人工答复：" + q
 	case action.KindMetaThink:
+		// 重新规划不是结论：Verdict 保持 unverified，避免被当成「已验证」。
 		res.Verdict = VerdictUnverified
+		res.Signal = SignalReplan
 		res.Detail = "要求重新规划：" + a.Why
 	default:
 		res.Verdict = VerdictError
@@ -198,18 +225,19 @@ func (Meta) Do(ctx context.Context, a action.Action) Result {
 
 // Manual 处理 verify_manual：编排层只登记，不动目标。
 // 存在的意义是让「这条得人看」成为一个显式的、可统计的动作，
-// 而不是散落在注释里的一句话。
+// 而不是散落在注释里的一句话。它不排队、不落库动作本身，
+// 只把结果交回调用方，由账本按普通结果记录。
 type Manual struct{}
 
 func (Manual) Name() string { return "manual" }
 
 func (Manual) Kinds() []action.Kind { return []action.Kind{action.KindVerifyManual} }
 
-func (Manual) Do(ctx context.Context, a action.Action) Result {
-	detail := "已登记待人工复核：" + a.Args["id"]
+func (Manual) Do(_ context.Context, a action.Action) Result {
+	detail := "已登记待人工复核（不排队）：" + a.Args["id"]
 	if note := strings.TrimSpace(a.Args["note"]); note != "" {
 		detail += "（" + note + "）"
 	}
 	return Result{Signature: "verify_manual:" + a.Args["id"], Kind: string(a.Kind),
-		Verdict: VerdictUnverified, Detail: detail}
+		Verdict: VerdictUnverified, Signal: SignalHandoff, Detail: detail}
 }

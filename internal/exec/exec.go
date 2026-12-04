@@ -1,8 +1,14 @@
-// Package exec 把 action 变成真实的工具调用。
+// Package exec 把 action 变成真实的工具调用，同时维护一张「谁实装了哪条动作」
+// 的路由表。
 //
 // 它是 AI 与目标之间唯一的闸门：这里只实现了白名单里的几个 Kind，
 // 而且一律走 exec.Command 的参数数组（不经 shell），
 // 模型再怎么"想"也构造不出管道、重定向或第二条命令。
+//
+// 本包住在根模块（而不是 orchestrator）的原因很具体：控制台的
+// GET /api/sapper/actions 要报真实的动作覆盖率，而 Go 的 internal 规则
+// 不允许根模块反向 import orchestrator/internal/*。编排层那边留了一组
+// 类型别名（orchestrator/internal/exec/alias.go），import 路径不变。
 package exec
 
 import (
@@ -28,13 +34,40 @@ const (
 	VerdictError      Verdict = "error"
 )
 
+// Signal 是「动作结果之外的意图」：动作本身不改目标，但它要求编排层改变
+// 后续行为。Verdict 回答「目标怎么了」，Signal 回答「接下来干什么」。
+//
+// 两者分开是因为 meta_ask 和一次失败的复验都可能是 unverified —— 混在
+// 一个状态里，loop 就只能猜；而猜错的代价是「明明在等人回答，却继续扫」。
+// 新造这四个值不重复任何 Verdict：它们不描述目标状态，只描述控制流。
+type Signal string
+
+const (
+	SignalReplan     Signal = "replan"      // 需要重新规划，本轮剩余动作作废
+	SignalAwaitHuman Signal = "await_human" // 暂停自动执行，等人工答复
+	SignalHandoff    Signal = "handoff"     // 转人工复核，已登记
+	SignalDone       Signal = "done"        // 收工
+)
+
 type Result struct {
 	Signature string        `json:"signature"`
 	Kind      string        `json:"kind"`
 	Verdict   Verdict       `json:"verdict"`
+	Signal    Signal        `json:"signal,omitempty"`   // 元动作/转人工的控制流标记，普通执行为空
+	Question  string        `json:"question,omitempty"` // meta_ask 提出、需要人回答的内容
 	Detail    string        `json:"detail"`
 	Raw       string        `json:"raw"`
 	Duration  time.Duration `json:"duration_ns"`
+}
+
+// Interrupts 表示这条结果要求立即停下当前动作批次（重新规划 / 等人工 / 收工）。
+// handoff 只登记，不打断 —— 一条待复核的发现不该冻结整轮。
+func (r Result) Interrupts() bool {
+	switch r.Signal {
+	case SignalReplan, SignalAwaitHuman, SignalDone:
+		return true
+	}
+	return false
 }
 
 type Runner struct {
@@ -70,12 +103,12 @@ func (r Runner) sig(a action.Action) string {
 
 // Do 执行一个动作。任何失败都返回 Result（带 error 型 verdict），
 // 不抛异常 —— 一个动作失败不该中断整条编排链。
+//
+// 收工（stop / meta_stop）不在这里处理：Meta 执行器统一收敛，
+// 同一个 Kind 只有一条 Result 语义。
 func (r Runner) Do(ctx context.Context, a action.Action) Result {
 	if err := a.Validate(); err != nil {
 		return Result{Signature: r.sig(a), Verdict: VerdictError, Detail: "非法动作: " + err.Error()}
-	}
-	if a.Kind == action.KindStop {
-		return Result{Signature: "stop", Kind: string(a.Kind), Verdict: VerdictReproduced, Detail: "收工：" + a.Why}
 	}
 
 	timeout := r.Timeout

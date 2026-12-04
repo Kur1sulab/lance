@@ -4101,7 +4101,10 @@
       },
       "loading": "Cargando el catálogo de acciones…",
       "unavailable": "Catálogo de acciones no disponible (GET /api/sapper/actions)",
-      "empty": "No hay acciones en este grupo"
+      "empty": "No hay acciones en este grupo",
+      "coverage": "conectadas {have}/{total}",
+      "notImplemented": "sin implementar",
+      "uncoveredCount": "{count} sin implementar — fallan con aviso al ejecutarse"
     },
     "evidenceGate": {
       "title": "Compuerta de evidencia",

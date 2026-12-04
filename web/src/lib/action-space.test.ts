@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUPS, type ActionSpec, actionGroupCounts, canonicalActionCount, isActionGroup } from "./action-space";
+import {
+  ACTION_GROUPS,
+  type ActionSpec,
+  actionGroupCounts,
+  canonicalActionCount,
+  coverageNumbers,
+  isActionGroup,
+  uncoveredSet,
+} from "./action-space";
 
 const SAMPLE: ActionSpec[] = [
   { kind: "recon_dns", group: "recon", executor: "recon-dns", mutating: false },
@@ -34,5 +42,19 @@ describe("action space view model", () => {
     expect(ACTION_GROUPS).toEqual(["recon", "scan", "verify", "mutate", "post", "meta"]);
     expect(isActionGroup("recon")).toBe(true);
     expect(isActionGroup("exploit")).toBe(false);
+  });
+
+  it("trusts the backend coverage numbers instead of recomputing them", () => {
+    const coverage = { have: 9, total: 23, uncovered: ["recon_dns", "scan_fuzz"] };
+    expect(coverageNumbers(coverage)).toEqual({ have: 9, total: 23 });
+    expect([...uncoveredSet(coverage)]).toEqual(["recon_dns", "scan_fuzz"]);
+    // 覆盖率不是前端从 actions 推的：给的数原样返回，哪怕和列表长度对不上。
+    expect(coverageNumbers({ have: 3, total: 7, uncovered: [] })).toEqual({ have: 3, total: 7 });
+  });
+
+  it("shows nothing rather than a fake 0/0 when the API omits coverage", () => {
+    expect(coverageNumbers(undefined)).toBeNull();
+    expect(coverageNumbers({ have: 0, total: 0, uncovered: [] })).toBeNull();
+    expect(uncoveredSet(undefined).size).toBe(0);
   });
 });

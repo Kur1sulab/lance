@@ -4101,7 +4101,10 @@
       },
       "loading": "アクション辞書を読み込み中…",
       "unavailable": "アクション辞書を取得できません（GET /api/sapper/actions）",
-      "empty": "このグループにアクションはありません"
+      "empty": "このグループにアクションはありません",
+      "coverage": "実装済み {have}/{total}",
+      "notImplemented": "未実装",
+      "uncoveredCount": "未実装 {count} 件・実行時は明示エラー"
     },
     "evidenceGate": {
       "title": "証拠ゲート",

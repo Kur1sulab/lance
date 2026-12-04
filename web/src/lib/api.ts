@@ -4,7 +4,7 @@
 // are passed through and formatted at the call site.
 
 import type { ChatMention } from "@/lib/chat-mentions";
-import type { ActionSpec } from "@/lib/action-space";
+import type { ActionCoverage, ActionSpec } from "@/lib/action-space";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
@@ -288,7 +288,7 @@ export const api = {
     get<SapperTarget[]>(`/sapper/targets${limit ? `?limit=${limit}` : ""}`).then((r) => arr(r)),
   sapperState: (task?: string) => get<SapperState>(`/sapper/state${tq(task)}`),
   // 动作字典只读接口：Go 侧 specs 表是唯一真源，控制台不保存副本。
-  sapperActions: () => get<{ actions: ActionSpec[] }>("/sapper/actions"),
+  sapperActions: () => get<{ actions: ActionSpec[]; coverage?: ActionCoverage }>("/sapper/actions"),
   sapperPolicy: (
     task: string | undefined,
     body: {
