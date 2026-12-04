@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ChevronRightIcon, Loader2Icon, TriangleAlertIcon } from "lucide-react";
+import { Loader2Icon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -84,14 +84,16 @@ export function ActionSpacePanel() {
         </div>
       </CardHeader>
       <CardContent className="space-y-2 px-3">
-        {/* 动作族分组标题：11px 大写 --ink-3，选中才回到 --ink；不再按族着色 */}
-        <div className="flex flex-wrap gap-1" role="toolbar" aria-label={t("actionSpace.filterLabel")}>
+        {/* 动作族分组标题：11px 大写 --ink-3，选中才回到 --ink + 1px 蓝刻线 */}
+        <div className="flex h-7 flex-wrap items-center gap-1 border-b border-[color:var(--line)]" role="toolbar" aria-label={t("actionSpace.filterLabel")}>
           <Button
             size="sm"
             variant="ghost"
             className={cn(
-              "stat h-6 rounded-[2px] px-2 text-[11px] uppercase tracking-[.12em]",
-              group === "all" ? "text-foreground" : "text-muted-foreground",
+              "stat h-full rounded-none border-0 border-b border-transparent px-2 text-[10px] uppercase tracking-[.12em]",
+              group === "all"
+                ? "border-b-[var(--brand-blue)] text-foreground"
+                : "text-muted-foreground",
             )}
             onClick={() => setGroup("all")}
             disabled={load.state !== "ready"}
@@ -104,8 +106,10 @@ export function ActionSpacePanel() {
               size="sm"
               variant="ghost"
               className={cn(
-                "stat h-6 gap-1.5 rounded-[2px] px-2 text-[11px] uppercase tracking-[.12em]",
-                group === item.group ? "text-foreground" : "text-muted-foreground",
+                "stat h-full gap-1.5 rounded-none border-0 border-b border-transparent px-2 text-[10px] uppercase tracking-[.12em]",
+                group === item.group
+                  ? "border-b-[var(--brand-blue)] text-foreground"
+                  : "text-muted-foreground",
               )}
               onClick={() => setGroup(item.group)}
               disabled={load.state !== "ready"}
@@ -145,31 +149,31 @@ export function ActionSpacePanel() {
                   <div
                     key={item.kind}
                     className={cn(
-                      "flex h-[30px] items-center gap-2 border-b border-[color:var(--line)] px-1 text-[11px] last:border-b-0",
+                      "flex h-[34px] items-center gap-2 border-b border-[color:var(--line)] px-1 text-[11px] last:border-b-0",
                       unimplemented && "text-muted-foreground",
                     )}
                   >
-                    {/* 单点而非色块：蓝 = 只读，红 = 会改变目标状态（需人工放行） */}
+                    {/* 状态只给点：实心红 = 会改变目标（需放行）；空心 = 只读；虚线 = 未实装 */}
                     {item.mutating ? (
                       <span
                         aria-label={t("actionSpace.mutating")}
                         title={t("actionSpace.mutating")}
-                        className="size-[5px] shrink-0 rounded-full bg-[var(--fringe-red)]"
+                        className="size-[4px] shrink-0 rounded-full bg-[var(--fringe-red)]"
                       />
                     ) : (
                       <span
                         aria-label={t("actionSpace.readOnly")}
                         title={t("actionSpace.readOnly")}
                         className={cn(
-                          "size-[5px] shrink-0 rounded-full",
+                          "size-[4px] shrink-0 rounded-full",
                           unimplemented
-                            ? "border border-dashed border-[color:var(--line-strong)]"
-                            : "bg-[var(--brand-blue)]",
+                            ? "border border-dashed border-[var(--ink-3)]"
+                            : "border border-[var(--ink-2)]",
                         )}
                       />
                     )}
                     <span className="min-w-0 flex-1 truncate font-mono">{item.kind}</span>
-                    <span className="shrink-0 text-[10px] text-muted-foreground/80">{item.executor}</span>
+                    <span className="stat shrink-0 text-[10px] text-muted-foreground/80">{item.executor}</span>
                     {unimplemented && (
                       <span
                         className="shrink-0 rounded-[2px] border border-dashed border-[color:var(--line-strong)] px-1 text-[9px] text-muted-foreground"
@@ -183,7 +187,6 @@ export function ActionSpacePanel() {
                         {t("actionSpace.compatShort")} {item.alias_of}
                       </span>
                     )}
-                    <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/40" />
                   </div>
                 );
               })}
@@ -191,7 +194,7 @@ export function ActionSpacePanel() {
         </ScrollArea>
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[color:var(--line)] pt-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="size-[5px] rounded-full bg-[var(--brand-blue)]" aria-hidden="true" />
+            <span className="size-[5px] rounded-full border border-[var(--ink-2)]" aria-hidden="true" />
             <span className="size-[5px] rounded-full bg-[var(--fringe-red)]" aria-hidden="true" />
             {t("actionSpace.footer")}
           </span>

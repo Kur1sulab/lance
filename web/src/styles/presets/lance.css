@@ -15,11 +15,12 @@
   --ink: #f2f2f2;
   --ink-2: #a8b0be;
   --ink-3: #6b7385;
-  --line: rgba(242, 242, 242, 0.12);
-  --line-strong: rgba(242, 242, 242, 0.28);
+  /* 刻线：分隔线一律 1px / 7%（≤8%）。线只负责分栏，不负责强调。 */
+  --line: rgba(242, 242, 242, 0.07);
+  --line-strong: rgba(242, 242, 242, 0.16);
   --r-1: 2px;
-  --r-2: 6px;
-  --r-3: 10px;
+  --r-2: 4px; /* 卡片上限 */
+  --r-3: 6px; /* 浮层上限 */
   --row: 34px;
   --row-head: 28px;
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -27,18 +28,25 @@
   --dur-num: 0.2s;
   --font-lance-body: -apple-system, "Helvetica Neue", system-ui, "PingFang SC", sans-serif;
   --font-lance-mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+
+  /* 蚀刻纹理层：纯 1px 线 / 点，不用渐变填充面。
+     来自 logo 主羽的平行刻线（hatch）与羽根网点（halftone）。 */
+  --etch-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1 -1M0 6L6 0M5 7L7 5' stroke='%23f2f2f2' stroke-opacity='.055' stroke-width='1'/%3E%3C/svg%3E");
+  --etch-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='1' cy='1' r='.55' fill='%23f2f2f2' fill-opacity='.07'/%3E%3C/svg%3E");
+  --etch-hatch-size: 6px 6px;
+  --etch-dots-size: 5px 5px;
 }
 
 :root[data-theme-preset="lance"] {
-  /* 形状：只三档，覆盖 @theme 用 --radius 派生出来的一串 */
-  --radius: 6px;
+  /* 形状：2px 是常规，4px 只给卡片；浮层不超过 6px */
+  --radius: 2px;
   --radius-sm: 2px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
-  --radius-xl: 10px;
-  --radius-2xl: 10px;
-  --radius-3xl: 10px;
-  --radius-4xl: 10px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 
   /* 旧类别名（.lance-* 组件仍在用）→ 设计语言原语 */
   --bg: var(--surface-0);
@@ -136,7 +144,7 @@
 .lance-task-list { flex: 1; overflow: auto; padding: 0 var(--space-2, 8px); }
 .lance-task-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-2, 8px); width: 100%; padding: var(--space-3, 12px); border: 1px solid transparent; border-radius: var(--radius-sm, 8px); text-align: left; color: var(--text, var(--foreground)); background: transparent; cursor: pointer; }
 .lance-task-row:hover, .lance-task-row.is-selected { border-color: var(--line-strong, #5b626b); background: var(--panel, var(--card)); }
-.lance-task-row.is-selected { box-shadow: inset 2px 0 0 var(--brand-blue, #0000f2); }
+.lance-task-row.is-selected { box-shadow: inset 1px 0 0 var(--brand-blue, #0000f2); }
 .lance-task-id, .lance-task-status, .lance-task-findings { font-size: var(--text-xs, .75rem); color: var(--text-3, #6b7385); }
 .lance-task-main { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
 .lance-task-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm, .8125rem); font-weight: 600; }
@@ -157,7 +165,7 @@
 .lance-context-label, .lance-status-text { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }
 .lance-status-text { grid-column: 2; }
 .lance-tabbar { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px); margin-bottom: var(--space-5, 20px); border-bottom: 1px solid var(--line, var(--border)); }
-.lance-tabbar button { display: inline-flex; align-items: center; gap: var(--space-2, 8px); min-height: var(--control-min, 44px); padding: 0 var(--space-4, 16px); border: 0; border-bottom: 2px solid transparent; color: var(--text-2, #a8b0be); background: transparent; cursor: pointer; font: inherit; font-size: var(--text-sm, .8125rem); }
+.lance-tabbar button { display: inline-flex; align-items: center; gap: var(--space-2, 8px); min-height: var(--control-min, 44px); padding: 0 var(--space-4, 16px); border: 0; border-bottom: 1px solid transparent; color: var(--text-2, #a8b0be); background: transparent; cursor: pointer; font: inherit; font-size: var(--text-sm, .8125rem); }
 .lance-tabbar button:hover, .lance-tabbar button.is-active { color: var(--text-strong, #ffffff); border-bottom-color: var(--brand-blue, #0000f2); }
 .lance-panel { margin-bottom: var(--space-5, 20px); padding: var(--space-5, 20px); border: 1px solid var(--line, var(--border)); border-radius: var(--radius-md, 12px); background: var(--panel, var(--card)); }
 .lance-section-heading { align-items: flex-start; margin-bottom: var(--space-5, 20px); }
@@ -170,7 +178,7 @@
 .button-solid { color: var(--inverse-text, #0b0c0e); border-color: var(--text-strong, #ffffff); background: var(--text-strong, #ffffff); }
 .button-quiet { border-color: var(--line, var(--border)); }
 .lance-count-grid, .lance-receipt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); }
-.lance-count-cell { min-width: 0; padding: var(--space-4, 16px); border-left: 2px solid var(--line-strong, #5b626b); background: var(--panel-inset, rgba(255,255,255,.035)); }
+.lance-count-cell { min-width: 0; padding: var(--space-4, 16px); border-left: 1px solid var(--line-strong, #5b626b); background: var(--panel-inset, rgba(255,255,255,.035)); }
 .lance-count-cell strong { display: block; margin-top: var(--space-2, 8px); font-size: var(--text-xl, 1.375rem); overflow-wrap: anywhere; }
 .lance-count-label, .lance-boundary-label { display: block; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }
 .tone-warning { border-color: var(--warn, #f3bd65); }.tone-unknown { border-color: var(--unknown, #c3c8ce); }.tone-broken { border-color: var(--bad, #ff8d87); }.tone-confirmed { border-color: var(--ok, #78d6a3); }
@@ -182,12 +190,111 @@
 .lance-error-list { margin: var(--space-2, 8px) 0 0; padding-left: var(--space-4, 16px); color: var(--bad, #ff8d87); font-size: var(--text-xs, .75rem); }
 .lance-report-details { margin-top: var(--space-5, 20px); border-top: 1px solid var(--line, var(--border)); }.lance-report-details summary { padding-top: var(--space-4, 16px); cursor: pointer; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-report-details pre { max-height: 360px; overflow: auto; margin: var(--space-3, 12px) 0 0; padding: var(--space-4, 16px); white-space: pre-wrap; color: var(--text-2, #a8b0be); background: var(--bg-subtle, #101216); }
 .lance-review-list, .lance-record-list { border-top: 1px solid var(--line, var(--border)); }.lance-review-row, .lance-record-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 220px) auto; align-items: center; gap: var(--space-3, 12px); width: 100%; padding: var(--space-4, 16px) 0; border: 0; border-bottom: 1px solid var(--line-faint, #24282d); color: inherit; background: transparent; text-align: left; cursor: pointer; }.lance-review-row:hover, .lance-record-row:hover { background: var(--panel-inset, rgba(255,255,255,.035)); }.lance-review-main, .lance-record-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }.lance-review-main strong, .lance-record-copy strong { overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-review-main span, .lance-record-copy span { overflow-wrap: anywhere; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-review-main small { color: var(--text-3, #6b7385); }.lance-review-assets { display: flex; flex-wrap: wrap; gap: 4px; color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-record-index { color: var(--text-3, #6b7385); }.lance-record-type { color: var(--text-3, #6b7385); font: var(--text-xs, .75rem) var(--font-mono, monospace); overflow-wrap: anywhere; }.lance-inline-empty { padding: var(--space-6, 24px) 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-graph-legend { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin-bottom: var(--space-4, 16px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-graph-legend span { display: inline-flex; align-items: center; gap: 4px; }.lance-graph-footer { justify-content: flex-start; flex-wrap: wrap; margin-top: var(--space-4, 16px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-graph-footer span { display: inline-flex; align-items: center; gap: 6px; }
-.lance-state-badge { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-pill, 999px); color: var(--text, var(--foreground)); font-size: var(--text-xs, .75rem); white-space: nowrap; }.lance-state-badge[data-state="confirmed"] { border-style: solid; }.lance-state-badge[data-state="reachable"] { border-style: dashed; }.lance-state-badge[data-state="passive"] { border-style: dotted; }.lance-state-badge[data-state="unknown"] { border-style: dotted; color: var(--unknown, #c3c8ce); }.lance-state-badge[data-state="warning"] { border-style: dashed; color: var(--warn, #f3bd65); }.lance-state-badge[data-state="broken"] { border-style: double; color: var(--bad, #ff8d87); }.lance-state-mark { display: inline-flex; width: 1em; justify-content: center; color: currentColor; }.lance-state-mark[data-state="reachable"] { border: 1px dashed currentColor; border-radius: 50%; line-height: .8; }.lance-state-mark[data-state="broken"] { transform: rotate(0deg); }
-.lance-delivery-banner { display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: var(--space-4, 16px); border: 1px solid var(--line-strong, #5b626b); border-left: 3px solid var(--bad, #ff8d87); background: var(--panel-inset, rgba(255,255,255,.035)); }.lance-delivery-banner[data-ready="yes"] { border-left-color: var(--ok, #78d6a3); }.lance-delivery-icon { color: var(--bad, #ff8d87); }.lance-delivery-banner[data-ready="yes"] .lance-delivery-icon { color: var(--ok, #78d6a3); }.lance-delivery-banner strong { font-size: var(--text-sm, .8125rem); }.lance-delivery-banner p { margin: 4px 0 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-verification-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }.lance-verification-meta div { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding-top: var(--space-3, 12px); border-top: 1px solid var(--line, var(--border)); }.lance-verification-meta span { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-verification-meta strong { overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-next-step { justify-content: flex-start; margin-top: var(--space-5, 20px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-next-step svg { color: var(--brand-blue, #0000f2); flex: 0 0 auto; }
-.lance-boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5, 20px); }.lance-token-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2, 8px); }.lance-token { display: inline-flex; max-width: 100%; padding: 4px 7px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-sm, 8px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); overflow-wrap: anywhere; }.lance-boundary-value { display: block; margin-top: var(--space-2, 8px); overflow-wrap: anywhere; color: var(--text, var(--foreground)); font-size: var(--text-sm, .8125rem); }.lance-loading-bar { justify-content: flex-start; margin-bottom: var(--space-4, 16px); padding: var(--space-3, 12px); border-left: 2px solid var(--brand-blue, #0000f2); color: var(--text-2, #a8b0be); background: var(--accent-soft, rgba(90,169,255,.14)); font-size: var(--text-sm, .8125rem); }.lance-empty-workspace { display: grid; min-height: 52vh; place-content: center; justify-items: center; gap: var(--space-3, 12px); color: var(--text-2, #a8b0be); text-align: center; }.lance-empty-workspace h1 { margin: 0; color: var(--text, var(--foreground)); font-size: var(--text-xl, 1.375rem); }.lance-empty-workspace p { margin: 0; font-size: var(--text-sm, .8125rem); }.lance-spin { animation: lance-spin 1s linear infinite; }.lance-detail-panel { position: fixed; z-index: var(--z-drawer, 30); top: 0; right: 0; bottom: 0; width: min(var(--detail-width, 360px), 100vw); padding: var(--space-6, 24px); overflow-y: auto; border-left: 1px solid var(--line-strong, #5b626b); background: var(--panel-elevated, #1c1f23); box-shadow: -12px 0 30px rgba(0,0,0,.24); }.lance-detail-header { align-items: flex-start; }.lance-detail-header h3 { margin: var(--space-1, 4px) 0 0; font-size: var(--text-lg, 1.125rem); }.lance-detail-meta { margin: var(--space-6, 24px) 0; }.lance-detail-meta div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3, 12px); padding: var(--space-3, 12px) 0; border-bottom: 1px solid var(--line, var(--border)); }.lance-detail-meta dt { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-detail-meta dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-raw-block { border: 1px solid var(--line, var(--border)); }.lance-raw-toolbar { padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-raw-toolbar .lance-button { min-height: 32px; padding: 0 8px; font-size: var(--text-xs, .75rem); }.lance-raw-block pre { max-height: 420px; margin: 0; padding: var(--space-3, 12px); overflow: auto; white-space: pre-wrap; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-unreviewed { margin: 0; padding: var(--space-4, 16px); color: var(--warn, #f3bd65); font-size: var(--text-sm, .8125rem); }.lance-detail-note { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); line-height: var(--leading-body, 1.58); }.lance-detail-note svg { flex: 0 0 auto; }
+.lance-state-badge { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-pill, 999px); color: var(--text, var(--foreground)); font-size: var(--text-xs, .75rem); white-space: nowrap; }.lance-state-badge[data-state="confirmed"] { border-style: solid; }.lance-state-badge[data-state="reachable"] { border-style: dashed; }.lance-state-badge[data-state="passive"] { border-style: dotted; }.lance-state-badge[data-state="unknown"] { border-style: dotted; color: var(--unknown, #c3c8ce); }.lance-state-badge[data-state="warning"] { border-style: dashed; color: var(--warn, #f3bd65); }.lance-state-badge[data-state="broken"] { border-style: dashed; color: var(--bad, #ff8d87); }.lance-state-mark { display: inline-flex; width: 1em; justify-content: center; color: currentColor; }.lance-state-mark[data-state="reachable"] { border: 1px dashed currentColor; border-radius: 50%; line-height: .8; }.lance-state-mark[data-state="broken"] { transform: rotate(0deg); }
+.lance-delivery-banner { display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: var(--space-4, 16px); border: 1px solid var(--line-strong, #5b626b); border-left: 1px solid var(--bad, #ff8d87); background: var(--panel-inset, rgba(255,255,255,.035)); }.lance-delivery-banner[data-ready="yes"] { border-left-color: var(--ok, #78d6a3); }.lance-delivery-icon { color: var(--bad, #ff8d87); }.lance-delivery-banner[data-ready="yes"] .lance-delivery-icon { color: var(--ok, #78d6a3); }.lance-delivery-banner strong { font-size: var(--text-sm, .8125rem); }.lance-delivery-banner p { margin: 4px 0 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-verification-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }.lance-verification-meta div { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding-top: var(--space-3, 12px); border-top: 1px solid var(--line, var(--border)); }.lance-verification-meta span { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-verification-meta strong { overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-next-step { justify-content: flex-start; margin-top: var(--space-5, 20px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-next-step svg { color: var(--brand-blue, #0000f2); flex: 0 0 auto; }
+.lance-boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5, 20px); }.lance-token-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2, 8px); }.lance-token { display: inline-flex; max-width: 100%; padding: 4px 7px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-sm, 8px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); overflow-wrap: anywhere; }.lance-boundary-value { display: block; margin-top: var(--space-2, 8px); overflow-wrap: anywhere; color: var(--text, var(--foreground)); font-size: var(--text-sm, .8125rem); }.lance-loading-bar { justify-content: flex-start; margin-bottom: var(--space-4, 16px); padding: var(--space-3, 12px); border-left: 1px solid var(--brand-blue, #0000f2); color: var(--text-2, #a8b0be); background: var(--accent-soft, rgba(90,169,255,.14)); font-size: var(--text-sm, .8125rem); }.lance-empty-workspace { display: grid; min-height: 52vh; place-content: center; justify-items: center; gap: var(--space-3, 12px); color: var(--text-2, #a8b0be); text-align: center; }.lance-empty-workspace h1 { margin: 0; color: var(--text, var(--foreground)); font-size: var(--text-xl, 1.375rem); }.lance-empty-workspace p { margin: 0; font-size: var(--text-sm, .8125rem); }.lance-spin { animation: lance-spin 1s linear infinite; }.lance-detail-panel { position: fixed; z-index: var(--z-drawer, 30); top: 0; right: 0; bottom: 0; width: min(var(--detail-width, 360px), 100vw); padding: var(--space-6, 24px); overflow-y: auto; border-left: 1px solid var(--line-strong, #5b626b); background: var(--panel-elevated, #1c1f23); box-shadow: none; }.lance-detail-header { align-items: flex-start; }.lance-detail-header h3 { margin: var(--space-1, 4px) 0 0; font-size: var(--text-lg, 1.125rem); }.lance-detail-meta { margin: var(--space-6, 24px) 0; }.lance-detail-meta div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3, 12px); padding: var(--space-3, 12px) 0; border-bottom: 1px solid var(--line, var(--border)); }.lance-detail-meta dt { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-detail-meta dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-raw-block { border: 1px solid var(--line, var(--border)); }.lance-raw-toolbar { padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-raw-toolbar .lance-button { min-height: 32px; padding: 0 8px; font-size: var(--text-xs, .75rem); }.lance-raw-block pre { max-height: 420px; margin: 0; padding: var(--space-3, 12px); overflow: auto; white-space: pre-wrap; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-unreviewed { margin: 0; padding: var(--space-4, 16px); color: var(--warn, #f3bd65); font-size: var(--text-sm, .8125rem); }.lance-detail-note { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); line-height: var(--leading-body, 1.58); }.lance-detail-note svg { flex: 0 0 auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .lance-shell button:focus-visible, .lance-shell input:focus-visible, .lance-shell summary:focus-visible { outline: 2px solid var(--brand-blue, #0000f2); outline-offset: 3px; }
 @keyframes lance-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   刻线层（logo 的平行羽刻 / 羽根网点）
+   纯 1px 线点纹理，铺在近黑底上；不是渐变填充，不产生光晕。
+   ============================================================ */
+.lance-etch {
+  background-image: var(--etch-hatch);
+  background-size: var(--etch-hatch-size);
+}
+.lance-halftone {
+  background-image: var(--etch-dots);
+  background-size: var(--etch-dots-size);
+}
+.lance-etch-band {
+  position: relative;
+  border-block: 1px solid var(--line);
+  background-image: var(--etch-hatch);
+  background-size: var(--etch-hatch-size);
+}
+
+/* 侧栏：刻线底 + 一条 1px 收口。收起态整块消失（品牌位由组件控制）。 */
+:root[data-theme-preset="lance"] [data-slot="sidebar-inner"] {
+  background-color: var(--surface-0);
+  background-image: var(--etch-hatch);
+  background-size: var(--etch-hatch-size);
+  border-right: 1px solid var(--line);
+  box-shadow: none;
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar-footer"] {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  background-image: var(--etch-dots);
+  background-size: var(--etch-dots-size);
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar-inset"] {
+  box-shadow: none;
+}
+
+/* 导航行高 34；分组行 28。选中只给 1px 蓝刻线，不浮起、不发光。 */
+:root[data-theme-preset="lance"] [data-sidebar="menu-button"] {
+  height: var(--row);
+  border-radius: var(--r-1);
+  box-shadow: none;
+}
+:root[data-theme-preset="lance"] [data-sidebar="menu-sub-button"] {
+  height: var(--row-head);
+  border-radius: var(--r-1);
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--surface-1);
+  box-shadow: inset 1px 0 0 0 var(--brand-blue);
+  color: var(--ink);
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"]:hover {
+  background: var(--surface-1);
+  box-shadow: none;
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* 标签页：1px 边框 + 选中 1px 蓝下沿；无阴影。 */
+:root[data-theme-preset="lance"] [data-slot="tabs-list"] {
+  height: var(--row-head);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  background: transparent;
+}
+:root[data-theme-preset="lance"] [data-slot="tabs-trigger"] {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-theme-preset="lance"] [data-slot="tabs-trigger"][data-active] {
+  color: var(--ink);
+  background: var(--surface-1);
+  box-shadow: inset 0 -1px 0 0 var(--brand-blue);
+}
+:root[data-theme-preset="lance"] [data-slot="tabs-trigger"]::after {
+  content: none;
+}
+
+/* 一处动效：只有品牌字标的套色 1px→2px / 600ms。
+   其余 hover、按钮、行、标签页、侧栏折叠一律瞬时，不位移、不放大。 */
+:root[data-theme-preset="lance"] *,
+:root[data-theme-preset="lance"] *::before,
+:root[data-theme-preset="lance"] *::after {
+  transition: none !important;
+}
+:root[data-theme-preset="lance"] .brand-word::before,
+:root[data-theme-preset="lance"] .brand-word::after {
+  transition: translate var(--dur-settle) var(--ease-settle) !important;
+}
+:root[data-theme-preset="lance"] [data-slot="button"]:active {
+  transform: none;
+}
+
 
 @media (max-width: 980px) {
   .lance-shell { grid-template-columns: minmax(208px, 240px) minmax(0, 1fr); }

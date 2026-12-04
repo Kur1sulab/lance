@@ -4044,7 +4044,7 @@
     },
     "graph": {
       "title": "Fact graph",
-      "hint": "Facts on the left, intents on the right. Blue = derived from fact, orange = yields fact. Drag to rearrange.",
+      "hint": "Facts on the left, intents on the right. Solid = yields fact, dashed = derived from fact. Drag to rearrange.",
       "tabFacts": "Fact graph (control plane)",
       "tabNative": "Asset graph (native)",
       "nativeHint": "Native: goal / intent / fact / finding + asset anchors"
@@ -4090,7 +4090,7 @@
       "readOnly": "read-only action",
       "mutating": "mutating action",
       "compatShort": "compat",
-      "footer": "Blue dot = read-only · red dot = mutation/post · legacy names remain for historical inputs",
+      "footer": "Hollow dot = read-only · red dot = mutation/post · legacy names remain for historical inputs",
       "groups": {
         "recon": "Recon",
         "scan": "Scan",

@@ -470,8 +470,8 @@ html {
   content: none;
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--surface-2);
-  box-shadow: inset 2px 0 0 0 var(--brand-blue);
+  background: var(--surface-1);
+  box-shadow: inset 1px 0 0 0 var(--brand-blue);
   color: var(--ink);
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
@@ -504,7 +504,7 @@ html {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }
 :root[data-theme-preset="lance"] tbody td {
   height: var(--row);
