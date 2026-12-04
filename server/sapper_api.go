@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/Kur1sulab/lance/db"
+	"github.com/Kur1sulab/lance/internal/action"
 	"github.com/Kur1sulab/lance/sapper"
 )
 
@@ -616,6 +617,13 @@ func (s *Server) sapperState(w http.ResponseWriter, r *http.Request) {
 func (s *Server) sapperMetrics(w http.ResponseWriter, r *http.Request) {
 	dto := buildDTO(s.m.ResolveTask(r.URL.Query().Get("task")), r.URL.Query().Get("task"))
 	writeJSON(w, 200, map[string]any{"metrics": dto.Metrics, "convergence": dto.Convergence, "mode": dto.Mode})
+}
+
+// sapperActions GET /api/sapper/actions
+// 动作字典的唯一真源是 orchestrator/internal/action 的 specs 表；
+// 控制台只渲染这份清单，不另存 kind 副本，避免前后端漂移。
+func (s *Server) sapperActions(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, 200, map[string]any{"actions": action.Specs()})
 }
 
 // sapperFact POST /api/sapper/fact

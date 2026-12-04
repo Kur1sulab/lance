@@ -11,7 +11,7 @@ package brain
 import (
 	"context"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 )
 
 type Finding struct {

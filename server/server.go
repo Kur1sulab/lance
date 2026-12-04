@@ -928,6 +928,7 @@ func (s *Server) Handler() http.Handler {
 	// data/sapper/<task>.json 的 sidecar（三振/族禁用/覆盖/流水）。
 	mux.HandleFunc("GET /api/sapper/targets", s.sapperTargets)
 	mux.HandleFunc("GET /api/sapper/state", s.sapperState)
+	mux.HandleFunc("GET /api/sapper/actions", s.sapperActions)
 	mux.HandleFunc("GET /api/sapper/metrics", s.sapperMetrics)
 	mux.HandleFunc("POST /api/sapper/fact", s.sapperFact)
 	mux.HandleFunc("POST /api/sapper/intent", s.sapperIntent)

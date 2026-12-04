@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 )
 
 // 这组用例守的是「出站不出事」这条线：prompt 拼出来的每一个字节都会经过

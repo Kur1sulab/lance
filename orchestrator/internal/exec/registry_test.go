@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 )
 
 // fake 是一个只用于测试的执行器，用来验证路由确实按 Kinds() 走。

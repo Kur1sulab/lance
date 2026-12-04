@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Kur1sulab/lance/orchestrator/internal/action"
+	"github.com/Kur1sulab/lance/internal/action"
 )
 
 // 这些用例守 rerun 的三条底线：
