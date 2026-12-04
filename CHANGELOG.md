@@ -3,6 +3,15 @@
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)：修 bug 走 patch，加能力走 minor，
 数据库结构或 API 契约不兼容才走 major。
 
+## v2.7.0 — 2026-12-04
+
+### 变更 · Web 前端改为 Wing 设计语言（品牌字标，不搬别人的标志）
+
+- token 改造而非另起主题：`--background/--card/--border/--foreground` 等既有变量接到 wing 值，
+  另把 `--wing-blue` 改名为 `--brand-blue`，`--font-wing-*` 改名为 `--font-lance-*`（避开 Tailwind `@theme` 撞名）；
+- 侧栏品牌位是 `LANCE` 字标 + 1px 套色微偏，收起成图标轨时整块消失；登录/初始化页同样换字标（浅底走 multiply 变体）；
+- **删掉此前贴上去的 Hermes 翅膀组件与 256KB 素材**；动作空间、事实图按 class/status 收敛配色；
+- 新增 `web/src/brand-mark.test.ts`：断言无 wing 资源、无 `.wing` 规则、三处品牌位都是 `brand-word`。
 ## v2.6.0 — 2026-12-04
 
 ### 新增 · 元动作执行器 + 动作覆盖率对外暴露
