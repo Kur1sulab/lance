@@ -2,15 +2,7 @@
 
 import * as React from "react";
 
-import {
-  ActivityIcon,
-  ChevronRightIcon,
-  CircleDotIcon,
-  Loader2Icon,
-  ShieldAlertIcon,
-  ShieldCheckIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { ChevronRightIcon, Loader2Icon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -29,15 +21,6 @@ import {
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-const GROUP_TONE: Record<ActionGroup, string> = {
-  recon: "text-slate-500",
-  scan: "text-blue-500",
-  verify: "text-emerald-500",
-  mutate: "text-amber-500",
-  post: "text-orange-500",
-  meta: "text-violet-500",
-};
-
 type LoadState =
   | { state: "loading" }
   | { state: "error"; message: string }
@@ -45,6 +28,9 @@ type LoadState =
 
 // 动作清单来自 GET /api/sapper/actions（Go 侧 specs 表）。
 // 前端不保存 kind 副本：接口读不到就明确报错，不拿硬编码清单顶替。
+//
+// 视觉（设计语言 §7）：颜色只活在两处 —— 蓝点 = 只读/正常，红点 = 需人工放行。
+// 未实装不是错误，是「未知」：ink-3 文字 + 虚线，不上红色。
 export function ActionSpacePanel() {
   const t = useTranslations("sapper");
   const [group, setGroup] = React.useState<ActionGroup | "all">("all");
@@ -83,27 +69,30 @@ export function ActionSpacePanel() {
       <CardHeader className="px-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <ActivityIcon className="size-4 text-emerald-500" />
+            <CardTitle className="flex items-center gap-2 text-sm font-medium">
               {t("actionSpace.title")}
-              <Badge variant="secondary" className="font-mono text-[10px]">
+              <Badge variant="outline" className="stat text-[10px] tracking-normal normal-case">
                 {coverage ? t("actionSpace.coverage", { have: coverage.have, total: coverage.total }) : "—"}
               </Badge>
             </CardTitle>
-            <CardDescription className="mt-1 text-[11px]">{t("actionSpace.hint")}</CardDescription>
+            <CardDescription className="mt-1 text-[11px] leading-4">{t("actionSpace.hint")}</CardDescription>
           </div>
-          <div className="shrink-0 text-right text-[10px] text-muted-foreground">
+          <div className="stat shrink-0 text-right text-[10px] text-muted-foreground">
             <div>{t("actionSpace.canonical", { count: load.state === "ready" ? canonical : "—" })}</div>
             <div>{t("actionSpace.compat", { count: load.state === "ready" ? actions.length - canonical : "—" })}</div>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-2 px-3">
+        {/* 动作族分组标题：11px 大写 --ink-3，选中才回到 --ink；不再按族着色 */}
         <div className="flex flex-wrap gap-1" role="toolbar" aria-label={t("actionSpace.filterLabel")}>
           <Button
             size="sm"
-            variant={group === "all" ? "secondary" : "ghost"}
-            className="h-6 px-2 text-[10px]"
+            variant="ghost"
+            className={cn(
+              "stat h-6 rounded-[2px] px-2 text-[11px] uppercase tracking-[.12em]",
+              group === "all" ? "text-foreground" : "text-muted-foreground",
+            )}
             onClick={() => setGroup("all")}
             disabled={load.state !== "ready"}
           >
@@ -113,19 +102,21 @@ export function ActionSpacePanel() {
             <Button
               key={item.group}
               size="sm"
-              variant={group === item.group ? "secondary" : "ghost"}
-              className="h-6 gap-1 px-2 text-[10px]"
+              variant="ghost"
+              className={cn(
+                "stat h-6 gap-1.5 rounded-[2px] px-2 text-[11px] uppercase tracking-[.12em]",
+                group === item.group ? "text-foreground" : "text-muted-foreground",
+              )}
               onClick={() => setGroup(item.group)}
               disabled={load.state !== "ready"}
             >
-              <span className={cn("size-1.5 rounded-full bg-current", GROUP_TONE[item.group])} />
               {t(`actionSpace.groups.${item.group}`)}
-              <span className="font-mono tabular-nums">{item.count}</span>
+              <span className="text-[10px] text-muted-foreground">{item.count}</span>
             </Button>
           ))}
         </div>
         <ScrollArea className="h-[176px] pr-2">
-          <div className="space-y-1">
+          <div>
             {load.state === "loading" && (
               <div className="flex items-center justify-center gap-1.5 py-6 text-[11px] text-muted-foreground">
                 <Loader2Icon className="size-3 animate-spin" />
@@ -133,8 +124,8 @@ export function ActionSpacePanel() {
               </div>
             )}
             {load.state === "error" && (
-              <div className="flex items-start gap-1.5 rounded-md border border-amber-500/40 px-2 py-1.5 text-[11px] text-amber-500">
-                <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
+              <div className="flex items-start gap-1.5 rounded-[2px] border border-dashed border-[color:var(--line-strong)] px-2 py-1.5 text-[11px]">
+                <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
                   <div>{t("actionSpace.unavailable")}</div>
                   <div className="truncate text-[10px] text-muted-foreground" title={load.message}>
@@ -154,25 +145,34 @@ export function ActionSpacePanel() {
                   <div
                     key={item.kind}
                     className={cn(
-                      "flex items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 text-[11px]",
-                      unimplemented && "border-dashed text-muted-foreground",
+                      "flex h-[30px] items-center gap-2 border-b border-[color:var(--line)] px-1 text-[11px] last:border-b-0",
+                      unimplemented && "text-muted-foreground",
                     )}
                   >
+                    {/* 单点而非色块：蓝 = 只读，红 = 会改变目标状态（需人工放行） */}
                     {item.mutating ? (
-                      <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" aria-label={t("actionSpace.mutating")} />
+                      <span
+                        aria-label={t("actionSpace.mutating")}
+                        title={t("actionSpace.mutating")}
+                        className="size-[5px] shrink-0 rounded-full bg-[var(--fringe-red)]"
+                      />
                     ) : (
-                      <ShieldCheckIcon
-                        className={cn("size-3.5 shrink-0", unimplemented ? "text-muted-foreground/60" : "text-emerald-500")}
+                      <span
                         aria-label={t("actionSpace.readOnly")}
+                        title={t("actionSpace.readOnly")}
+                        className={cn(
+                          "size-[5px] shrink-0 rounded-full",
+                          unimplemented
+                            ? "border border-dashed border-[color:var(--line-strong)]"
+                            : "bg-[var(--brand-blue)]",
+                        )}
                       />
                     )}
-                    <span className={cn("min-w-0 flex-1 truncate font-mono", unimplemented && "text-muted-foreground")}>
-                      {item.kind}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground/70">{item.executor}</span>
+                    <span className="min-w-0 flex-1 truncate font-mono">{item.kind}</span>
+                    <span className="shrink-0 text-[10px] text-muted-foreground/80">{item.executor}</span>
                     {unimplemented && (
                       <span
-                        className="shrink-0 rounded-sm border border-border px-1 text-[9px] text-muted-foreground"
+                        className="shrink-0 rounded-[2px] border border-dashed border-[color:var(--line-strong)] px-1 text-[9px] text-muted-foreground"
                         title={t("actionSpace.uncoveredCount", { count: uncovered.size })}
                       >
                         {t("actionSpace.notImplemented")}
@@ -183,19 +183,20 @@ export function ActionSpacePanel() {
                         {t("actionSpace.compatShort")} {item.alias_of}
                       </span>
                     )}
-                    <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/50" />
+                    <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/40" />
                   </div>
                 );
               })}
           </div>
         </ScrollArea>
-        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[color:var(--line)] pt-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <CircleDotIcon className="size-3 text-emerald-500" />
+            <span className="size-[5px] rounded-full bg-[var(--brand-blue)]" aria-hidden="true" />
+            <span className="size-[5px] rounded-full bg-[var(--fringe-red)]" aria-hidden="true" />
             {t("actionSpace.footer")}
           </span>
           {uncovered.size > 0 && (
-            <span className="shrink-0 tabular-nums">{t("actionSpace.uncoveredCount", { count: uncovered.size })}</span>
+            <span className="stat shrink-0">{t("actionSpace.uncoveredCount", { count: uncovered.size })}</span>
           )}
         </div>
       </CardContent>

@@ -72,12 +72,17 @@ export default function SetupPage() {
     <div className="flex h-dvh">
       {/* Left panel */}
       <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex w-full flex-col items-center justify-center gap-6">
           <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Lance" width={160} height={160} className="relative brightness-0 invert" />
+          {/* 品牌位：字标 + 套色微偏；左栏是 --ink 浅底，offset 层换 multiply 才看得见 */}
+          <span
+            className="brand-word brand-word--on-light relative text-[56px] text-primary-foreground"
+            data-word="LANCE"
+          >
+            LANCE
+          </span>
         </div>
       </div>
 

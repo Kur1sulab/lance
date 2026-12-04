@@ -35,6 +35,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
+import { toneClasses, toneDot } from "@/lib/status";
 import type { SapperTarget } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -282,14 +283,20 @@ function TargetCard({ row }: { row: SapperTarget }) {
           </div>
           <span
             className={cn(
-              "shrink-0 rounded-md border px-1.5 py-0.5 text-[11px]",
-              row.converged
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
-                : running
-                  ? "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300"
-                  : "border-border bg-muted text-muted-foreground",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border px-1.5 py-0.5 text-[11px] leading-4",
+              row.converged ? toneClasses.green : running ? toneClasses.blue : toneClasses.slate,
             )}
           >
+            <span
+              className={cn(
+                "size-[4px] rounded-full",
+                row.converged
+                  ? toneDot.green
+                  : running
+                    ? "bg-[var(--brand-blue)]"
+                    : "border border-dashed border-[color:var(--line-strong)]",
+              )}
+            />
             {row.converged ? t("target.stateConverged") : running ? t("target.stateRunning") : t("target.statePaused")}
           </span>
         </div>
@@ -304,7 +311,7 @@ function TargetCard({ row }: { row: SapperTarget }) {
           <span>
             {t("frontier.ready")} {row.ready}
           </span>
-          {row.banned > 0 && <span className="text-red-500">禁族 {row.banned}</span>}
+          {row.banned > 0 && <span className="text-[var(--fringe-red)]">禁族 {row.banned}</span>}
         </div>
 
         <div className="flex items-center gap-2">
