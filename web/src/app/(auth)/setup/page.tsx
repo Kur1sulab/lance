@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 
 import { useTranslations } from "next-intl";
 
-import { Wing } from "@/components/brand/wing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,12 +72,17 @@ export default function SetupPage() {
     <div className="flex h-dvh">
       {/* Left panel */}
       <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex w-full items-center justify-center">
+        <div className="relative flex w-full flex-col items-center justify-center gap-6">
           <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* 登录/初始化位：Full 档，≥320px。容器按 1008.72/433.61 撑开，不写死 height */}
-          <Wing variant="full" />
+          {/* 品牌位：字标 + 套色微偏；左栏是 --ink 浅底，offset 层换 multiply 才看得见 */}
+          <span
+            className="brand-word brand-word--on-light relative text-[56px] text-primary-foreground"
+            data-word="LANCE"
+          >
+            LANCE
+          </span>
         </div>
       </div>
 

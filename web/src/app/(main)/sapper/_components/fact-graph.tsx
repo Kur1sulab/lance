@@ -32,7 +32,7 @@ type SapperNodeData = {
   note?: string;
 };
 
-// 节点不着色：颜色只留给状态（Wing §7）。kind 用 ink-3，正文 ink，
+// 节点不着色：颜色只留给状态（设计语言 §7）。kind 用 ink-3，正文 ink，
 // 蓝 = 进行/前沿，绿 = 完成，红 = 放弃，虚线 = 阻塞。
 const KIND_META: Record<string, { icon: React.ReactNode; w: number }> = {
   intent: { icon: <CrosshairIcon className="size-3" />, w: 268 },
@@ -60,7 +60,7 @@ function StateMark({ state }: { state: string }) {
   if (state === "frontier") {
     return (
       <span className="ml-auto flex items-center gap-1 text-[10px] text-foreground">
-        <span className="size-[4px] rounded-full bg-[var(--wing-blue)]" />
+        <span className="size-[4px] rounded-full bg-[var(--brand-blue)]" />
         {state}
       </span>
     );

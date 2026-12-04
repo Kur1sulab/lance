@@ -5,7 +5,7 @@
 
 export type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "rose" | "violet" | "slate";
 
-// Wing §7：状态只用「文字色 + 1px 边 + 单点」，不再用整块色底。
+// 设计语言 §7：状态只用「文字色 + 1px 边 + 单点」，不再用整块色底。
 // 蓝 = 正常/进行，绿 = 成功，红 = 失败/危险，警告 = ink-2 + 虚线，
 // 其余（slate/violet）= 三级文字。rose 是最严重的红，用 2px 左沿加压。
 export const toneClasses: Record<Tone, string> = {
@@ -21,7 +21,7 @@ export const toneClasses: Record<Tone, string> = {
 
 export const toneDot: Record<Tone, string> = {
   neutral: "bg-[var(--ink-3)]",
-  blue: "bg-[var(--wing-blue)]",
+  blue: "bg-[var(--brand-blue)]",
   green: "bg-[var(--fringe-green)]",
   amber: "bg-[var(--ink-2)]",
   red: "bg-[var(--fringe-red)]",

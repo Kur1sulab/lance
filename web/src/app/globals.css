@@ -285,104 +285,90 @@ html {
 }
 
 /* ============================================================
-   Wing 设计语言层（源：products-design/wing-language）
+   设计语言层（源：products-design/wing-language/tokens.css）
+   借的是手法：蚀刻/网点质感、错版套色偏移、每屏一处彩色焦点。
+   Hermes 的翅膀是别人的品牌资产 —— 界面里不出现，也不做剪影复用。
    变量在 src/styles/presets/lance.css 接头；这里只放形状、排版与状态纪律。
    禁止：渐变填充任何面、发光、卡片浮起、装饰色块。
    ============================================================ */
 
-/* --- 品牌翅膀：同一张图三层，绿/红是套色偏移层 -------------
-   <div class="wing"><i></i><i></i><i></i></div>
-   每屏至多一处，尺寸 ≥ 96px，不做小图标。 */
-.wing {
+/* --- 品牌位：产品字标 + 1px 套色微偏（DESIGN-LANGUAGE §1.1） ------
+   <span class="brand-word" data-word="LANCE">LANCE</span>
+   data-word 必须与字标文本一致 —— 绿/红两层是伪元素用 attr() 复制的字标。
+   绿 +1px / 红 −1px、opacity .18、screen 混合：近黑底上看得见"没对准"，
+   又不糊字。悬停/聚焦把偏移拉到 2px，600ms 回位 —— 全语言唯一的"动"。 */
+.brand-word {
   position: relative;
-  isolation: isolate;
-  color: var(--wing-blue);
-  width: min(48rem, 100% - 1rem, 52vh);
-  aspect-ratio: 1008.72 / 433.61;
-  margin-inline: auto;
-  --wing-mask: url("/wing.svg");
-  --wing-pull-x: 0px;
-  --wing-pull-y: 0px;
-}
-.wing > * {
-  position: absolute;
-  top: 45.957%;
-  left: 48.262%;
-  width: 50.142%;
-  aspect-ratio: 78.1 / 156.92;
-  background: currentColor;
-  rotate: 45deg;
-  translate: -50% -50%;
-  -webkit-mask: var(--wing-mask) center / contain no-repeat;
-  mask: var(--wing-mask) center / contain no-repeat;
-  -webkit-mask-mode: luminance;
-  mask-mode: luminance;
-}
-.wing > :nth-child(n + 2) {
-  opacity: 0.45;
-  mix-blend-mode: color-dodge;
-}
-.wing > :nth-child(2) {
-  top: calc(45.957% + 1.296%);
-  left: calc(48.262% + 0.558%);
-  background: var(--fringe-green);
-  translate: calc(-50% + var(--wing-pull-x)) calc(-50% + var(--wing-pull-y));
-}
-.wing > :nth-child(3) {
-  top: calc(45.957% - 0.862%);
-  left: calc(48.262% - 0.928%);
-  background: var(--fringe-red);
-  translate: calc(-50% - var(--wing-pull-x)) calc(-50% - var(--wing-pull-y));
-}
-.wing:not([data-pulled]) > :nth-child(n + 2) {
-  transition: translate var(--dur-settle) var(--ease-settle);
-}
-
-/* --- Mark 档（96–300px）：单色剪影，只有一层 -------------------
-   <div class="wing wing--mark"></div>
-   不加套色、不加 color-dodge：retro 网点纹理在小尺寸下会糊成彩色噪点。
-   容器必须是正方形（比例由 ::before 的 47% × 94% + 45° 固定）；
-   禁止写死 height，否则翅膀会被裁成一条。 */
-.wing--mark {
-  width: var(--wing-mark, 120px);
-  aspect-ratio: 1;
-  margin-inline: 0;
-}
-.wing--mark > * {
-  display: none;
-}
-.wing--mark::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 47%;
-  height: 94%;
-  background: currentColor;
-  rotate: 45deg;
-  translate: -50% -50%;
-  -webkit-mask: var(--wing-mask) center / contain no-repeat;
-  mask: var(--wing-mask) center / contain no-repeat;
-  -webkit-mask-mode: luminance;
-  mask-mode: luminance;
-}
-
-/* 侧栏品牌位：Mark 档，固定 120px（≥96px），不居中 */
-.wing--brand {
-  width: 120px;
-  margin-inline: 0;
-}
-
-.wordmark {
-  font-family: var(--font-wing-body);
+  display: inline-block;
+  font-family: var(--font-lance-body);
   font-weight: 700;
-  line-height: 0.9;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  --brand-shift: 1px;
+}
+.brand-word::before,
+.brand-word::after {
+  content: attr(data-word);
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  translate: var(--brand-shift) 0;
+  transition: translate var(--dur-settle) var(--ease-settle);
+}
+.brand-word::before {
+  color: var(--fringe-green);
+}
+.brand-word::after {
+  color: var(--fringe-red);
+  translate: calc(-1 * var(--brand-shift)) 0;
+}
+.brand-word:hover,
+.brand-word:focus-visible {
+  --brand-shift: 2px;
+}
+/* 浅底（初始化页左栏是 --ink 白）：screen 在浅底等于洗白，换 multiply 才留得住错版感 */
+.brand-word--on-light::before,
+.brand-word--on-light::after {
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-word::before,
+  .brand-word::after {
+    transition: none;
+  }
+}
+
+/* 字标下的 1px 短线，左端一处极细绿/红偏（可选，侧栏用） */
+.brand-rule {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+.brand-rule::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 28px;
+  height: 1px;
+  background: var(--brand-blue);
+  box-shadow:
+    1px 0 0 rgba(121, 242, 0, 0.55),
+    -1px 0 0 rgba(242, 0, 0, 0.55);
+}
+
+/* 浅底变体：初始化页左栏是 --ink 白 */
+.brand-rule--on-light {
+  background: rgba(11, 13, 18, 0.16);
 }
 
 .stat {
-  font-family: var(--font-wing-mono);
+  font-family: var(--font-lance-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -396,7 +382,7 @@ html {
 /* --- 底色 / 线 / 圆角 ------------------------------------- */
 
 :root[data-theme-preset="lance"] body {
-  font-family: var(--font-wing-body);
+  font-family: var(--font-lance-body);
   font-variant-numeric: tabular-nums;
   background-image: none; /* 网格底纹取消：近黑纯底 */
 }
@@ -485,7 +471,7 @@ html {
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
   background: var(--surface-2);
-  box-shadow: inset 2px 0 0 0 var(--wing-blue);
+  box-shadow: inset 2px 0 0 0 var(--brand-blue);
   color: var(--ink);
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
@@ -494,7 +480,7 @@ html {
   box-shadow: none;
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] svg {
-  color: var(--wing-blue);
+  color: var(--brand-blue);
 }
 
 /* --- 数字：等宽 + tabular-nums ---------------------------- */
@@ -504,7 +490,7 @@ html {
 :root[data-theme-preset="lance"] pre,
 :root[data-theme-preset="lance"] [data-num],
 :root[data-theme-preset="lance"] [class*="font-mono"] {
-  font-family: var(--font-wing-mono);
+  font-family: var(--font-lance-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -541,8 +527,8 @@ html {
   width: 2px;
   height: 2px;
   border-radius: 50%;
-  background: var(--wing-blue);
-  box-shadow: 0 0 0 1px var(--wing-blue);
+  background: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
   margin-right: 6px;
   vertical-align: middle;
 }
@@ -586,7 +572,7 @@ html {
 
 /* 焦点：1px 蓝环（颜色变亮，不加粗） */
 :root[data-theme-preset="lance"] :focus-visible {
-  outline: 1px solid var(--wing-blue);
+  outline: 1px solid var(--brand-blue);
   outline-offset: 1px;
 }
 

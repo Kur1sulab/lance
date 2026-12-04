@@ -29,7 +29,7 @@ type LoadState =
 // 动作清单来自 GET /api/sapper/actions（Go 侧 specs 表）。
 // 前端不保存 kind 副本：接口读不到就明确报错，不拿硬编码清单顶替。
 //
-// 视觉（Wing §7）：颜色只活在两处 —— 蓝点 = 只读/正常，红点 = 需人工放行。
+// 视觉（设计语言 §7）：颜色只活在两处 —— 蓝点 = 只读/正常，红点 = 需人工放行。
 // 未实装不是错误，是「未知」：ink-3 文字 + 虚线，不上红色。
 export function ActionSpacePanel() {
   const t = useTranslations("sapper");
@@ -164,7 +164,7 @@ export function ActionSpacePanel() {
                           "size-[5px] shrink-0 rounded-full",
                           unimplemented
                             ? "border border-dashed border-[color:var(--line-strong)]"
-                            : "bg-[var(--wing-blue)]",
+                            : "bg-[var(--brand-blue)]",
                         )}
                       />
                     )}
@@ -191,7 +191,7 @@ export function ActionSpacePanel() {
         </ScrollArea>
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[color:var(--line)] pt-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="size-[5px] rounded-full bg-[var(--wing-blue)]" aria-hidden="true" />
+            <span className="size-[5px] rounded-full bg-[var(--brand-blue)]" aria-hidden="true" />
             <span className="size-[5px] rounded-full bg-[var(--fringe-red)]" aria-hidden="true" />
             {t("actionSpace.footer")}
           </span>

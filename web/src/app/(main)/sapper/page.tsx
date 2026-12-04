@@ -293,7 +293,7 @@ function TargetCard({ row }: { row: SapperTarget }) {
                 row.converged
                   ? toneDot.green
                   : running
-                    ? "bg-[var(--wing-blue)]"
+                    ? "bg-[var(--brand-blue)]"
                     : "border border-dashed border-[color:var(--line-strong)]",
               )}
             />

@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { useShallow } from "zustand/react/shallow";
 
-import { Wing } from "@/components/brand/wing";
 import {
   Sidebar,
   SidebarContent,
@@ -22,8 +21,9 @@ import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { SidebarSupportCard } from "./sidebar-support-card";
 
-// 品牌位：翅膀只在这里出现一次，用 Mark 档（单色剪影 / 120px，Wing §1.1）。
-// 收起成图标轨时整块收掉 —— 不留半个标志，也不留一个带内边距的空盒子。
+// 品牌位：LANCE 字标 + 1px 套色微偏（DESIGN-LANGUAGE §1.1）。
+// data-word 与字标文本必须一字不差 —— 绿/红两层是伪元素复制字标做的错版偏移。
+// 收起成图标轨时整块收掉 —— 不留半个字标，也不留一个带内边距的空盒子。
 function SidebarBrand() {
   const { state, isMobile } = useSidebar();
   if (state === "collapsed" && !isMobile) return null;
@@ -31,12 +31,14 @@ function SidebarBrand() {
     <Link
       prefetch={false}
       href={LANDING_PATH}
-      className="flex flex-col gap-3 px-2 pt-2 pb-3 outline-hidden"
+      className="flex flex-col gap-2.5 px-2 pt-2 pb-3 outline-hidden"
     >
-      <Wing variant="mark" className="wing--brand" />
+      <span className="brand-word text-[20px]" data-word="LANCE">
+        LANCE
+      </span>
       <div className="min-w-0">
-        <div className="wordmark text-[15px] text-foreground">{APP_CONFIG.name}</div>
-        <div className="stat mt-1.5 text-[10px] tracking-[.14em] text-muted-foreground uppercase">
+        <span className="brand-rule w-full" aria-hidden="true" />
+        <div className="stat mt-2 text-[10px] tracking-[.14em] text-muted-foreground uppercase">
           v{APP_CONFIG.version}
         </div>
       </div>
