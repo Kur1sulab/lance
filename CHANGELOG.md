@@ -3,6 +3,16 @@
 版本号按 [语义化版本](https://semver.org/lang/zh-CN/)：修 bug 走 patch，加能力走 minor，
 数据库结构或 API 契约不兼容才走 major。
 
+## v2.9.0 — 2026-12-04
+
+### 新增 · 浅色档（纸本）
+
+- 主题层 light 档从「与 dark 同值」改成真的纸本：纸 `#f6f4ef`、墨 `#12141a`、线 `rgba(18,20,26,.16/.32)`、主色 `#1e05e6`；
+- 套色 `multiply .22`；刻线 `--etch-dots/--etch-hatch` 在纸上改黑 6–8%，仍只铺侧栏与空态；
+- 接 next-themes（storageKey `theme_mode`，默认 dark），浅色下事实图、动作空间、表格均可读；
+- **修一个真 bug**：mock / 退化态下 `graph/guard/policy/frontier` 缺字段会让 run 页整页白屏，
+  现在在数据入口归一化，组件也给了默认值（事实图 `nodes=[]`）；
+- 全量：vitest 35 passed、tsc 0、i18n 一致、go test ./server ok。
 ## v2.8.0 — 2026-12-04
 
 ### 变更 · Web 按 logo 视觉语言重排（刻线底纹进侧栏）
