@@ -138,6 +138,32 @@ export default function SapperPage() {
     setTaskID(id);
   }, []);
   const [state, setState] = React.useState<SapperState | null>(null);
+  // 后端在 mock / 退化态下可能只给部分字段（实际踩到：graph 缺失导致 run 页白屏）。
+  // 在这里补齐默认结构，页面各处就不用到处写 ?. ——缺的是数据，不该是崩溃。
+  const normalizeState = React.useCallback((s: SapperState): SapperState => {
+    const raw = s as unknown as Record<string, unknown>;
+    const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+    return {
+      ...s,
+      graph: {
+        ...obj(raw.graph),
+        facts: Array.isArray(obj(raw.graph).facts) ? (obj(raw.graph).facts as unknown[]) : [],
+        intents: Array.isArray(obj(raw.graph).intents) ? (obj(raw.graph).intents as unknown[]) : [],
+      },
+      guard: {
+        ...obj(raw.guard),
+        stalled: Array.isArray(obj(raw.guard).stalled) ? (obj(raw.guard).stalled as unknown[]) : [],
+        banned_list: Array.isArray(obj(raw.guard).banned_list) ? (obj(raw.guard).banned_list as unknown[]) : [],
+      },
+      policy: { stall_threshold: 0, budget_steps: 0, max_strikes: 3, ...obj(raw.policy) },
+      frontier: {
+        ready: Array.isArray(obj(raw.frontier).ready) ? (obj(raw.frontier).ready as unknown[]) : [],
+        blocked: Array.isArray(obj(raw.frontier).blocked) ? (obj(raw.frontier).blocked as unknown[]) : [],
+      },
+      families: Array.isArray(raw.families) ? raw.families : [],
+      denied: Array.isArray(raw.denied) ? raw.denied : [],
+    } as unknown as SapperState;
+  }, []);
   const [paused, setPaused] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [err, setErr] = React.useState<string | null>(null);
@@ -149,7 +175,7 @@ export default function SapperPage() {
       if (!quiet) setLoading(true);
       try {
         const s = await api.sapperState(id || undefined);
-        setState(s);
+        setState(normalizeState(s));
         setPaused(Boolean((s as unknown as { paused?: boolean }).paused));
         setErr(null);
       } catch (e) {

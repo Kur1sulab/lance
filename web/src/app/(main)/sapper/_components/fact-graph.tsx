@@ -60,9 +60,9 @@ function StateGlyph({ state }: { state: string }) {
     return <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full border border-[var(--ink-2)]" />;
   }
   if (state === "blocked" || state === "abandoned") {
-    return <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full border border-dashed border-[var(--ink-3)]" />;
+    return <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full border border-dashed border-[var(--text-3)]" />;
   }
-  return <span aria-hidden="true" className="size-[3px] shrink-0 bg-[var(--ink-3)]" />;
+  return <span aria-hidden="true" className="size-[3px] shrink-0 bg-[var(--text-3)]" />;
 }
 
 function SapperNodeView({ data }: NodeProps) {
@@ -79,15 +79,15 @@ function SapperNodeView({ data }: NodeProps) {
       )}
       style={{ width: s.w }}
     >
-      <Handle type="target" position={Position.Left} className="!size-1 !border-0 !bg-[var(--ink-3)]" />
+      <Handle type="target" position={Position.Left} className="!size-1 !border-0 !bg-[var(--text-3)]" />
       <div className="flex items-center gap-1.5">
         <StateGlyph state={d.state} />
         <span className="flex size-3.5 items-center justify-center text-muted-foreground">{s.icon}</span>
         <span className="font-mono text-[9px] tracking-[.12em] text-muted-foreground uppercase">{d.kind}</span>
-        <span className="stat ml-auto text-[9px] text-[var(--ink-3)]">{d.state || "—"}</span>
+        <span className="stat ml-auto text-[9px] text-[var(--text-3)]">{d.state || "—"}</span>
       </div>
       <div className="mt-0.5 line-clamp-2 text-[11px] leading-4 text-foreground/85">{d.label || "—"}</div>
-      <Handle type="source" position={Position.Right} className="!size-1 !border-0 !bg-[var(--ink-3)]" />
+      <Handle type="source" position={Position.Right} className="!size-1 !border-0 !bg-[var(--text-3)]" />
     </div>
   );
 }
@@ -96,11 +96,11 @@ const nodeTypes = { sapper: SapperNodeView };
 
 // 派生 = 虚线（事实 → 意图），产出 = 实线（意图 → 事实）。两种关系都用 ink。
 const EDGE_STYLE: Record<string, { stroke: string; dash?: string }> = {
-  derived_from: { stroke: "#6b7385", dash: "3 3" },
-  yields: { stroke: "#a8b0be" },
+  derived_from: { stroke: "var(--ink-3)", dash: "3 3" },
+  yields: { stroke: "var(--ink-2)" },
 };
 
-function buildFlow(nodes: SapperNode[], edges: SapperEdge[]): { nodes: RFNode[]; edges: RFEdge[] } {
+function buildFlow(nodes: SapperNode[] = [], edges: SapperEdge[] = []): { nodes: RFNode[]; edges: RFEdge[] } {
   const facts = nodes.filter((n) => n.kind !== "intent");
   const intents = nodes.filter((n) => n.kind === "intent");
   const rfNodes: RFNode[] = [];
@@ -130,7 +130,7 @@ function buildFlow(nodes: SapperNode[], edges: SapperEdge[]): { nodes: RFNode[];
   const rfEdges: RFEdge[] = [];
   for (const e of edges) {
     if (!known.has(e.from) || !known.has(e.to)) continue;
-    const style = EDGE_STYLE[e.rel] ?? { stroke: "#6b7385", dash: "3 3" };
+    const style = EDGE_STYLE[e.rel] ?? { stroke: "var(--ink-3)", dash: "3 3" };
     rfEdges.push({
       id: `${e.from}->${e.to}:${e.rel}`,
       source: e.from,
@@ -143,7 +143,13 @@ function buildFlow(nodes: SapperNode[], edges: SapperEdge[]): { nodes: RFNode[];
   return { nodes: rfNodes, edges: rfEdges };
 }
 
-export function FactGraph({ nodes, edges }: { nodes: SapperNode[]; edges: SapperEdge[] }) {
+export function FactGraph({
+  nodes = [],
+  edges = [],
+}: {
+  nodes?: SapperNode[];
+  edges?: SapperEdge[];
+}) {
   const flow = React.useMemo(() => buildFlow(nodes, edges), [nodes, edges]);
   if (!nodes.length) {
     return (
@@ -180,7 +186,7 @@ export function FactGraph({ nodes, edges }: { nodes: SapperNode[]; edges: Sapper
                 前沿
               </span>
               <span className="flex items-center gap-1">
-                <span className="size-[5px] rounded-full border border-dashed border-[var(--ink-3)]" />
+                <span className="size-[5px] rounded-full border border-dashed border-[var(--text-3)]" />
                 阻塞
               </span>
             </div>

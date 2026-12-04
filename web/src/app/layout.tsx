@@ -10,6 +10,7 @@ import { IntlRuntimeProvider } from "@/i18n/intl-runtime-provider";
 import { fontVars } from "@/lib/fonts/registry";
 import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
 import { ThemeBootScript } from "@/scripts/theme-boot";
+import { LanceThemeProvider } from "@/stores/preferences/lance-theme-provider";
 import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provider";
 
 import "./globals.css";
@@ -49,8 +50,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               navbarStyle={navbar_style}
               font={font}
             >
-              {children}
-              <Toaster />
+              <LanceThemeProvider>
+                {children}
+                <Toaster />
+              </LanceThemeProvider>
             </PreferencesStoreProvider>
           </TooltipProvider>
         </IntlRuntimeProvider>
