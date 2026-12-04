@@ -4090,7 +4090,7 @@
       "readOnly": "acción de solo lectura",
       "mutating": "acción que modifica",
       "compatShort": "compat",
-      "footer": "Escudo verde = solo lectura · escudo ámbar = mutación/post · los nombres antiguos conservan entradas históricas",
+      "footer": "Punto azul = solo lectura · punto rojo = mutación/post · los nombres antiguos conservan entradas históricas",
       "groups": {
         "recon": "Reconocimiento",
         "scan": "Escaneo",

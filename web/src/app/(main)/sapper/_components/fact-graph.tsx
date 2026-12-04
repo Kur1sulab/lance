@@ -32,54 +32,83 @@ type SapperNodeData = {
   note?: string;
 };
 
-const KIND_STYLE: Record<string, { ring: string; bg: string; fg: string; icon: React.ReactNode; w: number }> = {
-  intent: { ring: "ring-blue-500/50", bg: "bg-blue-500/10", fg: "text-blue-600 dark:text-blue-300", icon: <CrosshairIcon className="size-3" />, w: 268 },
-  finding: { ring: "ring-rose-500/50", bg: "bg-rose-500/10", fg: "text-rose-600 dark:text-rose-300", icon: <BugIcon className="size-3" />, w: 210 },
-  vuln: { ring: "ring-rose-500/50", bg: "bg-rose-500/10", fg: "text-rose-600 dark:text-rose-300", icon: <ShieldAlertIcon className="size-3" />, w: 210 },
-  cred: { ring: "ring-emerald-500/50", bg: "bg-emerald-500/10", fg: "text-emerald-600 dark:text-emerald-300", icon: <KeyRoundIcon className="size-3" />, w: 210 },
-  service: { ring: "ring-violet-500/50", bg: "bg-violet-500/10", fg: "text-violet-600 dark:text-violet-300", icon: <WaypointsIcon className="size-3" />, w: 210 },
-  host: { ring: "ring-slate-500/50", bg: "bg-slate-500/10", fg: "text-slate-600 dark:text-slate-300", icon: <ServerIcon className="size-3" />, w: 210 },
-  note: { ring: "ring-slate-500/40", bg: "bg-slate-500/10", fg: "text-slate-600 dark:text-slate-300", icon: <WaypointsIcon className="size-3" />, w: 210 },
+// 节点不着色：颜色只留给状态（Wing §7）。kind 用 ink-3，正文 ink，
+// 蓝 = 进行/前沿，绿 = 完成，红 = 放弃，虚线 = 阻塞。
+const KIND_META: Record<string, { icon: React.ReactNode; w: number }> = {
+  intent: { icon: <CrosshairIcon className="size-3" />, w: 268 },
+  finding: { icon: <BugIcon className="size-3" />, w: 210 },
+  vuln: { icon: <ShieldAlertIcon className="size-3" />, w: 210 },
+  cred: { icon: <KeyRoundIcon className="size-3" />, w: 210 },
+  service: { icon: <WaypointsIcon className="size-3" />, w: 210 },
+  host: { icon: <ServerIcon className="size-3" />, w: 210 },
+  note: { icon: <WaypointsIcon className="size-3" />, w: 210 },
 };
 
-function styleOf(kind: string) {
-  return KIND_STYLE[kind] ?? KIND_STYLE.note;
+function metaOf(kind: string) {
+  return KIND_META[kind] ?? KIND_META.note;
+}
+
+function StateMark({ state }: { state: string }) {
+  if (state === "done") {
+    return (
+      <span className="ml-auto flex items-center gap-1 text-[10px] text-[var(--fringe-green)]">
+        <span className="size-[4px] rounded-full bg-current" />
+        {state}
+      </span>
+    );
+  }
+  if (state === "frontier") {
+    return (
+      <span className="ml-auto flex items-center gap-1 text-[10px] text-foreground">
+        <span className="size-[4px] rounded-full bg-[var(--wing-blue)]" />
+        {state}
+      </span>
+    );
+  }
+  if (state === "abandoned") {
+    return (
+      <span className="ml-auto flex items-center gap-1 text-[10px] text-[var(--fringe-red)]">
+        <span className="size-[4px] rounded-full bg-current" />
+        {state}
+      </span>
+    );
+  }
+  if (state === "running") {
+    // 进行中：1px 方头细线，不做转圈
+    return (
+      <span className="ml-auto flex flex-col items-end gap-1 text-[10px] text-muted-foreground">
+        {state}
+        <span className="h-px w-8 bg-foreground/60" />
+      </span>
+    );
+  }
+  return (
+    <span className="ml-auto rounded-[2px] border border-dashed border-[color:var(--line-strong)] px-1 text-[10px] text-muted-foreground">
+      {state || "—"}
+    </span>
+  );
 }
 
 function SapperNodeView({ data }: NodeProps) {
   const d = data as unknown as SapperNodeData;
-  const s = styleOf(d.kind);
+  const s = metaOf(d.kind);
   const dim = d.state === "abandoned";
   return (
     <div
       className={cn(
-        "rounded-lg border border-border/70 bg-card/95 px-2.5 py-1.5 shadow-sm ring-1 backdrop-blur",
-        s.ring,
+        "rounded-[6px] border border-[color:var(--line)] bg-[var(--surface-2)] px-2.5 py-1.5",
         dim && "opacity-60",
       )}
       style={{ width: s.w }}
     >
-      <Handle type="target" position={Position.Left} className="!size-1.5 !border-0 !bg-border" />
+      <Handle type="target" position={Position.Left} className="!size-1.5 !border-0 !bg-[var(--line-strong)]" />
       <div className="flex items-center gap-1.5">
-        <span className={cn("flex size-4 items-center justify-center rounded", s.bg, s.fg)}>{s.icon}</span>
-        <span className="text-[10px] font-semibold tracking-wide uppercase opacity-70">{d.kind}</span>
-        {d.kind === "intent" && (
-          <span
-            className={cn(
-              "ml-auto rounded px-1 text-[10px]",
-              d.state === "done" && "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
-              d.state === "frontier" && "bg-blue-500/15 text-blue-600 dark:text-blue-300",
-              d.state === "running" && "bg-amber-500/15 text-amber-600 dark:text-amber-300",
-              d.state === "abandoned" && "bg-red-500/15 text-red-600 dark:text-red-300",
-              d.state === "blocked" && "bg-slate-500/15 text-slate-500",
-            )}
-          >
-            {d.state}
-          </span>
-        )}
+        <span className="flex size-4 items-center justify-center text-muted-foreground">{s.icon}</span>
+        <span className="text-[10px] font-medium tracking-[.12em] uppercase text-muted-foreground">{d.kind}</span>
+        {d.kind === "intent" && <StateMark state={d.state} />}
       </div>
       <div className="mt-0.5 line-clamp-2 text-[11px] leading-4 text-foreground/90">{d.label || "—"}</div>
-      <Handle type="source" position={Position.Right} className="!size-1.5 !border-0 !bg-border" />
+      <Handle type="source" position={Position.Right} className="!size-1.5 !border-0 !bg-[var(--line-strong)]" />
     </div>
   );
 }
@@ -87,8 +116,8 @@ function SapperNodeView({ data }: NodeProps) {
 const nodeTypes = { sapper: SapperNodeView };
 
 const REL_COLOR: Record<string, string> = {
-  derived_from: "#6366f1",
-  yields: "#f59e0b",
+  derived_from: "#a8b0be",
+  yields: "#6b7385",
 };
 
 function buildFlow(nodes: SapperNode[], edges: SapperEdge[]): { nodes: RFNode[]; edges: RFEdge[] } {
@@ -155,10 +184,10 @@ export function FactGraph({ nodes, edges }: { nodes: SapperNode[]; edges: Sapper
           nodesConnectable={false}
           className="!bg-transparent"
         >
-          <Background variant={BackgroundVariant.Dots} gap={18} size={1} className="text-border" />
+          <Background variant={BackgroundVariant.Dots} gap={18} size={1} className="text-[var(--line)]" />
           <Controls
             showInteractive={false}
-            className="!rounded-lg !border !shadow-sm [&>button]:!border-border [&>button]:!bg-card [&>button:hover]:!bg-accent [&_svg]:!fill-foreground"
+            className="!rounded-[6px] !border !border-[color:var(--line)] !shadow-none [&>button]:!border-[color:var(--line)] [&>button]:!bg-[var(--surface-1)] [&>button:hover]:!bg-[var(--surface-2)] [&_svg]:!fill-foreground"
           />
         </ReactFlow>
       </ReactFlowProvider>

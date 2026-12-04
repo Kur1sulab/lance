@@ -4090,7 +4090,7 @@
       "readOnly": "read-only action",
       "mutating": "mutating action",
       "compatShort": "compat",
-      "footer": "Green shield = read-only · amber shield = mutation/post · legacy names remain for historical inputs",
+      "footer": "Blue dot = read-only · red dot = mutation/post · legacy names remain for historical inputs",
       "groups": {
         "recon": "Recon",
         "scan": "Scan",

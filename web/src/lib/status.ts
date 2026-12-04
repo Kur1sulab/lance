@@ -5,28 +5,29 @@
 
 export type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "rose" | "violet" | "slate";
 
+// Wing §7：状态只用「文字色 + 1px 边 + 单点」，不再用整块色底。
+// 蓝 = 正常/进行，绿 = 成功，红 = 失败/危险，警告 = ink-2 + 虚线，
+// 其余（slate/violet）= 三级文字。rose 是最严重的红，用 2px 左沿加压。
 export const toneClasses: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground border-transparent",
-  blue: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20",
-  green: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-  amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-  red: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/20",
-  // rose 用作「严重」——实心高强调,视觉上明显高于「高危」的软红描边。
-  // 暗色档各主题的 rose-600 都偏亮（灰阶/亮彩），白字压不住，统一黑字。
-  rose: "bg-rose-600 text-white border-rose-600 dark:bg-rose-600 dark:text-black",
-  violet: "bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/20",
-  slate: "bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/20",
+  neutral: "border-[color:var(--line)] text-muted-foreground bg-transparent",
+  blue: "border-[color:var(--line-strong)] text-foreground bg-transparent",
+  green: "border-[color:rgba(121,242,0,.32)] text-[var(--fringe-green)] bg-transparent",
+  amber: "border-dashed border-[color:var(--line-strong)] text-muted-foreground bg-transparent",
+  red: "border-[color:rgba(242,0,0,.36)] text-[var(--fringe-red)] bg-transparent",
+  rose: "border-[color:var(--fringe-red)] border-l-2 text-[var(--fringe-red)] bg-transparent",
+  violet: "border-[color:var(--line)] text-[var(--ink-3)] bg-transparent",
+  slate: "border-[color:var(--line)] text-[var(--ink-3)] bg-transparent",
 };
 
 export const toneDot: Record<Tone, string> = {
-  neutral: "bg-muted-foreground",
-  blue: "bg-blue-500",
-  green: "bg-emerald-500",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
-  rose: "bg-white dark:bg-black",
-  violet: "bg-violet-500",
-  slate: "bg-slate-500",
+  neutral: "bg-[var(--ink-3)]",
+  blue: "bg-[var(--wing-blue)]",
+  green: "bg-[var(--fringe-green)]",
+  amber: "bg-[var(--ink-2)]",
+  red: "bg-[var(--fringe-red)]",
+  rose: "bg-[var(--fringe-red)]",
+  violet: "bg-[var(--ink-3)]",
+  slate: "bg-[var(--ink-3)]",
 };
 
 interface StatusMeta {

@@ -285,39 +285,115 @@ html {
 }
 
 /* ============================================================
-   Lance 机甲装饰层（仅 data-theme-preset="lance" 生效）
-   全部是几何与排版，没有光斑/渐变背景装饰
+   Wing 设计语言层（源：products-design/wing-language）
+   变量在 src/styles/presets/lance.css 接头；这里只放形状、排版与状态纪律。
+   禁止：渐变填充任何面、发光、卡片浮起、装饰色块。
    ============================================================ */
 
-:root[data-theme-preset="lance"] body {
-  /* 极淡网格：24px 一格，只是给纯色底一点「仪表盘」底纹 */
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-attachment: fixed;
+/* --- 品牌翅膀：同一张图三层，绿/红是套色偏移层 -------------
+   <div class="wing"><i></i><i></i><i></i></div>
+   每屏至多一处，尺寸 ≥ 96px，不做小图标。 */
+.wing {
+  position: relative;
+  isolation: isolate;
+  color: var(--wing-blue);
+  width: min(48rem, 100% - 1rem, 52vh);
+  aspect-ratio: 1008.72 / 433.61;
+  margin-inline: auto;
+  --wing-mask: url("/wing.svg");
+  --wing-pull-x: 0px;
+  --wing-pull-y: 0px;
+}
+.wing > * {
+  position: absolute;
+  top: 45.957%;
+  left: 48.262%;
+  width: 50.142%;
+  aspect-ratio: 78.1 / 156.92;
+  background: currentColor;
+  rotate: 45deg;
+  translate: -50% -50%;
+  -webkit-mask: var(--wing-mask) center / contain no-repeat;
+  mask: var(--wing-mask) center / contain no-repeat;
+  -webkit-mask-mode: luminance;
+  mask-mode: luminance;
+}
+.wing > :nth-child(n + 2) {
+  opacity: 0.45;
+  mix-blend-mode: color-dodge;
+}
+.wing > :nth-child(2) {
+  top: calc(45.957% + 1.296%);
+  left: calc(48.262% + 0.558%);
+  background: var(--fringe-green);
+  translate: calc(-50% + var(--wing-pull-x)) calc(-50% + var(--wing-pull-y));
+}
+.wing > :nth-child(3) {
+  top: calc(45.957% - 0.862%);
+  left: calc(48.262% - 0.928%);
+  background: var(--fringe-red);
+  translate: calc(-50% - var(--wing-pull-x)) calc(-50% - var(--wing-pull-y));
+}
+.wing:not([data-pulled]) > :nth-child(n + 2) {
+  transition: translate var(--dur-settle) var(--ease-settle);
 }
 
-/* 顶栏：左侧 132px 一段 45° 铭牌条纹（不再贯穿全宽，避免斑马线感） */
+/* 侧栏品牌位：固定在 132px（≥96px），不居中、不重复 */
+.wing--brand {
+  width: 132px;
+  margin-inline: 0;
+}
+
+.wordmark {
+  font-family: var(--font-wing-body);
+  font-weight: 700;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stat {
+  font-family: var(--font-wing-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+}
+
+/* --- 底色 / 线 / 圆角 ------------------------------------- */
+
+:root[data-theme-preset="lance"] body {
+  font-family: var(--font-wing-body);
+  font-variant-numeric: tabular-nums;
+  background-image: none; /* 网格底纹取消：近黑纯底 */
+}
+
+/* 线一律 1px；卡片的 ring / 投影全部收掉，层级只靠 surface 三档 */
+:root[data-theme-preset="lance"] [data-slot="card"] {
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  box-shadow: none;
+  background: var(--surface-1);
+}
+:root[data-theme-preset="lance"] [data-slot="card"]:hover {
+  box-shadow: none;
+}
+:root[data-theme-preset="lance"] [data-slot="card"]::before,
+:root[data-theme-preset="lance"] [data-slot="card"]::after {
+  content: none;
+}
+
+/* 顶栏：只有一条 1px 底线 */
 :root[data-theme-preset="lance"] header {
   position: relative;
 }
 :root[data-theme-preset="lance"] header::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 96px;
-  height: 3px;
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--foreground) 0 5px,
-    transparent 5px 11px
-  );
-  opacity: 0.4;
-  pointer-events: none;
+  content: none;
 }
-/* 顶栏底部一条极淡的基线，替代整条条纹 */
 :root[data-theme-preset="lance"] header::after {
   content: "";
   position: absolute;
@@ -325,149 +401,168 @@ html {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--border);
-  opacity: 0.7;
+  background: var(--line);
   pointer-events: none;
 }
 
-/* 页面标题：左侧粗竖条（日式字幕框） */
+/* 标题：拉丁大写 700 / .08em / line-height .9；中文不拉字距 */
+:root[data-theme-preset="lance"] main h1 {
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-theme-preset="lance"] :lang(zh) main h1,
+:root[data-theme-preset="lance"] :lang(ja) main h1 {
+  letter-spacing: 0;
+  text-transform: none;
+}
 :root[data-theme-preset="lance"] main h1::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: 0.82em;
-  margin-right: 10px;
-  vertical-align: -0.06em;
-  background: var(--foreground);
+  content: none;
 }
 
-/* 卡片：默认几乎看不见角标，hover 才亮，避免整页都是框 */
-:root[data-theme-preset="lance"] [data-slot="card"] {
-  position: relative;
-  border-color: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 55%, transparent);
-  transition: box-shadow 0.16s ease;
-}
-:root[data-theme-preset="lance"] [data-slot="card"]:hover {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 40%, var(--foreground));
-}
-:root[data-theme-preset="lance"] [data-slot="card"]::before,
-:root[data-theme-preset="lance"] [data-slot="card"]::after {
-  content: "";
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-color: var(--foreground);
-  border-style: solid;
-  opacity: 0.18;
-  transition: opacity 0.16s ease;
-  pointer-events: none;
-}
-:root[data-theme-preset="lance"] [data-slot="card"]:hover::before,
-:root[data-theme-preset="lance"] [data-slot="card"]:hover::after {
-  opacity: 0.6;
-}
-:root[data-theme-preset="lance"] [data-slot="card"]::before {
-  top: -1px;
-  left: -1px;
-  border-width: 1px 0 0 1px;
-}
-:root[data-theme-preset="lance"] [data-slot="card"]::after {
-  right: -1px;
-  bottom: -1px;
-  border-width: 0 1px 1px 0;
-}
-
-/* 实心按钮切角 */
-:root[data-theme-preset="lance"] button.bg-primary,
-:root[data-theme-preset="lance"] a.bg-primary {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-}
-
-/* 输入框/下拉：左侧 2px 竖线导轨 */
+/* 输入/下拉：2px 圆角 + 1px 线，无左侧导轨 */
 :root[data-theme-preset="lance"] input:not([type="checkbox"]):not([type="radio"]),
 :root[data-theme-preset="lance"] textarea,
 :root[data-theme-preset="lance"] [data-slot="select-trigger"] {
-  box-shadow: inset 2px 0 0 0 color-mix(in oklab, var(--foreground) 40%, transparent);
+  border-radius: var(--r-1);
+  box-shadow: none;
+  background: var(--surface-1);
 }
 
-/* 侧栏：分组标题 // 前缀、选中项左导轨、品牌编号 */
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"]::before {
-  content: "// ";
-  opacity: 0.5;
-  font-family: var(--font-mono, ui-monospace, monospace);
+/* 标签 / 徽章：2px 圆角，1px 线 */
+:root[data-theme-preset="lance"] [data-slot="badge"] {
+  border-radius: var(--r-1);
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink-2);
 }
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  box-shadow: inset 2px 0 0 0 var(--foreground);
+
+/* 侧栏：分组小标题 11px 大写 --ink-3；选中项 2px 蓝左沿 + surface-2 */
+:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"] {
+  height: auto;
+  padding: 14px 10px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"]::before {
+  content: none;
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="header"] span.font-semibold::after {
-  content: " // UNIT-01";
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: var(--muted-foreground);
-  opacity: 0.75;
-  margin-left: 6px;
-  vertical-align: middle;
+  content: none;
 }
-
-/* 所有数字：等宽 + 对齐（统计卡、表格、版本号） */
-:root[data-theme-preset="lance"] body {
-  font-variant-numeric: tabular-nums;
+:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--surface-2);
+  box-shadow: inset 2px 0 0 0 var(--wing-blue);
+  color: var(--ink);
 }
-:root[data-theme-preset="lance"] .font-mono,
-:root[data-theme-preset="lance"] code,
-:root[data-theme-preset="lance"] kbd {
-  font-family: var(--font-mono, ui-monospace, monospace);
-}
-
-/* 表头：铭牌式大写小字 */
-:root[data-theme-preset="lance"] thead th {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-
-/* disabled：描边待激活，避免纯黑底上出现一块死灰 */
-:root[data-theme-preset="lance"] button:disabled,
-:root[data-theme-preset="lance"] button[aria-disabled="true"] {
-  background: transparent !important;
-  border: 1px solid var(--border) !important;
-  color: var(--muted-foreground) !important;
-  box-shadow: none !important;
-}
-
-/* 内容区顶部数据刻度尺：每 24px 一齿，像仪表盘标尺 */
-:root[data-theme-preset="lance"] [data-cockpit]::before {
-  content: "";
-  display: block;
-  height: 7px;
-  margin: -4px 0 14px;
-  background-image: repeating-linear-gradient(
-    to right,
-    color-mix(in oklab, var(--foreground) 30%, transparent) 0 1px,
-    transparent 1px 24px
-  );
-  background-position: 0 bottom;
-  background-size: 24px 7px;
-  background-repeat: repeat-x;
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-/* 收起状态：图标轨加分隔线，选中项整块反白（机甲按键） */
 :root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--foreground);
-  color: var(--background);
+  background: var(--surface-2);
+  color: var(--ink);
   box-shadow: none;
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] svg {
-  color: var(--background);
+  color: var(--wing-blue);
 }
 
-/* 滚动条：不要自绘 webkit 滚动条（backdrop-filter 容器会出白方块） */
+/* --- 数字：等宽 + tabular-nums ---------------------------- */
+:root[data-theme-preset="lance"] .font-mono,
+:root[data-theme-preset="lance"] code,
+:root[data-theme-preset="lance"] kbd,
+:root[data-theme-preset="lance"] pre,
+:root[data-theme-preset="lance"] [data-num],
+:root[data-theme-preset="lance"] [class*="font-mono"] {
+  font-family: var(--font-wing-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 表格：表头 28 / 行 34，1px 线 ------------------------ */
+:root[data-theme-preset="lance"] thead th {
+  height: var(--row-head);
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line-strong);
+}
+:root[data-theme-preset="lance"] tbody td {
+  height: var(--row);
+  padding-top: 0;
+  padding-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme-preset="lance"] tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme-preset="lance"] tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* --- 状态（spec §7） -------------------------------------- */
+/* 正常/已验证：ink 文字 + 2px 蓝实心点 */
+:root[data-theme-preset="lance"] [data-state-dot="ok"]::before {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--wing-blue);
+  box-shadow: 0 0 0 1px var(--wing-blue);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+/* 未知/未验证：ink-3 + 虚线边 */
+:root[data-theme-preset="lance"] [data-state-dot="unknown"] {
+  color: var(--ink-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-1);
+  padding: 1px 6px;
+}
+/* 进度条：1px 方头细线（spec §7 进行中） */
+:root[data-theme-preset="lance"] [data-slot="progress"] {
+  height: 1px;
+  border-radius: 0;
+  background: var(--line);
+}
+:root[data-theme-preset="lance"] [data-slot="progress-indicator"] {
+  border-radius: 0;
+  background: var(--ink);
+}
+
+/* 进行中：1px 方头进度线，不做转圈（转圈只在接口等待时保留） */
+:root[data-theme-preset="lance"] [data-progress="line"] {
+  height: 1px;
+  background: var(--line);
+}
+:root[data-theme-preset="lance"] [data-progress="line"] > * {
+  height: 1px;
+  background: var(--ink);
+  border-radius: 0;
+}
+
+/* disabled：中性虚线，不当红/不当死灰 */
+:root[data-theme-preset="lance"] button:disabled,
+:root[data-theme-preset="lance"] button[aria-disabled="true"] {
+  background: transparent !important;
+  border: 1px dashed var(--line) !important;
+  color: var(--ink-3) !important;
+  box-shadow: none !important;
+}
+
+/* 焦点：1px 蓝环（颜色变亮，不加粗） */
+:root[data-theme-preset="lance"] :focus-visible {
+  outline: 1px solid var(--wing-blue);
+  outline-offset: 1px;
+}
+
+/* 滚动条 */
 :root[data-theme-preset="lance"] * {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
