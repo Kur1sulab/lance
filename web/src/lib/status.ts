@@ -15,8 +15,8 @@ export const toneClasses: Record<Tone, string> = {
   amber: "border-dashed border-[color:var(--line-strong)] text-muted-foreground bg-transparent",
   red: "border-[color:rgba(242,0,0,.36)] text-[var(--fringe-red)] bg-transparent",
   rose: "border-[color:var(--fringe-red)] border-l-2 text-[var(--fringe-red)] bg-transparent",
-  violet: "border-[color:var(--line)] text-[var(--ink-3)] bg-transparent",
-  slate: "border-[color:var(--line)] text-[var(--ink-3)] bg-transparent",
+  violet: "border-[color:var(--line)] text-[var(--text-3)] bg-transparent",
+  slate: "border-[color:var(--line)] text-[var(--text-3)] bg-transparent",
 };
 
 export const toneDot: Record<Tone, string> = {

@@ -64,10 +64,11 @@ type PreferencePersistenceConfig = {
 
 /**
  * Default preference values on first load.
- * theme_mode 默认浅色：产品线统一以纸白/浅色为默认外观，深色由用户在侧栏自行切换。
+ * Lance keeps the established dark control-room surface as the default; paper light
+ * is an explicit two-state choice in the sidebar.
  */
 export const PREFERENCE_DEFAULTS: PreferenceValueMap = {
-  theme_mode: "light",
+  theme_mode: "dark",
   theme_preset: "lance",
   font: "geist",
   content_layout: "full-width",
@@ -83,7 +84,7 @@ export const PREFERENCE_DEFAULTS: PreferenceValueMap = {
  * You can change these per-key.
  */
 export const PREFERENCE_PERSISTENCE: PreferencePersistenceConfig = {
-  theme_mode: "client-cookie",
+  theme_mode: "localStorage",
   theme_preset: "client-cookie",
   font: "client-cookie",
   content_layout: "client-cookie",

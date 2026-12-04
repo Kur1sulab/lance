@@ -167,13 +167,13 @@ export function ActionSpacePanel() {
                         className={cn(
                           "size-[4px] shrink-0 rounded-full",
                           unimplemented
-                            ? "border border-dashed border-[var(--ink-3)]"
+                            ? "border border-dashed border-[var(--text-3)]"
                             : "border border-[var(--ink-2)]",
                         )}
                       />
                     )}
                     <span className="min-w-0 flex-1 truncate font-mono">{item.kind}</span>
-                    <span className="stat shrink-0 text-[10px] text-muted-foreground/80">{item.executor}</span>
+                    <span className="stat shrink-0 text-[10px] text-[var(--text-3)]">{item.executor}</span>
                     {unimplemented && (
                       <span
                         className="shrink-0 rounded-[2px] border border-dashed border-[color:var(--line-strong)] px-1 text-[9px] text-muted-foreground"

@@ -286,7 +286,7 @@ function TargetCard({ row }: { row: SapperTarget }) {
                   ? "bg-[var(--ink)]"
                   : running
                     ? "border border-[var(--ink-2)] bg-transparent"
-                    : "border border-dashed border-[var(--ink-3)]",
+                    : "border border-dashed border-[var(--text-3)]"
               )}
             />
             {row.converged ? t("target.stateConverged") : running ? t("target.stateRunning") : t("target.statePaused")}

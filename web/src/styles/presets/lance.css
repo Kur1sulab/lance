@@ -1,8 +1,8 @@
 /* Lance · 设计语言接头
    值来自 products-design/wing-language/tokens.css（唯一来源）。
-   这里只把设计语言原语接进既有变量名，不新增并行主题。
+   这里只把设计语言原语接进既有变量名；纸本档在主题层覆写同一组语义 token。
    品牌位是字标 + 套色微偏；界面里没有 Hermes 的翅膀（借手法不借图形）。
-   底色恒为近黑：light / dark 两档用同一套值，切换不改变配色。 */
+   默认仍是近黑深色，light 是纸本暖白的第二档。 */
 
 :root {
   /* 设计语言原语（全局唯一来源，别处只引用） */
@@ -15,6 +15,7 @@
   --ink: #f2f2f2;
   --ink-2: #a8b0be;
   --ink-3: #6b7385;
+  --text-3: var(--ink-3);
   /* 刻线：分隔线一律 1px / 7%（≤8%）。线只负责分栏，不负责强调。 */
   --line: rgba(242, 242, 242, 0.07);
   --line-strong: rgba(242, 242, 242, 0.16);
@@ -102,6 +103,39 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--brand-blue);
+}
+
+/* 纸本档：同一组语义 token 换成暖纸、墨与深色刻线；不反相深色档。 */
+:root[data-theme-preset="lance"][data-theme-mode="light"] {
+  --brand-blue: #1e05e6;
+  --fringe-green: #3a6d0d;
+  --fringe-red: #6c080d;
+  --surface-0: #f6f4ef;
+  --surface-1: #fbfaf7;
+  --surface-2: #fbfaf7;
+  --ink: #12141a;
+  --ink-2: #4a4f58;
+  --ink-3: #6d737c;
+  /* 小字走 ink-2（纸上 ≥ 4.5:1）；ink-3 保留给图形刻线/状态环。 */
+  --text-3: var(--ink-2);
+  --faint: var(--ink-2);
+  --unknown: var(--ink-2);
+  --line: rgba(18, 20, 26, 0.16);
+  --line-strong: rgba(18, 20, 26, 0.32);
+  --line-faint: rgba(18, 20, 26, 0.12);
+  /* 纸面不铺灰/彩色块；分区靠线与留白。 */
+  --panel-inset: transparent;
+  --accent-soft: transparent;
+  --bad-soft: transparent;
+  --etch-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1 -1M0 6L6 0M5 7L7 5' stroke='%2312141a' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
+  --etch-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='1' cy='1' r='.55' fill='%2312141a' fill-opacity='.07'/%3E%3C/svg%3E");
+}
+
+/* 深色档仍保留原有刻线；纸本档只把刻线墨色换成黑 7%。 */
+:root[data-theme-preset="lance"][data-theme-mode="light"] {
+  --text-strong: var(--ink);
+  --primary-foreground: var(--surface-0);
+  --destructive-foreground: var(--ink);
 }
 
 .lance-shell {
@@ -197,13 +231,9 @@
 .lance-shell button:focus-visible, .lance-shell input:focus-visible, .lance-shell summary:focus-visible { outline: 2px solid var(--brand-blue, #0000f2); outline-offset: 3px; }
 @keyframes lance-spin { to { transform: rotate(360deg); } }
 
-/* ============================================================
-   刻线层（logo 的平行羽刻 / 羽根网点）
-   纯 1px 线点纹理，铺在近黑底上；不是渐变填充，不产生光晕。
-   ============================================================ */
+/* 刻线只进入侧栏与明确的空态；纸面内容区不铺纹理。 */
 .lance-etch {
-  background-image: var(--etch-hatch);
-  background-size: var(--etch-hatch-size);
+  background-image: none;
 }
 .lance-halftone {
   background-image: var(--etch-dots);
@@ -212,8 +242,7 @@
 .lance-etch-band {
   position: relative;
   border-block: 1px solid var(--line);
-  background-image: var(--etch-hatch);
-  background-size: var(--etch-hatch-size);
+  background-image: none;
 }
 
 /* 侧栏：刻线底 + 一条 1px 收口。收起态整块消失（品牌位由组件控制）。 */

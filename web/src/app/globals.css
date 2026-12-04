@@ -329,11 +329,11 @@ html {
 .brand-word:focus-visible {
   --brand-shift: 2px;
 }
-/* 浅底（初始化页左栏是 --ink 白）：screen 在浅底等于洗白，换 multiply 才留得住错版感 */
-.brand-word--on-light::before,
-.brand-word--on-light::after {
+/* 纸本档：套色必须压在纸上，使用规范的 multiply + .22。 */
+:root[data-theme-preset="lance"][data-theme-mode="light"] .brand-word::before,
+:root[data-theme-preset="lance"][data-theme-mode="light"] .brand-word::after {
   mix-blend-mode: multiply;
-  opacity: 0.3;
+  opacity: 0.22;
 }
 @media (prefers-reduced-motion: reduce) {
   .brand-word::before,
@@ -362,9 +362,9 @@ html {
     -1px 0 0 rgba(242, 0, 0, 0.55);
 }
 
-/* 浅底变体：初始化页左栏是 --ink 白 */
+/* 浅色档复用纸本线 token；不另造灰阶。 */
 .brand-rule--on-light {
-  background: rgba(11, 13, 18, 0.16);
+  background: var(--line);
 }
 
 .stat {
@@ -461,7 +461,7 @@ html {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--text-3);
 }
 :root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"]::before {
   content: none;
@@ -503,7 +503,7 @@ html {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--text-3);
   border-bottom: 1px solid var(--line);
 }
 :root[data-theme-preset="lance"] tbody td {
@@ -534,7 +534,7 @@ html {
 }
 /* 未知/未验证：ink-3 + 虚线边 */
 :root[data-theme-preset="lance"] [data-state-dot="unknown"] {
-  color: var(--ink-3);
+  color: var(--text-3);
   border: 1px dashed var(--line-strong);
   border-radius: var(--r-1);
   padding: 1px 6px;
@@ -566,7 +566,7 @@ html {
 :root[data-theme-preset="lance"] button[aria-disabled="true"] {
   background: transparent !important;
   border: 1px dashed var(--line) !important;
-  color: var(--ink-3) !important;
+  color: var(--text-3) !important;
   box-shadow: none !important;
 }
 
