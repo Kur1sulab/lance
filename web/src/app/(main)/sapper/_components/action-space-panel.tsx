@@ -158,7 +158,7 @@ export function ActionSpacePanel() {
                       <span
                         aria-label={t("actionSpace.mutating")}
                         title={t("actionSpace.mutating")}
-                        className="size-[4px] shrink-0 rounded-full bg-[var(--fringe-red)]"
+                        className="size-[4px] shrink-0 rounded-full bg-[var(--glass-danger)]"
                       />
                     ) : (
                       <span
@@ -195,7 +195,7 @@ export function ActionSpacePanel() {
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[color:var(--line)] pt-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="size-[5px] rounded-full border border-[var(--ink-2)]" aria-hidden="true" />
-            <span className="size-[5px] rounded-full bg-[var(--fringe-red)]" aria-hidden="true" />
+            <span className="size-[5px] rounded-full bg-[var(--glass-danger)]" aria-hidden="true" />
             {t("actionSpace.footer")}
           </span>
           {uncovered.size > 0 && (

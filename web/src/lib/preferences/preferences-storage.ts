@@ -4,7 +4,13 @@ import { setClientCookie } from "../cookie.client";
 import { setLocalStorageValue } from "../local-storage.client";
 import { PREFERENCE_PERSISTENCE, type PreferenceKey } from "./preferences-config";
 
+import { type MaixuTheme, writeMaixuTheme } from "./theme-storage";
+
 export async function persistPreference(key: PreferenceKey, value: string) {
+  if (key === "theme_mode") {
+    writeMaixuTheme(value === "light" ? "light" : ("dark" satisfies MaixuTheme));
+    return;
+  }
   const mode = PREFERENCE_PERSISTENCE[key];
 
   switch (mode) {

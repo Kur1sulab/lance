@@ -64,8 +64,8 @@ type PreferencePersistenceConfig = {
 
 /**
  * Default preference values on first load.
- * Lance keeps the established dark control-room surface as the default; paper light
- * is an explicit two-state choice in the sidebar.
+ * Maixu keeps dark Apple Glass as the default surface; light is the explicit
+ * black/white second state in the sidebar.
  */
 export const PREFERENCE_DEFAULTS: PreferenceValueMap = {
   theme_mode: "dark",

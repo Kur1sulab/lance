@@ -36,7 +36,7 @@ import (
 const version = "1.4.0"
 
 func usage() {
-	fmt.Printf(`朗基努斯 · Lance v%s —— 验证编排层（决策与执行分离）
+	fmt.Printf(`脉序 Maixu v%s —— 验证编排层（决策与执行分离；CLI 技术命令 lance）
 
 用法：
   lance next  -f findings.json [-brain rules|llm] [-budget 8] [-out actions.json]
@@ -112,7 +112,7 @@ func main() {
 	case "bench":
 		cmdBench(ctx, os.Args[2:])
 	case "version", "-version", "--version", "-v":
-		fmt.Printf("朗基努斯 · Lance v%s\n", version)
+		fmt.Printf("脉序 Maixu v%s\n", version)
 	default:
 		usage()
 	}

@@ -34,7 +34,7 @@ export function LanceThemeProvider({ children }: { children: React.ReactNode }) 
       defaultTheme="dark"
       enableSystem={false}
       disableTransitionOnChange
-      storageKey="theme_mode"
+      storageKey="maixu.theme"
     >
       <ThemeModeBridge />
       {children}

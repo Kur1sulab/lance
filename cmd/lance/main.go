@@ -38,7 +38,7 @@ const banner = `
 // printBanner writes the startup banner + version/runtime info to stdout.
 func printBanner(addr string) {
 	fmt.Print(banner)
-	fmt.Println("  autonomous penetration testing system  -  Lance")
+	fmt.Println("  autonomous penetration testing system  -  Maixu")
 	fmt.Printf("  version %s  -  %s/%s  -  %s  -  listening on %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
 }
@@ -141,7 +141,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("Lance %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("Maixu %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

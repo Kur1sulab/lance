@@ -284,7 +284,7 @@ function InterceptPendingBadge() {
   }, []);
   if (count === 0) return null;
   return (
-    <SidebarMenuBadge className="flex h-4 min-w-[18px] items-center justify-center rounded-[2px] border border-[color:rgba(242,0,0,.36)] px-1 font-mono text-[10px] leading-none text-[var(--fringe-red)] tabular-nums">
+    <SidebarMenuBadge className="flex h-4 min-w-[18px] items-center justify-center rounded-[2px] border border-[color:var(--glass-danger)] px-1 font-mono text-[10px] leading-none text-[var(--glass-danger)] tabular-nums">
       {count > 99 ? "99+" : count}
     </SidebarMenuBadge>
   );

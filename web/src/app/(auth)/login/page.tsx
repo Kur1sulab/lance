@@ -1,5 +1,6 @@
 "use client";
 
+// 登录页：品牌位为 MAIXU / 脉序 文本字标（Apple Glass）。
 import { useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { APP_CONFIG, BRAND_DISPLAY } from "@/config/app-config";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { LANDING_PATH } from "@/navigation/landing";
@@ -92,21 +94,18 @@ export default function LoginPage() {
   return (
     <div className="flex h-dvh">
       {/* Left panel */}
-      <div className="relative hidden flex-col items-center justify-center bg-neutral-950 p-12 text-center lg:flex lg:w-1/3">
-        <div className="absolute inset-x-0 top-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
-          <span>LANCE // 系统</span><span>单元 01</span>
+      <div className="relative hidden flex-col items-center justify-center border-r border-[var(--glass-line)] bg-[var(--glass-panel-solid)] p-12 text-center lg:flex lg:w-1/3">
+        <div className="absolute inset-x-0 top-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span>MAIXU // 系统</span><span>单元 01</span>
         </div>
-        <div className="relative flex w-full flex-col items-center justify-center gap-6">
-          <div className="absolute size-80 rounded-full border border-white/10" />
-          <div className="absolute size-60 rounded-full border border-white/15" />
-          <div className="absolute size-40 rounded-full border border-white/20" />
-          {/* 品牌位：字标 + 套色微偏（DESIGN-LANGUAGE §1.1）。不用图形。 */}
-          <span className="brand-word relative text-[56px] text-white" data-word="LANCE">
-            LANCE
+        <div className="relative flex w-full flex-col items-center justify-center gap-4">
+          <span className="brand-word text-[56px] text-[var(--glass-text)]" data-word="MAIXU">
+            MAIXU
           </span>
+          <span className="brand-cn text-[18px]">{BRAND_DISPLAY}</span>
         </div>
-        <div className="absolute inset-x-0 bottom-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
-          <span>自主渗透测试控制台</span><span>v2.0.0</span>
+        <div className="absolute inset-x-0 bottom-8 flex items-center justify-between px-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span>意图 · 事实 · 验证 · 预算</span><span>v{APP_CONFIG.version}</span>
         </div>
       </div>
 

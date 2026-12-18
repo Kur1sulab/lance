@@ -1111,7 +1111,15 @@ func (s *Server) Handler() http.Handler {
 // --- handlers ---
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"ok": true, "service": "lance", "version": BuildVersion})
+	// service 保持旧技术标识 lance（兼容探活/脚本/module/env/data）；展示身份只能用
+	// 追加字段表达：product=maixu / display_name=脉序。
+	writeJSON(w, 200, map[string]any{
+		"ok":           true,
+		"service":      "lance",
+		"product":      "maixu",
+		"display_name": "脉序",
+		"version":      BuildVersion,
+	})
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {

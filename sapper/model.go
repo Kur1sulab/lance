@@ -90,6 +90,30 @@ type Policy struct {
 	RequireCommitment  bool    `json:"require_commitment"`    // 非侦察族必须给承诺三件套
 	StallThreshold     int     `json:"stall_threshold"`       // 连续多少步无新增事实触发重启
 	RequireScopeCheck  bool    `json:"require_scope_check"`   // 验证第四关是否强制范围命中
+	// budgetStepsSet 记录 JSON 里是否显式出现过 budget_steps。显式 0 表示
+	// 「不设步数闸」，字段缺失才走默认 80 —— 两者在加载时不能混为一谈。
+	budgetStepsSet bool
+}
+
+// UnmarshalJSON 让 Policy 能区分「budget_steps 字段缺失」与「显式 0」。
+// 旧 sidecar JSON 没有该字段时仍由 normalizeLoaded 补默认 80；显式写 0 的
+// 状态（不设步数闸）原样保留，否则 LoadState→buildDTO 会把 0 改写成 80，
+// 前端基于 policy.budget_steps 的 provenance 分支就永远走不到。
+func (p *Policy) UnmarshalJSON(b []byte) error {
+	type alias Policy
+	var a alias
+	if err := json.Unmarshal(b, &a); err != nil {
+		return err
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	*p = Policy(a)
+	if v, ok := raw["budget_steps"]; ok && strings.TrimSpace(string(v)) != "null" {
+		p.budgetStepsSet = true
+	}
+	return nil
 }
 
 func DefaultPolicy() Policy {
@@ -494,7 +518,9 @@ func (s *State) normalizeLoaded() {
 	if s.Policy.CoverageN == 0 {
 		s.Policy.CoverageN = dp.CoverageN
 	}
-	if s.Policy.BudgetSteps == 0 {
+	// 只有字段缺失（旧 JSON / 没写过预算）才补默认 80；显式 budget_steps=0
+	// 是「不设步数闸」，必须原样保留。
+	if s.Policy.BudgetSteps == 0 && !s.Policy.budgetStepsSet {
 		s.Policy.BudgetSteps = dp.BudgetSteps
 	}
 	if s.Policy.MaxIntentsPerRound == 0 {

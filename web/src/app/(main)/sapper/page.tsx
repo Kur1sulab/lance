@@ -219,7 +219,7 @@ export default function SapperTargetsPage() {
 
           {/* 交战列表 */}
           <div className="space-y-3">
-            <div className="lance-etch-band flex h-7 items-center gap-2 px-3 text-[11px] tracking-[.12em] text-muted-foreground uppercase">
+            <div className="flex h-7 items-center gap-2 px-3 text-[11px] tracking-[.12em] text-muted-foreground uppercase">
               <ActivityIcon className="size-3.5" />
               {t("target.list")}
               <span className="stat ml-auto text-[11px] tracking-normal">[{list?.length ?? 0}]</span>
@@ -230,7 +230,7 @@ export default function SapperTargetsPage() {
                 <Skeleton className="h-32" />
               </div>
             ) : (list?.length ?? 0) === 0 ? (
-              <div className="lance-halftone flex min-h-[148px] items-center justify-center border border-dashed border-[color:var(--line)] px-6 text-center text-[11px] leading-5 text-muted-foreground">
+              <div className="flex min-h-[148px] items-center justify-center border border-dashed border-[color:var(--line)] px-6 text-center text-[11px] leading-5 text-muted-foreground">
                 {t("target.empty")}
               </div>
             ) : (
@@ -303,7 +303,7 @@ function TargetCard({ row }: { row: SapperTarget }) {
           <span>
             {t("frontier.ready")} {row.ready}
           </span>
-          {row.banned > 0 && <span className="text-[var(--fringe-red)]">禁族 {row.banned}</span>}
+          {row.banned > 0 && <span className="text-[var(--glass-danger)]">禁族 {row.banned}</span>}
         </div>
 
         <div className="flex items-center gap-2">

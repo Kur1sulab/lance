@@ -11,25 +11,26 @@ const currentYear = new Date().getFullYear();
 // 不响应切换（仅为标签页标题一行，允许）。
 const META_BY_LOCALE: Record<Locale, { title: string; description: string }> = {
   en: {
-    title: "Lance: Autonomous Penetration Testing Console",
+    title: "Maixu: Intent-Budget Penetration Testing Console",
     description: "An LLM-driven system console for autonomous penetration testing",
   },
   zh: {
-    title: "朗基努斯 · Lance —— 自主渗透测试控制台",
+    title: "脉序 Maixu: 自主渗透测试控制台",
     description: "LLM 驱动的自主渗透测试系统控制台",
   },
   es: {
-    title: "Lance: Consola de Pruebas de Penetración Autónomas",
+    title: "Maixu: Consola de Pruebas de Penetración Autónomas",
     description: "Una consola de sistema impulsada por LLM para pruebas de penetración autónomas",
   },
   ja: {
-    title: "Lance: 自律型ペネトレーションテストコンソール",
+    title: "Maixu: 自律型ペネトレーションテストコンソール",
     description: "LLM を活用して自律的にペネトレーションテストを行うシステムコンソール",
   },
 };
 
-// 品牌唯一来源：换名字只改这一行，侧栏、标题、版权、登录页全部跟随。
-export const BRAND = "Lance";
+// 品牌唯一来源：展示名 Maixu / 脉序；旧 Lance 只保留在 CLI/module/env/data 兼容层。
+export const BRAND = "Maixu";
+export const BRAND_DISPLAY = "脉序";
 
 export const APP_CONFIG = {
   name: BRAND,

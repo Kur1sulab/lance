@@ -12,12 +12,12 @@
       "submitting": "Iniciando sesión…",
       "title": "Iniciar sesión",
       "username": "Usuario",
-      "welcome": "Bienvenido de nuevo. Introduzca su contraseña para seguir usando Lance."
+      "welcome": "Bienvenido de nuevo. Introduzca su contraseña para seguir usando Maixu."
     },
     "setup": {
       "confirmPassword": "Confirmar contraseña",
       "confirmPlaceholder": "Vuelva a introducir la contraseña",
-      "desc": "Es la primera vez que usa Lance. Establezca una contraseña de inicio de sesión para su cuenta (al menos 8 caracteres).",
+      "desc": "Es la primera vez que usa Maixu. Establezca una contraseña de inicio de sesión para su cuenta (al menos 8 caracteres).",
       "errorBackend": "No se puede conectar con el servicio backend",
       "errorInit": "La inicialización falló",
       "errorMismatch": "Las dos contraseñas no coinciden",
@@ -36,7 +36,7 @@
       "retry": "Reintentar"
     },
     "terms": {
-      "a1Body": "Este software (Lance) es un programa de código abierto distribuido bajo la GNU Affero General Public License v3.0 (AGPL-3.0). Bajo esta licencia, usted es libre de usar, copiar, modificar y distribuir el software. No obstante, todas las obras derivadas (incluidos los servicios en línea que se ofrezcan a terceros a través de una red) también deben publicarse bajo la misma AGPL-3.0, y usted debe poner a disposición de los usuarios el código fuente completo correspondiente. El texto completo de la AGPL-3.0 se rige por el archivo LICENSE distribuido junto con el software.",
+      "a1Body": "Este software (Maixu) es un programa de código abierto distribuido bajo la GNU Affero General Public License v3.0 (AGPL-3.0). Bajo esta licencia, usted es libre de usar, copiar, modificar y distribuir el software. No obstante, todas las obras derivadas (incluidos los servicios en línea que se ofrezcan a terceros a través de una red) también deben publicarse bajo la misma AGPL-3.0, y usted debe poner a disposición de los usuarios el código fuente completo correspondiente. El texto completo de la AGPL-3.0 se rige por el archivo LICENSE distribuido junto con el software.",
       "a1Title": "Artículo 1 · Definiciones y licencia de código abierto",
       "a2Body": "Este software se proporciona únicamente para aprendizaje personal, estudio de código, exploración de los principios de las técnicas de seguridad y verificación técnica en un entorno aislado local construido por usted mismo; es adecuado para fines no ofensivos y no destructivos como el aprendizaje, la investigación académica y la revisión de código. Salvo que se permita expresamente en este artículo, usted no debe usar el software para ningún otro fin.",
       "a2Title": "Artículo 2 · Ámbito de uso permitido",
@@ -60,10 +60,10 @@
       "agreeButton": "He leído y acepto todos los términos",
       "footerNotRead": "Desplácese hasta el final de los términos antes de confirmar",
       "footerRead": "Ha revisado todos los términos",
-      "intro": "Este «Aviso de uso y descargo de responsabilidad» (en adelante, el «Aviso») es un acuerdo entre usted y los autores y colaboradores del proyecto Lance sobre el uso de este software. Lea con atención y comprenda plenamente cada artículo antes de usarlo, prestando especial atención a las cláusulas de descargo, limitación de responsabilidad y prohibición marcadas en negrita o en bloques de color.",
+      "intro": "Este «Aviso de uso y descargo de responsabilidad» (en adelante, el «Aviso») es un acuerdo entre usted y los autores y colaboradores del proyecto Maixu sobre el uso de este software. Lea con atención y comprenda plenamente cada artículo antes de usarlo, prestando especial atención a las cláusulas de descargo, limitación de responsabilidad y prohibición marcadas en negrita o en bloques de color.",
       "introEmphasis": "En el momento en que usted descargue, instale, acceda o use de cualquier modo este software, se considera que ha leído y comprendido todo este Aviso y que lo acepta y queda obligado por su totalidad.",
       "meta": "Versión v1.0 · Vigente desde 2026-09-18 · Lea todos los términos de abajo hasta el final antes de iniciar sesión",
-      "title": "Aviso de uso y descargo de responsabilidad de Lance"
+      "title": "Aviso de uso y descargo de responsabilidad de Maixu"
     }
   },
   "dashboard": {
@@ -3238,7 +3238,7 @@
       "updateToVersion": "Actualizar a {latest}",
       "updateNow": "Actualizar ahora",
       "rollback": "Revertir a la versión anterior",
-      "footer": "La actualización con un clic depende de que el script del daemon reinicie el programa. Inicie Lance con <code>start.sh</code> (<code>start.bat</code> en Windows). Si ejecuta directamente el binario de Lance, no se reiniciará automáticamente después de que el programa se cierre.",
+      "footer": "La actualización con un clic depende de que el script del daemon reinicie el programa. Inicie Maixu con <code>start.sh</code> (<code>start.bat</code> en Windows). Si ejecuta directamente el binario de Maixu, no se reiniciará automáticamente después de que el programa se cierre.",
       "toast": {
         "checkFailed": "Error al buscar actualizaciones: {error}",
         "found": "Nueva versión {latest} encontrada",
@@ -4200,6 +4200,133 @@
       "resume": "Reanudar",
       "pausedToast": "Tarea pausada",
       "resumed": "Tarea reanudada"
+    },
+    "timeline": {
+      "title": "Línea de tiempo del presupuesto de intenciones",
+      "rowCount": "{shown} / {total}",
+      "truncated": "Traza truncada: se muestran los últimos {shown} de {total}",
+      "empty": "Aún no hay registros",
+      "error": "No se pudo cargar la línea de tiempo",
+      "loading": "Cargando línea de tiempo…",
+      "budgetValue": "Presupuesto {value}",
+      "budgetConvergence": "Presupuesto {value} (repliegue de convergencia)",
+      "budgetExhausted": "Presupuesto agotado {value}",
+      "budgetUnbounded": "Sin presupuesto de pasos",
+      "budgetUntracked": "Presupuesto sin seguimiento",
+      "guardBan": "Familia bloqueada por guardia: {family}",
+      "columns": {
+        "ts": "Hora",
+        "kind": "Tipo",
+        "label": "Evento",
+        "status": "Estado",
+        "budgetLeft": "Presupuesto restante",
+        "evidenceRef": "Referencia de evidencia"
+      },
+      "kinds": {
+        "intent": "Intención",
+        "fact": "Hecho",
+        "verification": "Verificación",
+        "decision": "Decisión",
+        "budget": "Presupuesto"
+      },
+      "statuses": {
+        "admitted": "Admitida",
+        "denied": "Rechazada",
+        "passed": "Superada",
+        "failed": "Fallida",
+        "verified": "Verificado",
+        "observed": "Observado",
+        "blocked": "Bloqueado",
+        "banned": "Prohibido",
+        "restarted": "Reiniciado",
+        "converged": "Convergido",
+        "recorded": "Registrado",
+        "remaining": "Restante",
+        "exhausted": "Agotado",
+        "unbounded": "Sin presupuesto",
+        "untracked": "Sin seguimiento",
+        "unknown": "Desconocido",
+        "success": "Éxito",
+        "failure": "Fallo",
+        "no_progress": "Sin progreso",
+        "false_claim": "Afirmación falsa",
+        "proposed": "Propuesta",
+        "frontier": "Frontera",
+        "running": "En ejecución",
+        "done": "Hecha",
+        "abandoned": "Abandonada"
+      }
+    }
+  },
+  "overview": {
+    "title": "Resumen de operaciones",
+    "description": "Estado de ejecución, procedencia del presupuesto y elementos que requieren atención",
+    "refresh": "Actualizar",
+    "newTask": "Nueva tarea",
+    "loading": "Cargando tareas y estado de ejecución…",
+    "lastRefreshed": "Última actualización {time}",
+    "error": {
+      "title": "No se pudo cargar el resumen de operaciones",
+      "detail": "No se devolvieron las tareas ni el estado de ejecución; no se muestran cifras inferidas.",
+      "retry": "Reintentar"
+    },
+    "emptyTitle": "Aún no hay tareas",
+    "emptyDesc": "No hay registros de tareas. Cuando exista una tarea, aquí se verán su estado real, el presupuesto y los elementos que requieren atención.",
+    "summary": {
+      "running": "En ejecución",
+      "queued": "En cola",
+      "failed": "Fallidas",
+      "doneToday": "Completadas hoy",
+      "paused": "Pausadas",
+      "total": "{count} tareas"
+    },
+    "current": {
+      "title": "Ejecución actual",
+      "mode": "Modo",
+      "trace": "Traza",
+      "truncated": "truncada",
+      "stateLoading": "Cargando estado de ejecución…",
+      "stateError": "No se pudo cargar el estado de ejecución: {message}",
+      "stateMissing": "No se devolvió el estado de ejecución"
+    },
+    "budget": {
+      "title": "Procedencia del presupuesto",
+      "policy": "Presupuesto de política (policy)",
+      "convergence": "Respaldo por convergencia (convergence)",
+      "untracked": "Presupuesto no rastreado",
+      "untrackedNote": "No hay una fuente de presupuesto utilizable; no se muestran valores inferidos",
+      "noSidecar": "Sin sidecar; no se muestran valores inferidos",
+      "unavailable": "No se devolvieron datos de presupuesto",
+      "left": "Restante",
+      "total": "Total",
+      "spent": "Gastado",
+      "explicitZero": "Presupuesto explícito 0",
+      "evidence": "Referencia de evidencia"
+    },
+    "recent": {
+      "title": "Tareas recientes",
+      "desc": "Ordenadas por actividad reciente; haz clic para abrir el detalle existente",
+      "viewAll": "Todas las tareas",
+      "noGoal": "Sin objetivo",
+      "noTime": "Sin registro",
+      "untitled": "Tarea sin nombre"
+    },
+    "timeline": {
+      "title": "Línea de tiempo de ejecución",
+      "viewRun": "Ver ejecución completa"
+    },
+    "attention": {
+      "title": "Requiere atención",
+      "empty": "No hay registros pendientes en los datos actuales",
+      "failedTask": "{count} tarea(s) fallida(s)",
+      "blocked": "{count} intención(es) bloqueada(s)",
+      "denied": "{count} propuesta(s) rechazada(s)",
+      "banned": "{count} familia(s) prohibida(s)",
+      "budgetUntracked": "Presupuesto no rastreado",
+      "budgetExhausted": "Presupuesto agotado {value}",
+      "traceTruncated": "Traza truncada {value}",
+      "refMissing": "Origen no registrado",
+      "open": "Ver"
     }
   }
 }

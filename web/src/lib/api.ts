@@ -198,7 +198,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
 // Token is appended as ?token= because SSE can't carry cookies cross-origin.
 // mockReport returns a canned Markdown report for the demo.
 function mockReport(_task?: string): string {
-  return `# Lance 渗透测试报告: Acme Corp
+  return `# 脉序 Maixu 渗透测试报告: Acme Corp
 
 ## 概要
 - 范围：acme.com（含 www / admin / api / shop / vpn 子域名）
@@ -266,8 +266,10 @@ function interceptPageQuery(page: number, size: number, filter: InterceptApprova
 }
 
 export const api = {
-  // 后端应用版本号（release 时由 ldflags 注入，默认 "dev"）。
-  health: () => get<{ ok: boolean; service: string; version: string }>("/health"),
+  // 后端应用版本号（release 时由 ldflags 注入，默认 "dev"）。service 仍是兼容技术标识，
+  // product/display_name 是展示身份（maixu / 脉序）。
+  health: () =>
+    get<{ ok: boolean; service: string; product: string; display_name: string; version: string }>("/health"),
 
   // ---- auth ----
   authStatus: () => get<{ initialized: boolean; setup_token_required?: boolean }>("/auth/status"),

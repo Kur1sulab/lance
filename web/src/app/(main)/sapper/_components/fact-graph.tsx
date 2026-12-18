@@ -4,7 +4,7 @@
 // 布局是确定性的（按数组顺序分列），不引 dagre —— 控制面图的规模是几十个节点，
 // 稳定可预测的位置比自动布局更好读。
 //
-// 视觉（BRAND-LANGUAGE §3/§7）：节点一律 ink 灰阶，kind 不配色；
+// 视觉（Apple Glass / Maixu）：节点一律玻璃灰阶，kind 不配色；
 // 状态只靠「实心点 / 空心点 / 虚线」区分，边同为 1px ink 线，不做流动动画。
 import * as React from "react";
 
@@ -153,7 +153,7 @@ export function FactGraph({
   const flow = React.useMemo(() => buildFlow(nodes, edges), [nodes, edges]);
   if (!nodes.length) {
     return (
-      <div className="lance-halftone flex h-[520px] items-center justify-center border border-dashed border-[color:var(--line)] text-xs text-muted-foreground">
+      <div className="flex h-[520px] items-center justify-center border border-dashed border-[color:var(--line)] text-xs text-muted-foreground">
         还没有事实——worker 记录的每条 fact / finding 都会出现在这里
       </div>
     );

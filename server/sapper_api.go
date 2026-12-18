@@ -78,21 +78,24 @@ type SapperEdge struct {
 
 // SapperStateDTO 是 /api/sapper/state 的载荷。
 type SapperStateDTO struct {
-	Scope       string                `json:"scope"`
-	Mode        string                `json:"mode"`
-	Paused      bool                  `json:"paused"`
-	TaskID      string                `json:"task_id,omitempty"`
-	TaskName    string                `json:"task_name,omitempty"`
-	Goal        string                `json:"goal,omitempty"`
-	Graph       sapperGraphDTO        `json:"graph"`
-	Frontier    sapper.FrontierReport `json:"frontier"`
-	Metrics     sapper.Metrics        `json:"metrics"`
-	Convergence sapper.Convergence    `json:"convergence"`
-	Guard       sapperGuardDTO        `json:"guard"`
-	Trace       []sapper.Trace        `json:"trace"`
-	Denied      []sapper.Trace        `json:"denied"`
-	Families    []sapper.FamilyReport `json:"families"`
-	Policy      sapper.Policy         `json:"policy"`
+	Scope          string                `json:"scope"`
+	Mode           string                `json:"mode"`
+	Paused         bool                  `json:"paused"`
+	TaskID         string                `json:"task_id,omitempty"`
+	TaskName       string                `json:"task_name,omitempty"`
+	Goal           string                `json:"goal,omitempty"`
+	Graph          sapperGraphDTO        `json:"graph"`
+	Frontier       sapper.FrontierReport `json:"frontier"`
+	Metrics        sapper.Metrics        `json:"metrics"`
+	Convergence    sapper.Convergence    `json:"convergence"`
+	Guard          sapperGuardDTO        `json:"guard"`
+	Trace          []sapper.Trace        `json:"trace"`
+	TraceTotal     int                   `json:"trace_total"`
+	TraceTruncated bool                  `json:"trace_truncated"`
+	HasSidecar     bool                  `json:"has_sidecar"`
+	Denied         []sapper.Trace        `json:"denied"`
+	Families       []sapper.FamilyReport `json:"families"`
+	Policy         sapper.Policy         `json:"policy"`
 }
 
 type sapperGraphDTO struct {
@@ -367,6 +370,7 @@ func mergedState(t *Task, taskParam string) (*sapper.State, string, error) {
 func buildDTO(t *Task, taskParam string) SapperStateDTO {
 	st, scope, err := mergedState(t, taskParam)
 	dto := SapperStateDTO{Scope: scope, Mode: sapper.Mode()}
+	dto.HasSidecar = sidecarExists(scope)
 	if t != nil {
 		dto.TaskID = t.ID
 		dto.TaskName = firstNonEmpty(t.Name, t.Description)
@@ -382,7 +386,9 @@ func buildDTO(t *Task, taskParam string) SapperStateDTO {
 	dto.Frontier = st.Frontier(100)
 	dto.Metrics = st.Metrics()
 	dto.Convergence = st.Converge(st.CoverageClasses())
-	dto.Trace = tailTrace(st.Trace, 60)
+	dto.TraceTotal = len(st.Trace)
+	dto.TraceTruncated = len(st.Trace) > traceTailLimit
+	dto.Trace = tailTrace(st.Trace, traceTailLimit)
 	dto.Families = st.FamilyReports()
 
 	// 拒绝流水单独挑出来：planner 被 gate 拦下的提案是这套机制最直观的证据。
@@ -488,11 +494,26 @@ func markState(verified bool) string {
 	return "observed"
 }
 
+// traceTailLimit 是 /api/sapper/state 的 trace 窗口；trace_total 与
+// trace_truncated 负责把「被截断」这件事显式告诉前端，避免把尾窗误读成全量流水。
+const traceTailLimit = 60
+
 func tailTrace(tr []sapper.Trace, n int) []sapper.Trace {
 	if len(tr) <= n {
 		return tr
 	}
 	return tr[len(tr)-n:]
+}
+
+// sidecarExists 区分「真的有控制面 sidecar」与「仅从平台图投影的新任务」。
+// 后者会拿到 NewState 的默认策略，但并没有已跟踪的预算流水。
+func sidecarExists(scope string) bool {
+	store, err := sapper.Open("", scope)
+	if err != nil {
+		return false
+	}
+	_, err = os.Stat(store.Path())
+	return err == nil
 }
 
 // ---- handlers ----
@@ -579,7 +600,8 @@ func (s *Server) sapperPolicy(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
-	if req.BudgetSteps != nil && *req.BudgetSteps > 0 {
+	// 显式 0 是合法值（不设步数闸），只有缺省字段才保持原值。
+	if req.BudgetSteps != nil && *req.BudgetSteps >= 0 {
 		g.Policy.BudgetSteps = *req.BudgetSteps
 	}
 	if req.BudgetCost != nil && *req.BudgetCost >= 0 {
