@@ -1,154 +1,167 @@
-/* Lance · 设计语言接头
-   值来自 products-design/wing-language/tokens.css（唯一来源）。
-   这里只把设计语言原语接进既有变量名；纸本档在主题层覆写同一组语义 token。
-   品牌位是字标 + 套色微偏；界面里没有 Hermes 的翅膀（借手法不借图形）。
-   默认仍是近黑深色，light 是纸本暖白的第二档。 */
+/* Maixu · Apple Glass token bridge
+   label: Maixu Glass
+   value: lance
+   primary-light: #0B5CCC
+   primary-dark: #5AA9FF
+   唯一视觉语言：半透明玻璃面板（backdrop-filter blur(20px)）+ 16px 面板圆角 + 纯色底。
+   R6 表是唯一色值来源；Wing/artex 刻线、套色偏移、旧图形均已移除（superseded）。
+   深色为默认，浅色只覆盖同一组语义 token。 */
 
 :root {
-  /* 设计语言原语（全局唯一来源，别处只引用） */
-  --brand-blue: #0000f2;
-  --fringe-green: #79f200;
-  --fringe-red: #f20000;
-  --surface-0: #0b0d12; /* 页面底 */
-  --surface-1: #11141b; /* 面板 */
-  --surface-2: #171b24; /* 浮层 / hover */
-  --ink: #f2f2f2;
-  --ink-2: #a8b0be;
-  --ink-3: #6b7385;
-  --text-3: var(--ink-3);
-  /* 刻线：分隔线一律 1px / 7%（≤8%）。线只负责分栏，不负责强调。 */
-  --line: rgba(242, 242, 242, 0.07);
-  --line-strong: rgba(242, 242, 242, 0.16);
-  --r-1: 2px;
-  --r-2: 4px; /* 卡片上限 */
-  --r-3: 6px; /* 浮层上限 */
+  /* R6 dark tokens (default) */
+  --glass-bg: #0B0D12;
+  --glass-panel: rgba(22, 25, 32, 0.68);
+  --glass-panel-strong: rgba(28, 32, 41, 0.82);
+  --glass-panel-solid: #171B24;
+  --glass-line: rgba(242, 244, 248, 0.14);
+  --glass-line-strong: rgba(242, 244, 248, 0.28);
+  --glass-text: #F2F4F8;
+  --glass-muted: #A8B0BE;
+  --glass-faint: #7B8492;
+  --glass-accent: #5AA9FF;
+  --glass-accent-hover: #8BC4FF;
+  --glass-inverse-text: #FFFFFF;
+  --glass-ok: #34D399;
+  --glass-warn: #F5A524;
+  --glass-danger: #F4525F;
+  --glass-hover: rgba(242, 244, 248, 0.06);
+  --glass-chip: rgba(242, 244, 248, 0.08);
+  --glass-input: rgba(11, 13, 18, 0.55);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+
+  /* 结构 token（两套主题共用） */
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-tag: 8px;
   --row: 34px;
   --row-head: 28px;
-  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-settle: 0.6s;
-  --dur-num: 0.2s;
-  --font-lance-body: -apple-system, "Helvetica Neue", system-ui, "PingFang SC", sans-serif;
-  --font-lance-mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --font-maixu-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, "PingFang SC", sans-serif;
+  --font-maixu-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
 
-  /* 蚀刻纹理层：纯 1px 线 / 点，不用渐变填充面。
-     来自 logo 主羽的平行刻线（hatch）与羽根网点（halftone）。 */
-  --etch-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1 -1M0 6L6 0M5 7L7 5' stroke='%23f2f2f2' stroke-opacity='.055' stroke-width='1'/%3E%3C/svg%3E");
-  --etch-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='1' cy='1' r='.55' fill='%23f2f2f2' fill-opacity='.07'/%3E%3C/svg%3E");
-  --etch-hatch-size: 6px 6px;
-  --etch-dots-size: 5px 5px;
+:root[data-theme-mode="light"],
+:root[data-theme="light"] {
+  --glass-bg: #F6F7F9;
+  --glass-panel: rgba(255, 255, 255, 0.72);
+  --glass-panel-strong: rgba(255, 255, 255, 0.90);
+  --glass-panel-solid: #FFFFFF;
+  --glass-line: rgba(17, 24, 39, 0.16);
+  --glass-line-strong: rgba(17, 24, 39, 0.30);
+  --glass-text: #111827;
+  --glass-muted: #4B5563;
+  --glass-faint: #5B6472;
+  --glass-accent: #0B5CCC;
+  --glass-accent-hover: #08479D;
+  --glass-inverse-text: #FFFFFF;
+  --glass-ok: #0F7A4A;
+  --glass-warn: #9A5B00;
+  --glass-danger: #B42318;
+  --glass-hover: rgba(17, 24, 39, 0.05);
+  --glass-chip: rgba(17, 24, 39, 0.06);
+  --glass-input: rgba(255, 255, 255, 0.72);
+  --glass-highlight: rgba(255, 255, 255, 0.70);
+  --glass-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
 }
 
 :root[data-theme-preset="lance"] {
-  /* 形状：2px 是常规，4px 只给卡片；浮层不超过 6px */
-  --radius: 2px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
+  --radius-4xl: 16px;
 
-  /* 旧类别名（.lance-* 组件仍在用）→ 设计语言原语 */
-  --bg: var(--surface-0);
-  --bg-subtle: var(--surface-1);
-  --panel: var(--surface-1);
-  --panel-elevated: var(--surface-2);
-  --panel-inset: rgba(242, 242, 242, 0.03);
-  --text: var(--ink);
-  --text-strong: #ffffff;
-  --text-2: var(--ink-2);
-  --text-3: var(--ink-3);
-  --inverse-text: var(--surface-0);
-  --muted: var(--surface-1);
-  --faint: var(--ink-3);
-  --line-faint: rgba(242, 242, 242, 0.06);
-  --accent-soft: rgba(0, 0, 242, 0.14);
-  --ok: var(--fringe-green);
-  --bad: var(--fringe-red);
-  --warn: var(--ink-2); /* 警告不用第三只颜色：ink-2 + 虚线 */
-  --warn-soft: transparent;
-  --bad-soft: rgba(242, 0, 0, 0.1);
-  --unknown: var(--ink-3);
-
-  /* shadcn token（既名保留，值换设计语言） */
-  --background: var(--surface-0);
-  --foreground: var(--ink);
-  --card: var(--surface-1);
-  --card-foreground: var(--ink);
-  --popover: var(--surface-2);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--surface-0);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--ink);
-  --muted-foreground: var(--ink-2);
-  --accent: var(--surface-2);
-  --accent-foreground: var(--ink);
-  --destructive: var(--fringe-red);
-  --destructive-foreground: var(--ink);
-  --border: var(--line);
-  --input: var(--line);
-  --ring: var(--brand-blue);
-  --chart-1: var(--ink);
-  --chart-2: var(--ink-2);
-  --chart-3: var(--ink-3);
-  --chart-4: var(--line-strong);
-  --chart-5: var(--line);
-  --sidebar: var(--surface-0);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--brand-blue);
-  --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: var(--surface-2);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--line);
-  --sidebar-ring: var(--brand-blue);
-}
-
-/* 纸本档：同一组语义 token 换成暖纸、墨与深色刻线；不反相深色档。 */
-:root[data-theme-preset="lance"][data-theme-mode="light"] {
-  --brand-blue: #1e05e6;
-  --fringe-green: #3a6d0d;
-  --fringe-red: #6c080d;
-  --surface-0: #f6f4ef;
-  --surface-1: #fbfaf7;
-  --surface-2: #fbfaf7;
-  --ink: #12141a;
-  --ink-2: #4a4f58;
-  --ink-3: #6d737c;
-  /* 小字走 ink-2（纸上 ≥ 4.5:1）；ink-3 保留给图形刻线/状态环。 */
-  --text-3: var(--ink-2);
-  --faint: var(--ink-2);
-  --unknown: var(--ink-2);
-  --line: rgba(18, 20, 26, 0.16);
-  --line-strong: rgba(18, 20, 26, 0.32);
-  --line-faint: rgba(18, 20, 26, 0.12);
-  /* 纸面不铺灰/彩色块；分区靠线与留白。 */
+  /* 旧语义名 → Apple Glass token */
+  --bg: var(--glass-bg);
+  --bg-subtle: var(--glass-panel-solid);
+  --panel: var(--glass-panel);
+  --panel-elevated: var(--glass-panel-strong);
   --panel-inset: transparent;
-  --accent-soft: transparent;
-  --bad-soft: transparent;
-  --etch-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1 -1M0 6L6 0M5 7L7 5' stroke='%2312141a' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
-  --etch-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='1' cy='1' r='.55' fill='%2312141a' fill-opacity='.07'/%3E%3C/svg%3E");
+  --text: var(--glass-text);
+  --text-strong: var(--glass-text);
+  --text-2: var(--glass-muted);
+  --text-3: var(--glass-faint);
+  --inverse-text: var(--glass-inverse-text);
+  --muted: var(--glass-panel-solid);
+  --faint: var(--glass-faint);
+  --line: var(--glass-line);
+  --line-strong: var(--glass-line-strong);
+  --line-faint: var(--glass-line);
+  --accent-soft: rgba(90, 169, 255, 0.14);
+  --brand-blue: var(--glass-accent);
+  --ok: var(--glass-ok);
+  --bad: var(--glass-danger);
+  --warn: var(--glass-warn);
+  --warn-soft: transparent;
+  --bad-soft: rgba(244, 82, 95, 0.10);
+  --unknown: var(--glass-faint);
+
+  /* legacy surface aliases used by older components */
+  --s0: var(--glass-bg);
+  --surface-1: var(--glass-panel-solid);
+  --surface-2: var(--glass-panel-strong);
+  --ink: var(--glass-text);
+  --ink-2: var(--glass-muted);
+  --ink-3: var(--glass-faint);
+
+  /* shadcn token（既名保留，值换 Apple Glass） */
+  --background: var(--glass-bg);
+  --foreground: var(--glass-text);
+  --card: var(--glass-panel-solid);
+  --card-foreground: var(--glass-text);
+  --popover: var(--glass-panel-strong);
+  --popover-foreground: var(--glass-text);
+  --primary: var(--glass-accent);
+  --primary-foreground: var(--glass-inverse-text);
+  --secondary: var(--glass-panel-strong);
+  --secondary-foreground: var(--glass-text);
+  --muted-foreground: var(--glass-muted);
+  --accent: var(--glass-panel-strong);
+  --accent-foreground: var(--glass-text);
+  --destructive: var(--glass-danger);
+  --destructive-foreground: var(--glass-inverse-text);
+  --border: var(--glass-line);
+  --input: var(--glass-line-strong);
+  --ring: var(--glass-accent);
+  --chart-1: var(--glass-accent);
+  --chart-2: var(--glass-muted);
+  --chart-3: var(--glass-faint);
+  --chart-4: var(--glass-line-strong);
+  --chart-5: var(--glass-line);
+  --sidebar: var(--glass-bg);
+  --sidebar-foreground: var(--glass-text);
+  --sidebar-primary: var(--glass-accent);
+  --sidebar-primary-foreground: var(--glass-inverse-text);
+  --sidebar-accent: var(--glass-panel-strong);
+  --sidebar-accent-foreground: var(--glass-text);
+  --sidebar-border: var(--glass-line);
+  --sidebar-ring: var(--glass-accent);
 }
 
-/* 深色档仍保留原有刻线；纸本档只把刻线墨色换成黑 7%。 */
-:root[data-theme-preset="lance"][data-theme-mode="light"] {
-  --text-strong: var(--ink);
-  --primary-foreground: var(--surface-0);
-  --destructive-foreground: var(--ink);
+:root[data-theme-mode="light"][data-theme-preset="lance"],
+:root[data-theme="light"][data-theme-preset="lance"] {
+  --accent-soft: rgba(11, 92, 204, 0.10);
+  --bad-soft: rgba(180, 35, 24, 0.08);
+  --destructive-foreground: var(--glass-inverse-text);
 }
 
+/* --- 工作台/核对单（原有桌面信息密度保留，视觉令牌换新） --- */
 .lance-shell {
   display: grid;
   grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
   min-height: calc(100vh - 4rem);
-  background: var(--bg, var(--background));
-  color: var(--text, var(--foreground));
+  background: var(--bg);
+  color: var(--text);
 }
 
 .lance-task-rail {
-  border-right: var(--hairline, 1px) solid var(--line, var(--border));
-  background: var(--bg-subtle, var(--sidebar));
+  border-right: 1px solid var(--line);
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -166,164 +179,135 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3, 12px);
+  gap: 12px;
 }
 
-.lance-rail-heading { padding: var(--space-6, 24px) var(--space-4, 16px) var(--space-4, 16px); align-items: flex-start; }
-.lance-rail-heading h2 { margin: 4px 0 0; font-size: var(--text-xl, 1.375rem); line-height: 1.2; }
-.lance-eyebrow { margin: 0; color: var(--text-3, #6b7385); font-family: var(--font-mono, monospace); font-size: var(--text-xs, .75rem); letter-spacing: .06em; }
-.lance-search { display: flex; align-items: center; gap: var(--space-2, 8px); margin: 0 var(--space-4, 16px) var(--space-3, 12px); padding: 0 var(--space-3, 12px); min-height: var(--control-min, 44px); border: 1px solid var(--line, var(--border)); border-radius: var(--radius-sm, 8px); color: var(--muted, var(--muted-foreground)); background: var(--panel, var(--card)); }
-.lance-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: inherit; background: transparent; font: inherit; font-size: var(--text-sm, .8125rem); }
-.lance-rail-status { padding: 0 var(--space-4, 16px) var(--space-3, 12px); color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }
-.lance-task-list { flex: 1; overflow: auto; padding: 0 var(--space-2, 8px); }
-.lance-task-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-2, 8px); width: 100%; padding: var(--space-3, 12px); border: 1px solid transparent; border-radius: var(--radius-sm, 8px); text-align: left; color: var(--text, var(--foreground)); background: transparent; cursor: pointer; }
-.lance-task-row:hover, .lance-task-row.is-selected { border-color: var(--line-strong, #5b626b); background: var(--panel, var(--card)); }
-.lance-task-row.is-selected { box-shadow: inset 1px 0 0 var(--brand-blue, #0000f2); }
-.lance-task-id, .lance-task-status, .lance-task-findings { font-size: var(--text-xs, .75rem); color: var(--text-3, #6b7385); }
+.lance-rail-heading { padding: 24px 16px 16px; align-items: flex-start; }
+.lance-rail-heading h2 { margin: 4px 0 0; font-size: 1.375rem; line-height: 1.2; }
+.lance-eyebrow { margin: 0; color: var(--text-3); font-family: var(--font-maixu-mono); font-size: .75rem; letter-spacing: .06em; }
+.lance-search { display: flex; align-items: center; gap: 8px; margin: 0 16px 12px; padding: 0 12px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted-foreground); background: var(--glass-input); }
+.lance-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: inherit; background: transparent; font: inherit; font-size: .8125rem; }
+.lance-rail-status { padding: 0 16px 12px; color: var(--text-3); font-size: .75rem; }
+.lance-task-list { flex: 1; overflow: auto; padding: 0 8px; }
+.lance-task-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; width: 100%; padding: 12px; border: 1px solid transparent; border-radius: var(--radius-control); text-align: left; color: var(--text); background: transparent; cursor: pointer; }
+.lance-task-row:hover, .lance-task-row.is-selected { border-color: var(--line-strong); background: var(--glass-panel-strong); }
+.lance-task-row.is-selected { box-shadow: inset 2px 0 0 0 var(--brand-blue); }
+.lance-task-id, .lance-task-status, .lance-task-findings { font-size: .75rem; color: var(--text-3); }
 .lance-task-main { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
-.lance-task-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm, .8125rem); font-weight: 600; }
-.lance-task-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }
+.lance-task-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8125rem; font-weight: 600; }
+.lance-task-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: .75rem; }
 .lance-task-id { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .lance-task-status { align-self: center; white-space: nowrap; }
 .lance-task-findings { grid-column: 2; grid-row: 2; white-space: nowrap; }
-.lance-rail-empty { display: flex; align-items: center; justify-content: center; gap: var(--space-2, 8px); min-height: 120px; padding: var(--space-4, 16px); color: var(--text-2, #a8b0be); text-align: center; font-size: var(--text-sm, .8125rem); }
-.lance-rail-footer { justify-content: flex-start; padding: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }
+.lance-rail-empty { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 120px; padding: 16px; color: var(--text-2); text-align: center; font-size: .8125rem; }
+.lance-rail-footer { justify-content: flex-start; padding: 16px; border-top: 1px solid var(--line); color: var(--text-3); font-size: .75rem; }
 .lance-rail-footer .evidence-mono { margin-left: auto; }
 
-.lance-main-column { min-width: 0; max-width: var(--content-max, 1440px); width: 100%; margin: 0 auto; padding: var(--space-8, 32px) clamp(var(--space-4, 16px), 4vw, var(--space-8, 32px)); }
-.lance-workbench-head { align-items: flex-end; margin-bottom: var(--space-6, 24px); }
-.lance-workbench-head h1 { margin: var(--space-2, 8px) 0 var(--space-2, 8px); font-family: var(--font-display, var(--font-sans)); font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.12; letter-spacing: -.03em; }
-.lance-lede, .lance-section-detail { margin: 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); line-height: var(--leading-body, 1.58); }
-.lance-task-context { display: grid; grid-template-columns: auto minmax(120px, 240px); gap: 4px var(--space-2, 8px); padding: var(--space-3, 12px); border-left: 1px solid var(--line-strong, #5b626b); font-size: var(--text-sm, .8125rem); }
+.lance-main-column { min-width: 0; max-width: 1440px; width: 100%; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px); }
+.lance-workbench-head { align-items: flex-end; margin-bottom: 24px; }
+.lance-workbench-head h1 { margin: 8px 0; font-family: var(--font-maixu-body); font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.12; letter-spacing: -.03em; }
+.lance-lede, .lance-section-detail { margin: 0; color: var(--text-2); font-size: .8125rem; line-height: 1.58; }
+.lance-task-context { display: grid; grid-template-columns: auto minmax(120px, 240px); gap: 4px 8px; padding: 12px; border-left: 1px solid var(--line-strong); font-size: .8125rem; }
 .lance-task-context strong { overflow-wrap: anywhere; }
-.lance-context-label, .lance-status-text { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }
+.lance-context-label, .lance-status-text { color: var(--text-3); font-size: .75rem; }
 .lance-status-text { grid-column: 2; }
-.lance-tabbar { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px); margin-bottom: var(--space-5, 20px); border-bottom: 1px solid var(--line, var(--border)); }
-.lance-tabbar button { display: inline-flex; align-items: center; gap: var(--space-2, 8px); min-height: var(--control-min, 44px); padding: 0 var(--space-4, 16px); border: 0; border-bottom: 1px solid transparent; color: var(--text-2, #a8b0be); background: transparent; cursor: pointer; font: inherit; font-size: var(--text-sm, .8125rem); }
-.lance-tabbar button:hover, .lance-tabbar button.is-active { color: var(--text-strong, #ffffff); border-bottom-color: var(--brand-blue, #0000f2); }
-.lance-panel { margin-bottom: var(--space-5, 20px); padding: var(--space-5, 20px); border: 1px solid var(--line, var(--border)); border-radius: var(--radius-md, 12px); background: var(--panel, var(--card)); }
-.lance-section-heading { align-items: flex-start; margin-bottom: var(--space-5, 20px); }
-.lance-section-heading h2 { margin: var(--space-1, 4px) 0 var(--space-1, 4px); font-size: var(--text-lg, 1.125rem); line-height: 1.2; }
-.lance-button, .lance-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2, 8px); min-height: var(--control-min, 44px); border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-sm, 8px); color: var(--text, var(--foreground)); background: transparent; cursor: pointer; font: inherit; font-size: var(--text-sm, .8125rem); }
-.lance-button { padding: 0 var(--space-3, 12px); }
-.lance-icon-button { width: var(--control-min, 44px); padding: 0; }
-.lance-button:hover:not(:disabled), .lance-icon-button:hover { border-color: var(--text, var(--foreground)); background: var(--panel-elevated, var(--popover)); }
-.lance-button:disabled { cursor: not-allowed; color: var(--text-3, #6b7385); border-color: var(--line, var(--border)); }
-.button-solid { color: var(--inverse-text, #0b0c0e); border-color: var(--text-strong, #ffffff); background: var(--text-strong, #ffffff); }
-.button-quiet { border-color: var(--line, var(--border)); }
-.lance-count-grid, .lance-receipt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); }
-.lance-count-cell { min-width: 0; padding: var(--space-4, 16px); border-left: 1px solid var(--line-strong, #5b626b); background: var(--panel-inset, rgba(255,255,255,.035)); }
-.lance-count-cell strong { display: block; margin-top: var(--space-2, 8px); font-size: var(--text-xl, 1.375rem); overflow-wrap: anywhere; }
-.lance-count-label, .lance-boundary-label { display: block; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }
-.tone-warning { border-color: var(--warn, #f3bd65); }.tone-unknown { border-color: var(--unknown, #c3c8ce); }.tone-broken { border-color: var(--bad, #ff8d87); }.tone-confirmed { border-color: var(--ok, #78d6a3); }
-.lance-warning, .lance-state-message { display: flex; align-items: flex-start; gap: var(--space-3, 12px); margin-bottom: var(--space-5, 20px); padding: var(--space-4, 16px); border: 1px dashed var(--warn, #f3bd65); border-radius: var(--radius-sm, 8px); color: var(--text, var(--foreground)); background: var(--warn-soft, rgba(243,189,101,.12)); }
-.lance-warning svg, .lance-message-icon { flex: 0 0 auto; color: var(--warn, #f3bd65); }
-.lance-warning.state-error, .lance-state-message.state-error { border-color: var(--bad, #ff8d87); background: var(--bad-soft, rgba(255,141,135,.12)); }
-.lance-state-message.state-empty { border-style: solid; border-color: var(--line, var(--border)); background: var(--panel, var(--card)); }
-.lance-state-message > div { flex: 1; min-width: 0; }.lance-state-message strong { font-size: var(--text-sm, .8125rem); }.lance-state-message p { margin: 4px 0 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }
-.lance-error-list { margin: var(--space-2, 8px) 0 0; padding-left: var(--space-4, 16px); color: var(--bad, #ff8d87); font-size: var(--text-xs, .75rem); }
-.lance-report-details { margin-top: var(--space-5, 20px); border-top: 1px solid var(--line, var(--border)); }.lance-report-details summary { padding-top: var(--space-4, 16px); cursor: pointer; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-report-details pre { max-height: 360px; overflow: auto; margin: var(--space-3, 12px) 0 0; padding: var(--space-4, 16px); white-space: pre-wrap; color: var(--text-2, #a8b0be); background: var(--bg-subtle, #101216); }
-.lance-review-list, .lance-record-list { border-top: 1px solid var(--line, var(--border)); }.lance-review-row, .lance-record-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 220px) auto; align-items: center; gap: var(--space-3, 12px); width: 100%; padding: var(--space-4, 16px) 0; border: 0; border-bottom: 1px solid var(--line-faint, #24282d); color: inherit; background: transparent; text-align: left; cursor: pointer; }.lance-review-row:hover, .lance-record-row:hover { background: var(--panel-inset, rgba(255,255,255,.035)); }.lance-review-main, .lance-record-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }.lance-review-main strong, .lance-record-copy strong { overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-review-main span, .lance-record-copy span { overflow-wrap: anywhere; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-review-main small { color: var(--text-3, #6b7385); }.lance-review-assets { display: flex; flex-wrap: wrap; gap: 4px; color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-record-index { color: var(--text-3, #6b7385); }.lance-record-type { color: var(--text-3, #6b7385); font: var(--text-xs, .75rem) var(--font-mono, monospace); overflow-wrap: anywhere; }.lance-inline-empty { padding: var(--space-6, 24px) 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-graph-legend { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin-bottom: var(--space-4, 16px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-graph-legend span { display: inline-flex; align-items: center; gap: 4px; }.lance-graph-footer { justify-content: flex-start; flex-wrap: wrap; margin-top: var(--space-4, 16px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-graph-footer span { display: inline-flex; align-items: center; gap: 6px; }
-.lance-state-badge { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-pill, 999px); color: var(--text, var(--foreground)); font-size: var(--text-xs, .75rem); white-space: nowrap; }.lance-state-badge[data-state="confirmed"] { border-style: solid; }.lance-state-badge[data-state="reachable"] { border-style: dashed; }.lance-state-badge[data-state="passive"] { border-style: dotted; }.lance-state-badge[data-state="unknown"] { border-style: dotted; color: var(--unknown, #c3c8ce); }.lance-state-badge[data-state="warning"] { border-style: dashed; color: var(--warn, #f3bd65); }.lance-state-badge[data-state="broken"] { border-style: dashed; color: var(--bad, #ff8d87); }.lance-state-mark { display: inline-flex; width: 1em; justify-content: center; color: currentColor; }.lance-state-mark[data-state="reachable"] { border: 1px dashed currentColor; border-radius: 50%; line-height: .8; }.lance-state-mark[data-state="broken"] { transform: rotate(0deg); }
-.lance-delivery-banner { display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: var(--space-4, 16px); border: 1px solid var(--line-strong, #5b626b); border-left: 1px solid var(--bad, #ff8d87); background: var(--panel-inset, rgba(255,255,255,.035)); }.lance-delivery-banner[data-ready="yes"] { border-left-color: var(--ok, #78d6a3); }.lance-delivery-icon { color: var(--bad, #ff8d87); }.lance-delivery-banner[data-ready="yes"] .lance-delivery-icon { color: var(--ok, #78d6a3); }.lance-delivery-banner strong { font-size: var(--text-sm, .8125rem); }.lance-delivery-banner p { margin: 4px 0 0; color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-verification-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }.lance-verification-meta div { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding-top: var(--space-3, 12px); border-top: 1px solid var(--line, var(--border)); }.lance-verification-meta span { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-verification-meta strong { overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-next-step { justify-content: flex-start; margin-top: var(--space-5, 20px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-sm, .8125rem); }.lance-next-step svg { color: var(--brand-blue, #0000f2); flex: 0 0 auto; }
-.lance-boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5, 20px); }.lance-token-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2, 8px); }.lance-token { display: inline-flex; max-width: 100%; padding: 4px 7px; border: 1px solid var(--line-strong, #5b626b); border-radius: var(--radius-sm, 8px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); overflow-wrap: anywhere; }.lance-boundary-value { display: block; margin-top: var(--space-2, 8px); overflow-wrap: anywhere; color: var(--text, var(--foreground)); font-size: var(--text-sm, .8125rem); }.lance-loading-bar { justify-content: flex-start; margin-bottom: var(--space-4, 16px); padding: var(--space-3, 12px); border-left: 1px solid var(--brand-blue, #0000f2); color: var(--text-2, #a8b0be); background: var(--accent-soft, rgba(90,169,255,.14)); font-size: var(--text-sm, .8125rem); }.lance-empty-workspace { display: grid; min-height: 52vh; place-content: center; justify-items: center; gap: var(--space-3, 12px); color: var(--text-2, #a8b0be); text-align: center; }.lance-empty-workspace h1 { margin: 0; color: var(--text, var(--foreground)); font-size: var(--text-xl, 1.375rem); }.lance-empty-workspace p { margin: 0; font-size: var(--text-sm, .8125rem); }.lance-spin { animation: lance-spin 1s linear infinite; }.lance-detail-panel { position: fixed; z-index: var(--z-drawer, 30); top: 0; right: 0; bottom: 0; width: min(var(--detail-width, 360px), 100vw); padding: var(--space-6, 24px); overflow-y: auto; border-left: 1px solid var(--line-strong, #5b626b); background: var(--panel-elevated, #1c1f23); box-shadow: none; }.lance-detail-header { align-items: flex-start; }.lance-detail-header h3 { margin: var(--space-1, 4px) 0 0; font-size: var(--text-lg, 1.125rem); }.lance-detail-meta { margin: var(--space-6, 24px) 0; }.lance-detail-meta div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3, 12px); padding: var(--space-3, 12px) 0; border-bottom: 1px solid var(--line, var(--border)); }.lance-detail-meta dt { color: var(--text-3, #6b7385); font-size: var(--text-xs, .75rem); }.lance-detail-meta dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; font-size: var(--text-sm, .8125rem); }.lance-raw-block { border: 1px solid var(--line, var(--border)); }.lance-raw-toolbar { padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--line, var(--border)); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-raw-toolbar .lance-button { min-height: 32px; padding: 0 8px; font-size: var(--text-xs, .75rem); }.lance-raw-block pre { max-height: 420px; margin: 0; padding: var(--space-3, 12px); overflow: auto; white-space: pre-wrap; color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); }.lance-unreviewed { margin: 0; padding: var(--space-4, 16px); color: var(--warn, #f3bd65); font-size: var(--text-sm, .8125rem); }.lance-detail-note { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); color: var(--text-2, #a8b0be); font-size: var(--text-xs, .75rem); line-height: var(--leading-body, 1.58); }.lance-detail-note svg { flex: 0 0 auto; }
+.lance-tabbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.lance-tabbar button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 1px solid transparent; color: var(--text-2); background: transparent; cursor: pointer; font: inherit; font-size: .8125rem; }
+.lance-tabbar button:hover, .lance-tabbar button.is-active { color: var(--text-strong); border-bottom-color: var(--brand-blue); }
+.lance-panel { margin-bottom: 20px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--glass-panel); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow); }
+.lance-section-heading { align-items: flex-start; margin-bottom: 20px; }
+.lance-section-heading h2 { margin: 4px 0; font-size: 1.125rem; line-height: 1.2; }
+.lance-button, .lance-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); color: var(--text); background: transparent; cursor: pointer; font: inherit; font-size: .8125rem; }
+.lance-button { padding: 0 12px; }
+.lance-icon-button { width: 44px; padding: 0; }
+.lance-button:hover:not(:disabled), .lance-icon-button:hover { border-color: var(--line-strong); background: var(--glass-hover); }
+.lance-button:disabled { cursor: not-allowed; color: var(--text-3); border-color: var(--line); }
+.button-solid { color: var(--inverse-text); border-color: var(--glass-accent); background: var(--glass-accent); }
+.button-quiet { border-color: var(--line); }
+.lance-count-grid, .lance-receipt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.lance-count-cell { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--glass-panel); }
+.lance-count-cell strong { display: block; margin-top: 8px; font-size: 1.375rem; overflow-wrap: anywhere; }
+.lance-count-label, .lance-boundary-label { display: block; color: var(--text-2); font-size: .75rem; }
+.tone-warning { border-color: var(--warn); }
+.tone-unknown { border-color: var(--unknown); }
+.tone-broken { border-color: var(--bad); }
+.tone-confirmed { border-color: var(--ok); }
+.lance-warning, .lance-state-message { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; padding: 16px; border: 1px dashed var(--warn); border-radius: var(--radius-control); color: var(--text); background: var(--warn-soft); }
+.lance-warning svg, .lance-message-icon { flex: 0 0 auto; color: var(--warn); }
+.lance-warning.state-error, .lance-state-message.state-error { border-color: var(--bad); background: var(--bad-soft); }
+.lance-state-message.state-empty { border-style: solid; border-color: var(--line); background: var(--panel); }
+.lance-state-message > div { flex: 1; min-width: 0; }
+.lance-state-message strong { font-size: .8125rem; }
+.lance-state-message p { margin: 4px 0 0; color: var(--text-2); font-size: .8125rem; }
+.lance-error-list { margin: 8px 0 0; padding-left: 16px; color: var(--bad); font-size: .75rem; }
+.lance-report-details { margin-top: 20px; border-top: 1px solid var(--line); }
+.lance-report-details summary { padding-top: 16px; cursor: pointer; color: var(--text-2); font-size: .8125rem; }
+.lance-report-details pre { max-height: 360px; overflow: auto; margin: 12px 0 0; padding: 16px; white-space: pre-wrap; color: var(--text-2); background: var(--glass-input); border-radius: var(--radius-control); }
+.lance-review-list, .lance-record-list { border-top: 1px solid var(--line); }
+.lance-review-row, .lance-record-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 220px) auto; align-items: center; gap: 12px; width: 100%; padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.lance-review-row:hover, .lance-record-row:hover { background: var(--glass-hover); }
+.lance-review-main, .lance-record-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.lance-review-main strong, .lance-record-copy strong { overflow-wrap: anywhere; font-size: .8125rem; }
+.lance-review-main span, .lance-record-copy span { overflow-wrap: anywhere; color: var(--text-2); font-size: .8125rem; }
+.lance-review-main small { color: var(--text-3); }
+.lance-review-assets { display: flex; flex-wrap: wrap; gap: 4px; color: var(--text-3); font-size: .75rem; }
+.lance-record-index { color: var(--text-3); }
+.lance-record-type { color: var(--text-3); font: .75rem var(--font-maixu-mono); overflow-wrap: anywhere; }
+.lance-inline-empty { padding: 24px 0; color: var(--text-2); font-size: .8125rem; }
+.lance-graph-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; color: var(--text-2); font-size: .75rem; }
+.lance-graph-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.lance-graph-footer { justify-content: flex-start; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-2); font-size: .75rem; }
+.lance-graph-footer span { display: inline-flex; align-items: center; gap: 6px; }
+.lance-state-badge { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--text); font-size: .75rem; white-space: nowrap; }
+.lance-state-badge[data-state="confirmed"] { border-style: solid; }
+.lance-state-badge[data-state="reachable"] { border-style: dashed; }
+.lance-state-badge[data-state="passive"] { border-style: dotted; }
+.lance-state-badge[data-state="unknown"] { border-style: dotted; color: var(--unknown); }
+.lance-state-badge[data-state="warning"] { border-style: dashed; color: var(--warn); }
+.lance-state-badge[data-state="broken"] { border-style: dashed; color: var(--bad); }
+.lance-state-mark { display: inline-flex; width: 1em; justify-content: center; color: currentColor; }
+.lance-state-mark[data-state="reachable"] { border: 1px dashed currentColor; border-radius: 50%; line-height: .8; }
+.lance-state-mark[data-state="broken"] { transform: rotate(0deg); }
+.lance-delivery-banner { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--line-strong); border-left: 2px solid var(--bad); border-radius: var(--radius-control); background: var(--glass-panel); }
+.lance-delivery-banner[data-ready="yes"] { border-left-color: var(--ok); }
+.lance-delivery-icon { color: var(--bad); }
+.lance-delivery-banner[data-ready="yes"] .lance-delivery-icon { color: var(--ok); }
+.lance-delivery-banner strong { font-size: .8125rem; }
+.lance-delivery-banner p { margin: 4px 0 0; color: var(--text-2); font-size: .8125rem; }
+.lance-verification-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.lance-verification-meta div { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.lance-verification-meta span { color: var(--text-3); font-size: .75rem; }
+.lance-verification-meta strong { overflow-wrap: anywhere; font-size: .8125rem; }
+.lance-next-step { justify-content: flex-start; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-2); font-size: .8125rem; }
+.lance-next-step svg { color: var(--brand-blue); flex: 0 0 auto; }
+.lance-boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.lance-token-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lance-token { display: inline-flex; max-width: 100%; padding: 4px 7px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--text-2); font-size: .75rem; overflow-wrap: anywhere; }
+.lance-boundary-value { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--text); font-size: .8125rem; }
+.lance-loading-bar { justify-content: flex-start; margin-bottom: 16px; padding: 12px; border-left: 2px solid var(--brand-blue); border-radius: var(--radius-control); color: var(--text-2); background: var(--glass-panel); font-size: .8125rem; }
+.lance-empty-workspace { display: grid; min-height: 52vh; place-content: center; justify-items: center; gap: 12px; color: var(--text-2); text-align: center; }
+.lance-empty-workspace h1 { margin: 0; color: var(--text); font-size: 1.375rem; }
+.lance-empty-workspace p { margin: 0; font-size: .8125rem; }
+.lance-spin { animation: lance-spin 1s linear infinite; }
+.lance-detail-panel { position: fixed; z-index: 30; top: 0; right: 0; bottom: 0; width: min(360px, 100vw); padding: 24px; overflow-y: auto; border-left: 1px solid var(--line-strong); background: var(--glass-panel-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: none; }
+.lance-detail-header { align-items: flex-start; }
+.lance-detail-header h3 { margin: 4px 0 0; font-size: 1.125rem; }
+.lance-detail-meta { margin: 24px 0; }
+.lance-detail-meta div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.lance-detail-meta dt { color: var(--text-3); font-size: .75rem; }
+.lance-detail-meta dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; font-size: .8125rem; }
+.lance-raw-block { border: 1px solid var(--line); border-radius: var(--radius-control); }
+.lance-raw-toolbar { padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: .75rem; }
+.lance-raw-toolbar .lance-button { min-height: 32px; padding: 0 8px; font-size: .75rem; }
+.lance-raw-block pre { max-height: 420px; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; color: var(--text-2); font-size: .75rem; }
+.lance-unreviewed { margin: 0; padding: 16px; color: var(--warn); font-size: .8125rem; }
+.lance-detail-note { display: flex; gap: 8px; margin-top: 20px; color: var(--text-2); font-size: .75rem; line-height: 1.58; }
+.lance-detail-note svg { flex: 0 0 auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.lance-shell button:focus-visible, .lance-shell input:focus-visible, .lance-shell summary:focus-visible { outline: 2px solid var(--brand-blue, #0000f2); outline-offset: 3px; }
+.lance-shell button:focus-visible, .lance-shell input:focus-visible, .lance-shell summary:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 3px; }
 @keyframes lance-spin { to { transform: rotate(360deg); } }
 
-/* 刻线只进入侧栏与明确的空态；纸面内容区不铺纹理。 */
-.lance-etch {
-  background-image: none;
-}
-.lance-halftone {
-  background-image: var(--etch-dots);
-  background-size: var(--etch-dots-size);
-}
-.lance-etch-band {
-  position: relative;
-  border-block: 1px solid var(--line);
-  background-image: none;
-}
-
-/* 侧栏：刻线底 + 一条 1px 收口。收起态整块消失（品牌位由组件控制）。 */
-:root[data-theme-preset="lance"] [data-slot="sidebar-inner"] {
-  background-color: var(--surface-0);
-  background-image: var(--etch-hatch);
-  background-size: var(--etch-hatch-size);
-  border-right: 1px solid var(--line);
-  box-shadow: none;
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar-footer"] {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  background-image: var(--etch-dots);
-  background-size: var(--etch-dots-size);
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar-inset"] {
-  box-shadow: none;
-}
-
-/* 导航行高 34；分组行 28。选中只给 1px 蓝刻线，不浮起、不发光。 */
-:root[data-theme-preset="lance"] [data-sidebar="menu-button"] {
-  height: var(--row);
-  border-radius: var(--r-1);
-  box-shadow: none;
-}
-:root[data-theme-preset="lance"] [data-sidebar="menu-sub-button"] {
-  height: var(--row-head);
-  border-radius: var(--r-1);
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--surface-1);
-  box-shadow: inset 1px 0 0 0 var(--brand-blue);
-  color: var(--ink);
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"]:hover {
-  background: var(--surface-1);
-  box-shadow: none;
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-/* 标签页：1px 边框 + 选中 1px 蓝下沿；无阴影。 */
-:root[data-theme-preset="lance"] [data-slot="tabs-list"] {
-  height: var(--row-head);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-1);
-  background: transparent;
-}
-:root[data-theme-preset="lance"] [data-slot="tabs-trigger"] {
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-theme-preset="lance"] [data-slot="tabs-trigger"][data-active] {
-  color: var(--ink);
-  background: var(--surface-1);
-  box-shadow: inset 0 -1px 0 0 var(--brand-blue);
-}
-:root[data-theme-preset="lance"] [data-slot="tabs-trigger"]::after {
-  content: none;
-}
-
-/* 一处动效：只有品牌字标的套色 1px→2px / 600ms。
-   其余 hover、按钮、行、标签页、侧栏折叠一律瞬时，不位移、不放大。 */
-:root[data-theme-preset="lance"] *,
-:root[data-theme-preset="lance"] *::before,
-:root[data-theme-preset="lance"] *::after {
-  transition: none !important;
-}
-:root[data-theme-preset="lance"] .brand-word::before,
-:root[data-theme-preset="lance"] .brand-word::after {
-  transition: translate var(--dur-settle) var(--ease-settle) !important;
-}
-:root[data-theme-preset="lance"] [data-slot="button"]:active {
-  transform: none;
-}
-
+/* Apple Glass 不做蚀刻/网点底纹，旧类名已移除。 */
 
 @media (max-width: 980px) {
   .lance-shell { grid-template-columns: minmax(208px, 240px) minmax(0, 1fr); }
@@ -335,10 +319,10 @@
 
 @media (max-width: 720px) {
   .lance-shell { display: block; }
-  .lance-task-rail { max-height: 42vh; border-right: 0; border-bottom: 1px solid var(--line, var(--border)); }
+  .lance-task-rail { max-height: 42vh; border-right: 0; border-bottom: 1px solid var(--line); }
   .lance-task-list { max-height: 190px; }
-  .lance-main-column { padding: var(--space-6, 24px) var(--space-4, 16px); }
-  .lance-panel { padding: var(--space-4, 16px); }
+  .lance-main-column { padding: 24px 16px; }
+  .lance-panel { padding: 16px; }
   .lance-section-heading { flex-direction: column; }
   .lance-review-row, .lance-record-row { grid-template-columns: auto minmax(0, 1fr) auto; }
   .lance-review-assets, .lance-record-type { grid-column: 2; }

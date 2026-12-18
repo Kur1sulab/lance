@@ -12,12 +12,12 @@
       "submitting": "登录中...",
       "title": "登录",
       "username": "用户名",
-      "welcome": "欢迎回来，请输入密码以继续使用 Lance"
+      "welcome": "欢迎回来，请输入密码以继续使用 Maixu"
     },
     "setup": {
       "confirmPassword": "确认密码",
       "confirmPlaceholder": "再次输入密码",
-      "desc": "首次使用 Lance，请为账户设置一个登录密码（至少 8 位）",
+      "desc": "首次使用 Maixu，请为账户设置一个登录密码（至少 8 位）",
       "errorBackend": "无法连接到后端服务",
       "errorInit": "初始化失败",
       "errorMismatch": "两次输入的密码不一致",
@@ -36,7 +36,7 @@
       "retry": "重试"
     },
     "terms": {
-      "a1Body": "本软件（Lance）是一款基于 GNU Affero General Public License v3.0（AGPL-3.0）发布的开源程序。您可依据该协议自由使用、复制、修改和分发本软件；但任何衍生作品（包括通过网络向第三方提供的在线服务）均须同样以 AGPL-3.0 协议开源并向使用者公开对应的完整源代码。AGPL-3.0 完整条款以随附的 LICENSE 文件为准。",
+      "a1Body": "本软件（Maixu）是一款基于 GNU Affero General Public License v3.0（AGPL-3.0）发布的开源程序。您可依据该协议自由使用、复制、修改和分发本软件；但任何衍生作品（包括通过网络向第三方提供的在线服务）均须同样以 AGPL-3.0 协议开源并向使用者公开对应的完整源代码。AGPL-3.0 完整条款以随附的 LICENSE 文件为准。",
       "a1Title": "第一条 · 定义与开源许可",
       "a2Body": "本软件仅供个人学习、代码研究、安全技术原理探讨，以及在您自行搭建的本地隔离环境中进行技术验证之用，适用于学习、学术研究、代码审阅等非攻击性、非破坏性用途。除本条明确许可的情形外，您不得将本软件用于任何其他目的。",
       "a2Title": "第二条 · 授权使用范围",
@@ -60,10 +60,10 @@
       "agreeButton": "我已阅读并同意全部条款",
       "footerNotRead": "请将条款滚动至底部后再确认",
       "footerRead": "您已浏览全部条款",
-      "intro": "本《使用须知与免责声明》（以下简称\"本声明\"）是您与 Lance 项目作者及贡献者之间就使用本软件所达成的约定。请您在使用前审慎阅读、充分理解各条款内容，特别是以粗体或色块标注的免责、责任限制及禁止性条款。",
+      "intro": "本《使用须知与免责声明》（以下简称\"本声明\"）是您与 Maixu 项目作者及贡献者之间就使用本软件所达成的约定。请您在使用前审慎阅读、充分理解各条款内容，特别是以粗体或色块标注的免责、责任限制及禁止性条款。",
       "introEmphasis": "一旦您下载、安装、访问或以任何方式使用本软件，即视为您已阅读、理解并同意接受本声明的全部约束。",
       "meta": "版本 v1.0 · 生效日期 2026-09-18 · 请在登录前完整阅读以下全部条款",
-      "title": "Lance 使用须知与免责声明"
+      "title": "Maixu 使用须知与免责声明"
     }
   },
   "dashboard": {
@@ -3238,13 +3238,13 @@
       "updateToVersion": "更新到 {latest}",
       "updateNow": "立即更新",
       "rollback": "回滚到上一版本",
-      "footer": "一键更新依赖守护脚本重启程序。请通过 <code>start.sh</code>（Windows 为 <code>start.bat</code>）启动 Lance；直接运行 Lance 本体时，程序退出后不会被自动拉起。",
+      "footer": "一键更新依赖守护脚本重启程序。请通过 <code>start.sh</code>（Windows 为 <code>start.bat</code>）启动 Maixu；直接运行 Maixu 本体时，程序退出后不会被自动拉起。",
       "toast": {
         "checkFailed": "检查更新失败：{error}",
         "found": "发现新版本 {latest}",
         "upToDate": "当前已是最新版本",
         "updated": "已更新到 {version}，正在重新加载页面",
-        "restartTimeout": "等待服务重启超时。请检查后端日志，或确认 Lance 是通过 start.sh / start.bat 启动的。",
+        "restartTimeout": "等待服务重启超时。请检查后端日志，或确认 Maixu 是通过 start.sh / start.bat 启动的。",
         "updateFailed": "更新失败：{error}",
         "startFailed": "启动更新失败：{error}",
         "rollbackSwitched": "已切换到上一版本，正在重启…",
@@ -4200,6 +4200,133 @@
       "resume": "继续",
       "pausedToast": "已暂停该任务",
       "resumed": "已继续该任务"
+    },
+    "timeline": {
+      "title": "意图预算时间线",
+      "rowCount": "{shown} / {total}",
+      "truncated": "流水已截断：显示最近 {shown} / {total} 条",
+      "empty": "这里还没有记录",
+      "error": "时间线读取失败",
+      "loading": "正在读取时间线…",
+      "budgetValue": "预算 {value}",
+      "budgetConvergence": "预算 {value}（收敛回退）",
+      "budgetExhausted": "预算已用尽 {value}",
+      "budgetUnbounded": "未设步数预算",
+      "budgetUntracked": "预算未跟踪",
+      "guardBan": "守卫禁用族：{family}",
+      "columns": {
+        "ts": "时间",
+        "kind": "类别",
+        "label": "事件",
+        "status": "状态",
+        "budgetLeft": "剩余预算",
+        "evidenceRef": "证据引用"
+      },
+      "kinds": {
+        "intent": "意图",
+        "fact": "事实",
+        "verification": "验证",
+        "decision": "裁决",
+        "budget": "预算"
+      },
+      "statuses": {
+        "admitted": "已接纳",
+        "denied": "已拒绝",
+        "passed": "通过",
+        "failed": "未通过",
+        "verified": "已核验",
+        "observed": "已观察",
+        "blocked": "被阻断",
+        "banned": "已禁用",
+        "restarted": "已重启",
+        "converged": "已收敛",
+        "recorded": "已记录",
+        "remaining": "剩余",
+        "exhausted": "已用尽",
+        "unbounded": "未设预算",
+        "untracked": "未跟踪",
+        "unknown": "未知",
+        "success": "成功",
+        "failure": "失败",
+        "no_progress": "无进展",
+        "false_claim": "虚假声明",
+        "proposed": "已提议",
+        "frontier": "前沿",
+        "running": "进行中",
+        "done": "完成",
+        "abandoned": "已放弃"
+      }
+    }
+  },
+  "overview": {
+    "title": "作战总览",
+    "description": "查看运行态、预算与待处理项",
+    "refresh": "刷新",
+    "newTask": "新建任务",
+    "loading": "正在读取任务与运行态…",
+    "lastRefreshed": "最近刷新 {time}",
+    "error": {
+      "title": "读取运行态失败",
+      "detail": "任务与运行态没有返回；这里不显示推断数字。",
+      "retry": "重试"
+    },
+    "emptyTitle": "暂无任务",
+    "emptyDesc": "还没有任务记录。创建任务后，这里会显示真实运行态、预算与待处理项。",
+    "summary": {
+      "running": "运行中",
+      "queued": "排队中",
+      "failed": "失败",
+      "doneToday": "今日完成",
+      "paused": "已暂停",
+      "total": "共 {count} 个任务"
+    },
+    "current": {
+      "title": "当前运行",
+      "mode": "模式",
+      "trace": "流水",
+      "truncated": "已截断",
+      "stateLoading": "正在读取运行态…",
+      "stateError": "运行态读取失败：{message}",
+      "stateMissing": "运行态未返回"
+    },
+    "budget": {
+      "title": "预算来源",
+      "policy": "策略预算（policy）",
+      "convergence": "收敛回退（convergence）",
+      "untracked": "预算未跟踪",
+      "untrackedNote": "没有可用的预算来源，不显示推断数值",
+      "noSidecar": "无 sidecar，不显示推断数值",
+      "unavailable": "预算数据未返回",
+      "left": "剩余",
+      "total": "总量",
+      "spent": "已用",
+      "explicitZero": "显式预算 0",
+      "evidence": "证据引用"
+    },
+    "recent": {
+      "title": "最近任务",
+      "desc": "按最近活动排序；点击进入既有任务详情",
+      "viewAll": "全部任务",
+      "noGoal": "未填写目标",
+      "noTime": "未记录",
+      "untitled": "未命名任务"
+    },
+    "timeline": {
+      "title": "运行时间线",
+      "viewRun": "查看完整运行"
+    },
+    "attention": {
+      "title": "需要处理",
+      "empty": "当前数据里没有待处理记录",
+      "failedTask": "失败任务 {count} 个",
+      "blocked": "被阻断意图 {count} 条",
+      "denied": "被拒提案 {count} 条",
+      "banned": "被禁族 {count} 个",
+      "budgetUntracked": "预算未跟踪",
+      "budgetExhausted": "预算已用尽 {value}",
+      "traceTruncated": "流水已截断 {value}",
+      "refMissing": "来源未记录",
+      "open": "查看"
     }
   }
 }

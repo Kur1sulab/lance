@@ -11,10 +11,10 @@ export type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "rose" | "vi
 export const toneClasses: Record<Tone, string> = {
   neutral: "border-[color:var(--line)] text-muted-foreground bg-transparent",
   blue: "border-[color:var(--line-strong)] text-foreground bg-transparent",
-  green: "border-[color:rgba(121,242,0,.32)] text-[var(--fringe-green)] bg-transparent",
+  green: "border-[color:var(--glass-line-strong)] text-[var(--glass-ok)] bg-transparent",
   amber: "border-dashed border-[color:var(--line-strong)] text-muted-foreground bg-transparent",
-  red: "border-[color:rgba(242,0,0,.36)] text-[var(--fringe-red)] bg-transparent",
-  rose: "border-[color:var(--fringe-red)] border-l-2 text-[var(--fringe-red)] bg-transparent",
+  red: "border-[color:var(--glass-line-strong)] text-[var(--glass-danger)] bg-transparent",
+  rose: "border-[var(--glass-danger)] border-l-2 text-[var(--glass-danger)] bg-transparent",
   violet: "border-[color:var(--line)] text-[var(--text-3)] bg-transparent",
   slate: "border-[color:var(--line)] text-[var(--text-3)] bg-transparent",
 };
@@ -22,10 +22,10 @@ export const toneClasses: Record<Tone, string> = {
 export const toneDot: Record<Tone, string> = {
   neutral: "bg-[var(--ink-3)]",
   blue: "bg-[var(--brand-blue)]",
-  green: "bg-[var(--fringe-green)]",
+  green: "bg-[var(--glass-ok)]",
   amber: "bg-[var(--ink-2)]",
-  red: "bg-[var(--fringe-red)]",
-  rose: "bg-[var(--fringe-red)]",
+  red: "bg-[var(--glass-danger)]",
+  rose: "bg-[var(--glass-danger)]",
   violet: "bg-[var(--ink-3)]",
   slate: "bg-[var(--ink-3)]",
 };

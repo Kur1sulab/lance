@@ -70,7 +70,13 @@ export function ThemeBootScript() {
           return value;
         }
 
-        var rawMode = readPreference("theme_mode", DEFAULTS.theme_mode);
+        // Maixu owns its theme preference: independent localStorage key "maixu.theme",
+        // dark by default. Read before the stylesheet applies to avoid a first-frame flash.
+        var rawMode = DEFAULTS.theme_mode;
+        try {
+          var storedTheme = window.localStorage.getItem("maixu.theme");
+          if (storedTheme === "dark" || storedTheme === "light") rawMode = storedTheme;
+        } catch (e) {}
         var rawPreset = readPreference("theme_preset", DEFAULTS.theme_preset);
         var rawFont = readPreference("font", DEFAULTS.font);
         var rawContentLayout = readPreference("content_layout", DEFAULTS.content_layout);
@@ -79,9 +85,9 @@ export function ThemeBootScript() {
         var rawSidebarCollapsible = readPreference("sidebar_collapsible", DEFAULTS.sidebar_collapsible);
 
         var isValidMode = rawMode === "dark" || rawMode === "light";
-        var mode = isValidMode ? rawMode : DEFAULTS.theme_mode;
+        var mode = isValidMode ? rawMode : "dark";
         var resolvedMode = mode === "dark" ? "dark" : "light";
-        var preset = rawPreset || DEFAULTS.theme_preset;
+        var preset = rawPreset === "lance" ? rawPreset : "lance";
         var font = rawFont || DEFAULTS.font;
         var contentLayout = rawContentLayout || DEFAULTS.content_layout;
         var navbarStyle = rawNavbarStyle || DEFAULTS.navbar_style;
@@ -89,6 +95,7 @@ export function ThemeBootScript() {
         var sidebarCollapsible = rawSidebarCollapsible || DEFAULTS.sidebar_collapsible;
 
         root.classList.toggle("dark", resolvedMode === "dark");
+        root.setAttribute("data-theme", resolvedMode);
         root.setAttribute("data-theme-mode", mode);
         root.setAttribute("data-theme-preset", preset);
         root.setAttribute("data-font", font);

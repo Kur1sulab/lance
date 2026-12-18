@@ -1669,6 +1669,7 @@ export interface SapperFact {
 
 export interface SapperIntent {
   id: string;
+  title?: string;
   desc: string;
   pre?: string[];
   produces?: string[];
@@ -1839,6 +1840,9 @@ export interface SapperState {
   convergence: SapperConvergence;
   guard: SapperGuard;
   trace: SapperTrace[];
+  trace_total?: number;
+  trace_truncated?: boolean;
+  has_sidecar?: boolean;
   denied: SapperTrace[];
   families: SapperFamily[];
   policy: SapperPolicy;

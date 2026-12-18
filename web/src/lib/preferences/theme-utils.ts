@@ -1,14 +1,14 @@
 import type { ResolvedThemeMode, ThemeMode } from "./theme";
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedThemeMode {
-  // 控制台只跑 light / dark 两档。历史上存过 "system" 的浏览器（cookie 里还留着）
-  // 一律落到 light，保证白色界面不会被宿主的深色外观盖掉。
-  return (mode as string) === "dark" ? "dark" : "light";
+  // Maixu 只跑 dark（默认）/ light 两档；未知历史值一律落回 dark 默认。
+  return (mode as string) === "light" ? "light" : "dark";
 }
 
 export function applyThemeMode(mode: ThemeMode): ResolvedThemeMode {
   const resolved = resolveThemeMode(mode);
   const doc = document.documentElement;
+  doc.setAttribute("data-theme", resolved);
   doc.setAttribute("data-theme-mode", mode);
   doc.classList.add("disable-transitions");
   doc.classList.toggle("dark", resolved === "dark");

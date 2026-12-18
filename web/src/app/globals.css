@@ -2,10 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
-@import "../styles/presets/brutalist.css";
-@import "../styles/presets/soft-pop.css";
-@import "../styles/presets/tangerine.css";
+/* Maixu Apple Glass preset is the only visual language in this wave. */
 @import "../styles/presets/lance.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -56,7 +53,7 @@
 /* Default theme styles (used when no data-theme-preset is set or when 'default' is selected).
 These serve as the fallback; there is no separate default.css file. */
 :root {
-  --radius: 0.625rem;
+  --radius: 16px;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -90,42 +87,42 @@ These serve as the fallback; there is no separate default.css file. */
   /* fonts */
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: var(--glass-bg);
+  --foreground: var(--glass-text);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--glass-bg);
+  --foreground: var(--glass-text);
+  --card: var(--glass-panel-solid);
+  --card-foreground: var(--glass-text);
+  --popover: var(--glass-panel-strong);
+  --popover-foreground: var(--glass-text);
+  --primary: var(--glass-accent);
+  --primary-foreground: var(--glass-inverse-text);
+  --secondary: var(--glass-panel-strong);
+  --secondary-foreground: var(--glass-text);
+  --muted: var(--glass-panel-strong);
+  --muted-foreground: var(--glass-muted);
+  --accent: var(--glass-panel-strong);
+  --accent-foreground: var(--glass-text);
+  --destructive: var(--glass-danger);
+  --border: var(--glass-line);
+  --input: var(--glass-line-strong);
+  --ring: var(--glass-accent);
+  --chart-1: var(--glass-accent);
+  --chart-2: var(--glass-muted);
+  --chart-3: var(--glass-faint);
+  --chart-4: var(--glass-line-strong);
+  --chart-5: var(--glass-line);
+  --sidebar: var(--glass-bg);
+  --sidebar-foreground: var(--glass-text);
+  --sidebar-primary: var(--glass-accent);
+  --sidebar-primary-foreground: var(--glass-inverse-text);
+  --sidebar-accent: var(--glass-panel-strong);
+  --sidebar-accent-foreground: var(--glass-text);
+  --sidebar-border: var(--glass-line);
+  --sidebar-ring: var(--glass-accent);
 }
 
 @layer base {
@@ -136,6 +133,7 @@ These serve as the fallback; there is no separate default.css file. */
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans), system-ui, sans-serif;
+    background-image: none;
   }
   html {
     @apply font-sans;
@@ -285,217 +283,223 @@ html {
 }
 
 /* ============================================================
-   设计语言层（源：products-design/wing-language/tokens.css）
-   借的是手法：蚀刻/网点质感、错版套色偏移、每屏一处彩色焦点。
-   Hermes 的翅膀是别人的品牌资产 —— 界面里不出现，也不做剪影复用。
-   变量在 src/styles/presets/lance.css 接头；这里只放形状、排版与状态纪律。
-   禁止：渐变填充任何面、发光、卡片浮起、装饰色块。
+   Apple Glass layer (Maixu / 脉序)
+   - 纯底无渐变，无发光、无刻线网纹、无套色偏移
+   - 面板：半透明 + backdrop-filter: blur(20px) + 16px 圆角
+   - 品牌位只用 MAIXU / 脉序 文本字标
    ============================================================ */
 
-/* --- 品牌位：产品字标 + 1px 套色微偏（DESIGN-LANGUAGE §1.1） ------
-   <span class="brand-word" data-word="LANCE">LANCE</span>
-   data-word 必须与字标文本一致 —— 绿/红两层是伪元素用 attr() 复制的字标。
-   绿 +1px / 红 −1px、opacity .18、screen 混合：近黑底上看得见"没对准"，
-   又不糊字。悬停/聚焦把偏移拉到 2px，600ms 回位 —— 全语言唯一的"动"。 */
+[hidden] {
+  display: none !important;
+}
+
 .brand-word {
-  position: relative;
-  display: inline-block;
-  font-family: var(--font-lance-body);
+  font-family: var(--font-maixu-body);
   font-weight: 700;
   line-height: 1;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  --brand-shift: 1px;
-}
-.brand-word::before,
-.brand-word::after {
-  content: attr(data-word);
-  position: absolute;
-  inset: 0;
-  opacity: 0.18;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  translate: var(--brand-shift) 0;
-  transition: translate var(--dur-settle) var(--ease-settle);
-}
-.brand-word::before {
-  color: var(--fringe-green);
-}
-.brand-word::after {
-  color: var(--fringe-red);
-  translate: calc(-1 * var(--brand-shift)) 0;
-}
-.brand-word:hover,
-.brand-word:focus-visible {
-  --brand-shift: 2px;
-}
-/* 纸本档：套色必须压在纸上，使用规范的 multiply + .22。 */
-:root[data-theme-preset="lance"][data-theme-mode="light"] .brand-word::before,
-:root[data-theme-preset="lance"][data-theme-mode="light"] .brand-word::after {
-  mix-blend-mode: multiply;
-  opacity: 0.22;
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-word::before,
-  .brand-word::after {
-    transition: none;
-  }
+  color: var(--glass-text);
 }
 
-/* 字标下的 1px 短线，左端一处极细绿/红偏（可选，侧栏用） */
-.brand-rule {
-  position: relative;
-  display: block;
-  height: 1px;
-  background: var(--line);
-}
-.brand-rule::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 28px;
-  height: 1px;
-  background: var(--brand-blue);
-  box-shadow:
-    1px 0 0 rgba(121, 242, 0, 0.55),
-    -1px 0 0 rgba(242, 0, 0, 0.55);
-}
-
-/* 浅色档复用纸本线 token；不另造灰阶。 */
-.brand-rule--on-light {
-  background: var(--line);
+.brand-cn {
+  font-family: var(--font-maixu-body);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--glass-muted);
 }
 
 .stat {
-  font-family: var(--font-lance-mono);
+  font-family: var(--font-maixu-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 
 .rule {
   height: 1px;
-  background: var(--line);
+  background: var(--glass-line);
   border: 0;
 }
 
-/* --- 底色 / 线 / 圆角 ------------------------------------- */
-
-:root[data-theme-preset="lance"] body {
-  font-family: var(--font-lance-body);
+body {
+  background-color: var(--glass-bg);
+  color: var(--glass-text);
+  background-image: none;
   font-variant-numeric: tabular-nums;
-  background-image: none; /* 网格底纹取消：近黑纯底 */
 }
 
-/* 线一律 1px；卡片的 ring / 投影全部收掉，层级只靠 surface 三档 */
-:root[data-theme-preset="lance"] [data-slot="card"] {
-  border: 1px solid var(--line);
-  border-radius: var(--r-2);
-  box-shadow: none;
-  background: var(--surface-1);
+/* 面板：16px 圆角，半透明玻璃，实时 blur(20px)，1px inset 高光。 */
+[data-slot="card"] {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-panel);
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
 }
-:root[data-theme-preset="lance"] [data-slot="card"]:hover {
-  box-shadow: none;
+[data-slot="card"]:hover {
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
 }
-:root[data-theme-preset="lance"] [data-slot="card"]::before,
-:root[data-theme-preset="lance"] [data-slot="card"]::after {
+[data-slot="card"]::before,
+[data-slot="card"]::after {
   content: none;
 }
 
-/* 顶栏：只有一条 1px 底线 */
-:root[data-theme-preset="lance"] header {
+[data-slot="sidebar-inner"] {
+  background-color: var(--glass-panel);
+  background-image: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--glass-line);
+  box-shadow: none;
+}
+[data-slot="sidebar-footer"] {
+  border-top: 1px solid var(--glass-line);
+  background-image: none;
+}
+[data-slot="sidebar-inset"] {
+  box-shadow: none;
+}
+
+header {
   position: relative;
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
-:root[data-theme-preset="lance"] header::before {
+header::before {
   content: none;
 }
-:root[data-theme-preset="lance"] header::after {
+header::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--line);
+  background: var(--glass-line);
   pointer-events: none;
 }
 
-/* 标题：拉丁大写 700 / .08em / line-height .9；中文不拉字距 */
-:root[data-theme-preset="lance"] main h1 {
+main h1 {
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-:root[data-theme-preset="lance"] :lang(zh) main h1,
-:root[data-theme-preset="lance"] :lang(ja) main h1 {
-  letter-spacing: 0;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   text-transform: none;
 }
-:root[data-theme-preset="lance"] main h1::before {
+main h1::before {
   content: none;
 }
 
-/* 输入/下拉：2px 圆角 + 1px 线，无左侧导轨 */
-:root[data-theme-preset="lance"] input:not([type="checkbox"]):not([type="radio"]),
-:root[data-theme-preset="lance"] textarea,
-:root[data-theme-preset="lance"] [data-slot="select-trigger"] {
-  border-radius: var(--r-1);
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+[data-slot="select-trigger"] {
+  border-radius: var(--radius-control);
+  border-color: var(--glass-line);
   box-shadow: none;
-  background: var(--surface-1);
+  background: var(--glass-input);
 }
 
-/* 标签 / 徽章：2px 圆角，1px 线 */
-:root[data-theme-preset="lance"] [data-slot="badge"] {
-  border-radius: var(--r-1);
-  border-color: var(--line);
-  background: transparent;
-  color: var(--ink-2);
+[data-slot="badge"] {
+  border-radius: var(--radius-tag);
+  border-color: var(--glass-line);
+  background: var(--glass-chip);
+  color: var(--glass-muted);
 }
 
-/* 侧栏：分组小标题 11px 大写 --ink-3；选中项 2px 蓝左沿 + surface-2 */
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"] {
+[data-slot="popover-content"],
+[data-slot="dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="drawer-content"],
+[data-slot="command"] {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-panel);
+  background: var(--glass-panel-strong);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+/* 侧栏：分组小标题 11px；选中项只给 2px 强调色左沿 + 强玻璃面。 */
+[data-slot="sidebar"] [data-sidebar="group-label"] {
   height: auto;
   padding: 14px 10px 6px;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-3);
+  color: var(--glass-faint);
 }
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="group-label"]::before {
+[data-slot="sidebar"] [data-sidebar="group-label"]::before {
   content: none;
 }
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="header"] span.font-semibold::after {
-  content: none;
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--surface-1);
-  box-shadow: inset 1px 0 0 0 var(--brand-blue);
-  color: var(--ink);
-}
-:root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--surface-2);
-  color: var(--ink);
+[data-sidebar="menu-button"] {
+  height: var(--row);
+  border-radius: var(--radius-control);
   box-shadow: none;
 }
-:root[data-theme-preset="lance"] [data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] svg {
-  color: var(--brand-blue);
+[data-sidebar="menu-sub-button"] {
+  height: var(--row-head);
+  border-radius: var(--radius-tag);
+}
+[data-slot="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--glass-panel-strong);
+  box-shadow: inset 2px 0 0 0 var(--glass-accent);
+  color: var(--glass-text);
+}
+[data-slot="sidebar"] [data-sidebar="menu-button"]:hover {
+  background: var(--glass-hover);
+  box-shadow: none;
+}
+[data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--glass-panel-strong);
+  color: var(--glass-text);
+  box-shadow: none;
+}
+[data-slot="sidebar"][data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] svg {
+  color: var(--glass-accent);
 }
 
-/* --- 数字：等宽 + tabular-nums ---------------------------- */
-:root[data-theme-preset="lance"] .font-mono,
-:root[data-theme-preset="lance"] code,
-:root[data-theme-preset="lance"] kbd,
-:root[data-theme-preset="lance"] pre,
-:root[data-theme-preset="lance"] [data-num],
-:root[data-theme-preset="lance"] [class*="font-mono"] {
-  font-family: var(--font-lance-mono);
+[data-slot="tabs-list"] {
+  height: var(--row-head);
+  padding: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+[data-slot="tabs-trigger"] {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-slot="tabs-trigger"][data-active] {
+  color: var(--glass-text);
+  background: var(--glass-panel-strong);
+  box-shadow: inset 0 -1px 0 0 var(--glass-accent);
+}
+[data-slot="tabs-trigger"]::after {
+  content: none;
+}
+
+.font-mono,
+code,
+kbd,
+pre,
+[data-num],
+[class*="font-mono"] {
+  font-family: var(--font-maixu-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* --- 表格：表头 28 / 行 34，1px 线 ------------------------ */
-:root[data-theme-preset="lance"] thead th {
+thead th {
   height: var(--row-head);
   padding-top: 0;
   padding-bottom: 0;
@@ -503,81 +507,109 @@ html {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-3);
-  border-bottom: 1px solid var(--line);
+  color: var(--glass-faint);
+  border-bottom: 1px solid var(--glass-line);
 }
-:root[data-theme-preset="lance"] tbody td {
+tbody td {
   height: var(--row);
   padding-top: 0;
   padding-bottom: 0;
   font-variant-numeric: tabular-nums;
 }
-:root[data-theme-preset="lance"] tbody tr {
-  border-bottom: 1px solid var(--line);
+tbody tr {
+  border-bottom: 1px solid var(--glass-line);
 }
-:root[data-theme-preset="lance"] tbody tr:hover {
-  background: var(--surface-2);
-}
-
-/* --- 状态（spec §7） -------------------------------------- */
-/* 正常/已验证：ink 文字 + 2px 蓝实心点 */
-:root[data-theme-preset="lance"] [data-state-dot="ok"]::before {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--brand-blue);
-  box-shadow: 0 0 0 1px var(--brand-blue);
-  margin-right: 6px;
-  vertical-align: middle;
-}
-/* 未知/未验证：ink-3 + 虚线边 */
-:root[data-theme-preset="lance"] [data-state-dot="unknown"] {
-  color: var(--text-3);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-1);
-  padding: 1px 6px;
-}
-/* 进度条：1px 方头细线（spec §7 进行中） */
-:root[data-theme-preset="lance"] [data-slot="progress"] {
-  height: 1px;
-  border-radius: 0;
-  background: var(--line);
-}
-:root[data-theme-preset="lance"] [data-slot="progress-indicator"] {
-  border-radius: 0;
-  background: var(--ink);
+tbody tr:hover {
+  background: var(--glass-hover);
 }
 
-/* 进行中：1px 方头进度线，不做转圈（转圈只在接口等待时保留） */
-:root[data-theme-preset="lance"] [data-progress="line"] {
-  height: 1px;
-  background: var(--line);
+[data-slot="progress"] {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--glass-line);
 }
-:root[data-theme-preset="lance"] [data-progress="line"] > * {
-  height: 1px;
-  background: var(--ink);
-  border-radius: 0;
+[data-slot="progress-indicator"] {
+  border-radius: 999px;
+  background: var(--glass-accent);
 }
 
-/* disabled：中性虚线，不当红/不当死灰 */
-:root[data-theme-preset="lance"] button:disabled,
-:root[data-theme-preset="lance"] button[aria-disabled="true"] {
+button:disabled,
+button[aria-disabled="true"] {
   background: transparent !important;
-  border: 1px dashed var(--line) !important;
-  color: var(--text-3) !important;
+  border: 1px dashed var(--glass-line) !important;
+  color: var(--glass-faint) !important;
   box-shadow: none !important;
 }
 
-/* 焦点：1px 蓝环（颜色变亮，不加粗） */
-:root[data-theme-preset="lance"] :focus-visible {
-  outline: 1px solid var(--brand-blue);
-  outline-offset: 1px;
+:focus-visible {
+  outline: 2px solid var(--glass-accent);
+  outline-offset: 2px;
 }
 
-/* 滚动条 */
-:root[data-theme-preset="lance"] * {
+* {
   scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-color: var(--glass-line-strong) transparent;
+}
+
+/* IntentBudgetTimeline panel */
+.timeline-panel [data-slot="card-content"] {
+  padding-top: 0;
+}
+.timeline-scroll {
+  max-height: 360px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.timeline-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.timeline-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--glass-panel-strong);
+  backdrop-filter: blur(20px);
+  text-align: left;
+  white-space: nowrap;
+}
+.timeline-table td {
+  height: auto;
+  padding: 7px 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.timeline-kind {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--glass-line-strong);
+  border-radius: var(--radius-tag);
+  padding: 2px 6px;
+  font-family: var(--font-maixu-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--glass-muted);
+  white-space: nowrap;
+}
+.timeline-num {
+  text-align: right;
+  font-family: var(--font-maixu-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.timeline-ref {
+  font-family: var(--font-maixu-mono);
+  font-size: 10px;
+  color: var(--glass-faint);
+  overflow-wrap: anywhere;
+}
+.timeline-empty,
+.timeline-error {
+  padding: 20px 4px;
+  color: var(--glass-muted);
+  font-size: 12px;
+}
+.timeline-error {
+  color: var(--glass-danger);
 }

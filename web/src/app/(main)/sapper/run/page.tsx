@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils";
 
 import { ActionSpacePanel } from "../_components/action-space-panel";
 import { EvidenceGatePanel } from "../_components/evidence-gate-panel";
+import { IntentBudgetTimelinePanel } from "../_components/intent-budget-timeline";
 import { ProposalDialog } from "../_components/proposal-dialog";
 
 // react-flow 必须只在客户端跑（静态导出下 SSR 会碰到 window）。
@@ -110,8 +111,8 @@ function Kpi({
               aria-hidden="true"
               className={cn(
                 "ml-auto size-[4px] shrink-0 rounded-full",
-                tone === "green" && "bg-[var(--fringe-green)]",
-                tone === "red" && "bg-[var(--fringe-red)]",
+                tone === "green" && "bg-[var(--glass-ok)]",
+                tone === "red" && "bg-[var(--glass-danger)]",
                 tone === "amber" && "border border-dashed border-[var(--ink-3)]",
               )}
             />
@@ -155,7 +156,7 @@ export default function SapperPage() {
         stalled: Array.isArray(obj(raw.guard).stalled) ? (obj(raw.guard).stalled as unknown[]) : [],
         banned_list: Array.isArray(obj(raw.guard).banned_list) ? (obj(raw.guard).banned_list as unknown[]) : [],
       },
-      policy: { stall_threshold: 0, budget_steps: 0, max_strikes: 3, ...obj(raw.policy) },
+      policy: { stall_threshold: 0, max_strikes: 3, ...obj(raw.policy) },
       frontier: {
         ready: Array.isArray(obj(raw.frontier).ready) ? (obj(raw.frontier).ready as unknown[]) : [],
         blocked: Array.isArray(obj(raw.frontier).blocked) ? (obj(raw.frontier).blocked as unknown[]) : [],
@@ -342,6 +343,8 @@ export default function SapperPage() {
               tone={conv?.converged ? "green" : "neutral"}
             />
           </div>
+
+          <IntentBudgetTimelinePanel state={state} error={err} loading={loading} />
 
           <div className="grid min-h-0 gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Card className="gap-2 py-3">
@@ -537,7 +540,7 @@ export default function SapperPage() {
                       .slice()
                       .reverse()
                       .map((d, i) => (
-                        <div key={`${d.ts}-${i}`} className="flex items-start gap-2 border-l border-[var(--fringe-red)] pl-2 text-[11px]">
+                        <div key={`${d.ts}-${i}`} className="flex items-start gap-2 border-l border-[var(--glass-danger)] pl-2 text-[11px]">
                           <span className="stat shrink-0 text-[10px] text-muted-foreground">{d.code || "deny"}</span>
                           <span className="min-w-0 flex-1 text-muted-foreground">{d.detail}</span>
                           <span className="shrink-0 text-muted-foreground/60 tabular-nums">#{d.step}</span>

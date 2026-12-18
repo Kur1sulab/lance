@@ -264,7 +264,7 @@ for (const absFile of scannedFiles) {
 const topNs = [...byNs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
 
 console.log("─".repeat(64));
-console.log("Lance i18n 提取完成");
+console.log("脉序 Maixu i18n 提取完成");
 console.log("─".repeat(64));
 console.log(`已扫描文件            : ${scannedFiles.length}（src/ 下的 .ts/.tsx，不含 scripts）`);
 console.log(`含汉字的文件         : ${fileWithHan}`);

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BRAND_DISPLAY } from "@/config/app-config";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 
@@ -71,18 +72,13 @@ export default function SetupPage() {
   return (
     <div className="flex h-dvh">
       {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex w-full flex-col items-center justify-center gap-6">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* 品牌位：字标 + 套色微偏；左栏是 --ink 浅底，offset 层换 multiply 才看得见 */}
-          <span
-            className="brand-word brand-word--on-light relative text-[56px] text-primary-foreground"
-            data-word="LANCE"
-          >
-            LANCE
+      <div className="hidden flex-col items-center justify-center border-r border-[var(--glass-line)] bg-[var(--glass-panel-strong)] p-12 text-center lg:flex lg:w-1/3">
+        <div className="relative flex w-full flex-col items-center justify-center gap-4">
+          {/* 品牌位：MAIXU / 脉序 文本字标，Apple Glass 不借图形。 */}
+          <span className="brand-word relative text-[56px] text-[var(--glass-text)]" data-word="MAIXU">
+            MAIXU
           </span>
+          <span className="brand-cn text-[18px]">{BRAND_DISPLAY}</span>
         </div>
       </div>
 

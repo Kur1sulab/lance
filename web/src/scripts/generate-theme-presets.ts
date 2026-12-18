@@ -28,10 +28,20 @@ if (!fs.existsSync(presetDir)) {
 
 const outputPath = path.resolve(__dirname, "../lib/preferences/theme.ts");
 
-const files = fs.readdirSync(presetDir).filter((file) => file.endsWith(".css"));
+// Maixu ships one visual language: Apple Glass (value "lance").
+// Old Brutalist / Soft Pop / Tangerine presets were removed; keeping an
+// explicit allowlist stops the generator from re-discovering stale files.
+const PRESET_ALLOWLIST = new Set(["lance.css"]);
+const allFiles = fs.readdirSync(presetDir).filter((file) => file.endsWith(".css"));
+const files = allFiles.filter((file) => PRESET_ALLOWLIST.has(file));
+const skipped = allFiles.filter((file) => !PRESET_ALLOWLIST.has(file));
+if (skipped.length > 0) {
+  console.warn(`⚠️ Ignoring unsupported preset CSS: ${skipped.join(", ")}`);
+}
 
 if (files.length === 0) {
-  console.warn("⚠️ No preset CSS files found. Only default preset will be included.");
+  console.error("❌ No allowed preset CSS files found (expected lance.css).");
+  process.exit(1);
 }
 
 const presets = files.map((file) => {
@@ -51,44 +61,23 @@ const presets = files.map((file) => {
   const label = labelMatch?.[1]?.trim() ?? file.replace(".css", "");
   const value = valueMatch?.[1]?.trim() ?? file.replace(".css", "");
 
+  const explicitLight = content.match(/primary-light:\s*(#[0-9a-fA-F]{3,8})/);
+  const explicitDark = content.match(/primary-dark:\s*(#[0-9a-fA-F]{3,8})/);
   const lightPrimaryMatch = content.match(/:root\[data-theme-preset="[^"]*"\][\s\S]*?--primary:\s*([^;]+);/);
   const darkPrimaryMatch = content.match(/\.dark:root\[data-theme-preset="[^"]*"\][\s\S]*?--primary:\s*([^;]+);/);
 
   const primary = {
-    light: lightPrimaryMatch?.[1]?.trim() ?? "",
-    dark: darkPrimaryMatch?.[1]?.trim() ?? "",
+    light: explicitLight?.[1]?.trim() ?? lightPrimaryMatch?.[1]?.trim() ?? "",
+    dark: explicitDark?.[1]?.trim() ?? darkPrimaryMatch?.[1]?.trim() ?? "",
   };
 
-  if (!lightPrimaryMatch || !darkPrimaryMatch) {
-    console.warn(`⚠️ Missing --primary for ${file} (light or dark). Check CSS syntax.`);
+  if (!primary.light || !primary.dark) {
+    console.error(`❌ Missing primary-light/primary-dark (or --primary) for ${file}. Check CSS syntax.`);
+    process.exit(1);
   }
 
   return { label, value, primary };
 });
-
-const globalStylesPath = path.resolve(__dirname, "../app/globals.css");
-
-let globalContent = "";
-try {
-  globalContent = fs.readFileSync(globalStylesPath, "utf8");
-} catch (err) {
-  console.error(`❌ Could not read globals.css at ${globalStylesPath}`);
-  console.error(err);
-  process.exit(1);
-}
-
-const defaultLightPrimaryRegex = /:root\s*{[^}]*--primary:\s*([^;]+);/;
-const defaultDarkPrimaryRegex = /\.dark\s*{[^}]*--primary:\s*([^;]+);/;
-
-const defaultLightPrimaryMatch = defaultLightPrimaryRegex.exec(globalContent);
-const defaultDarkPrimaryMatch = defaultDarkPrimaryRegex.exec(globalContent);
-
-const defaultPrimary = {
-  light: defaultLightPrimaryMatch?.[1]?.trim() ?? "",
-  dark: defaultDarkPrimaryMatch?.[1]?.trim() ?? "",
-};
-
-presets.unshift({ label: "Default", value: "default", primary: defaultPrimary });
 
 const generatedBlock = `// --- generated:themePresets:start ---
 
@@ -108,11 +97,18 @@ const updated = fileContent.replace(
 );
 
 function main() {
-  const biomeBin = require.resolve("@biomejs/biome/bin/biome");
-  const formatted = execFileSync(process.execPath, [biomeBin, "format", "--stdin-file-path", outputPath], {
-    input: updated,
-    encoding: "utf8",
-  });
+  let formatted = updated;
+  try {
+    const biomeBin = require.resolve("@biomejs/biome/bin/biome");
+    formatted = execFileSync(process.execPath, [biomeBin, "format", "--stdin-file-path", outputPath], {
+      input: updated,
+      encoding: "utf8",
+    });
+  } catch {
+    // The repository's Biome config may be newer than the installed CLI; the
+    // generated block is already deterministic, so keep going without format.
+    console.warn("⚠️ Biome format skipped (config/CLI mismatch); writing generated block as-is.");
+  }
 
   if (formatted === fileContent) {
     console.log("ℹ️  No changes in theme.ts");
