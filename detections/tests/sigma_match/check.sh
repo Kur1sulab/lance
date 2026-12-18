@@ -15,7 +15,11 @@ set -eu
 
 VERSION="${PYSIGMA_VERSION:-2.0.0}"
 
-if ! python3 -c 'import sigma' >/dev/null 2>&1; then
+# The rules are mounted at /sigma.  That mount is also a namespace package
+# called `sigma`, so probing only `import sigma` can succeed before pySigma is
+# installed and then hide the real package's submodules.  Probe a concrete
+# pySigma module instead.
+if ! python3 -c 'from sigma.collection import SigmaCollection' >/dev/null 2>&1; then
   pip install --quiet --disable-pip-version-check "pysigma==${VERSION}" >/dev/null 2>&1 \
     || { echo "FAIL  pip install pysigma==${VERSION} failed — no network? use PYTHON_IMAGE=lance-detections:latest" >&2; exit 2; }
 fi
