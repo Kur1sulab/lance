@@ -8,17 +8,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import en from "../../../../../messages/en.json";
 import zh from "../../../../../messages/zh.json";
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import type { SapperMetrics, SapperState, Task } from "@/lib/types";
 
 import { OperationsOverview } from "./operations-overview";
 
-vi.mock("@/lib/api", () => ({
-  api: {
-    tasks: vi.fn(),
-    sapperState: vi.fn(),
-  },
-}));
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  return {
+    ...actual,
+    api: {
+      tasks: vi.fn(),
+      sapperState: vi.fn(),
+    },
+  };
+});
 
 const mockTasks = vi.mocked(api.tasks);
 const mockState = vi.mocked(api.sapperState);
@@ -328,6 +332,28 @@ describe("Maixu OperationsOverview", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("overview-error")).toBeNull();
       expect(screen.getByTestId("overview-summary-running")).toBeInTheDocument();
+    });
+    expect(mockTasks).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a timed-out request as an explicit error state and recovers on retry", async () => {
+    mockTasks
+      .mockRejectedValueOnce(new ApiError("请求超时", 0))
+      .mockResolvedValueOnce({ tasks: fixtureTasks(), active: "t-run-1" });
+    mockState.mockResolvedValue(makeState());
+
+    renderOverview();
+
+    const alert = await screen.findByTestId("overview-error");
+    expect(alert).toHaveTextContent("请求超时");
+    expect(screen.queryByTestId("overview-loading")).toBeNull();
+    expect(screen.queryByTestId("overview-summary-running")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("overview-retry"));
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("overview-error")).toBeNull();
+      expect(screen.getByTestId("overview-summary-running")).toHaveTextContent("2");
     });
     expect(mockTasks).toHaveBeenCalledTimes(2);
   });
