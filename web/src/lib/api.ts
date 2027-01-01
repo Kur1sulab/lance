@@ -144,40 +144,73 @@ function getToken(): string | null {
   return localStorage.getItem("lance_token");
 }
 
-export async function http<T>(path: string, init?: RequestInit): Promise<T> {
+// 统一 HTTP deadline：默认 15 秒后中止请求并抛 status=0 的 ApiError。
+// 调用方传入的 AbortSignal 仍按原语义生效，其取消原因原样透传。
+const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
+const HTTP_TIMEOUT_MESSAGE = "请求超时";
+
+type HttpInit = RequestInit & { timeoutMs?: number };
+
+export async function http<T>(path: string, init?: HttpInit): Promise<T> {
   if (MOCK) return mockHandle<T>(init?.method ?? "GET", path, init?.body ?? null);
   const token = getToken();
-  const r = await fetch(`/api${path}`, {
-    ...init,
-    headers: {
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers as Record<string, string> | undefined),
-    },
-  });
-  if (r.status === 401) {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("lance_token");
-      document.cookie = "lance_token=; path=/; max-age=0";
-      window.location.href = "/login";
-    }
-    throw new Error("未通过认证");
+  const options: HttpInit = init ?? {};
+  const { timeoutMs = DEFAULT_HTTP_TIMEOUT_MS, signal: callerSignal, ...requestInit } = options;
+  const controller = new AbortController();
+  let timedOut = false;
+  const abortFromCaller = () => {
+    controller.abort(callerSignal?.reason);
+  };
+  if (callerSignal?.aborted) {
+    abortFromCaller();
+  } else {
+    callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
   }
-  if (!r.ok) {
-    const fallback = `${init?.method ?? "GET"} ${path}: ${r.status}`;
-    let message = fallback;
-    try {
-      const payload = (await r.json()) as { error?: unknown };
-      if (typeof payload.error === "string" && payload.error.trim()) {
-        message = payload.error.trim();
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error(HTTP_TIMEOUT_MESSAGE));
+  }, timeoutMs);
+  try {
+    const r = await fetch(`/api${path}`, {
+      ...requestInit,
+      headers: {
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers as Record<string, string> | undefined),
+      },
+      signal: controller.signal,
+    });
+    if (r.status === 401) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("lance_token");
+        document.cookie = "lance_token=; path=/; max-age=0";
+        window.location.href = "/login";
       }
-    } catch {
-      // Keep the status-based fallback for empty or non-JSON error responses.
+      throw new Error("未通过认证");
     }
-    throw new ApiError(message, r.status);
+    if (!r.ok) {
+      const fallback = `${init?.method ?? "GET"} ${path}: ${r.status}`;
+      let message = fallback;
+      try {
+        const payload = (await r.json()) as { error?: unknown };
+        if (typeof payload.error === "string" && payload.error.trim()) {
+          message = payload.error.trim();
+        }
+      } catch {
+        // Keep the status-based fallback for empty or non-JSON error responses.
+      }
+      throw new ApiError(message, r.status);
+    }
+    if (r.status === 204) return undefined as T;
+    return r.json();
+  } catch (err) {
+    if (timedOut) throw new ApiError(HTTP_TIMEOUT_MESSAGE, 0);
+    if (callerSignal?.aborted) throw callerSignal.reason ?? err;
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+    callerSignal?.removeEventListener("abort", abortFromCaller);
   }
-  if (r.status === 204) return undefined as T;
-  return r.json();
 }
 
 // sseUrl builds a URL for Server-Sent Events streams.
